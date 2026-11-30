@@ -1717,19 +1717,18 @@
     const q = normalise(question);
     const answers = LANG[language] || LANG.mix;
 
-    // No farm report yet: still give useful general guidance instead of refusing.     if (!currentReport) {       const general = [];       if (/pest|insect|bug|worm|aphid|caterpillar|armyworm/.test(q)) general.push(answers.pestAdvice);       if (/disease|spot|blight|rot|wilt|mould|mold|fung|symptom|diagnos/.test(q)) general.push(answers.diseaseAdvice);       if (/yellow|weak|stunt/.test(q)) general.push(answers.yellowAdvice);       if (/water|irrigat|rain|dry|drought|wet|flood/.test(q)) general.push(answers.waterAdvice);       if (/soil|fertili|nutrient|manure|compost/.test(q)) general.push(answers.soilAdvice);       if (/harvest|storage|store|yield/.test(q)) general.push(answers.harvestAdvice);       if (general.length) return general.join(" ") + " " + answers.matchCaution;       return answers.questionFallback + " " + tr("noQuestionReport");     }
-
-    const crop = CROP_BY_ID[currentReport.cropId] || CROPS[0];
-
-    if (/pest|disease|symptom|match|diagnos|what is it/.test(q)) {
-      if (currentReport.matches.length) {
-        const matchText = currentReport.matches
-          .slice(0, 3)
-          .map(match => `${match.name} (${match.type})`)
-          .join("; ");
-
-        return `${answers.followUp} ${crop.name}: ${matchText}. ${answers.matchCaution} ${answers.pestAdvice}`;
-      }
+    // No farm report yet: still give useful general guidance instead of refusing.
+    if (!currentReport) {
+      const general = [];
+      if (/pest|insect|bug|worm|aphid|caterpillar|armyworm/.test(q)) general.push(answers.pestAdvice);
+      if (/disease|spot|blight|rot|wilt|mould|mold|fung|symptom|diagnos/.test(q)) general.push(answers.diseaseAdvice);
+      if (/yellow|weak|stunt/.test(q)) general.push(answers.yellowAdvice);
+      if (/water|irrigat|rain|dry|drought|wet|flood/.test(q)) general.push(answers.waterAdvice);
+      if (/soil|fertili|nutrient|manure|compost/.test(q)) general.push(answers.soilAdvice);
+      if (/harvest|storage|store|yield/.test(q)) general.push(answers.harvestAdvice);
+      if (general.length) return general.join(" ") + " " + answers.matchCaution;
+      return answers.questionFallback + " " + tr("noQuestionReport");
+    }
 
       // FIX: "noDiagnosis" does not exist, which printed the word "undefined"
       return `${answers.noMatches} ${answers.noMatchesHint} ${answers.pestAdvice}`;
