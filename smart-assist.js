@@ -1037,4 +1037,1042 @@
 
     return report;
   }
+   /* ==========================================================
+     6. REPORT RENDERING
+  ========================================================== */
+
+  function renderReport(report) {
+    const output = $("#saReportOutput");
+    if (!output) return;
+
+    if (!report) {
+      output.innerHTML = `
+        <div class="sa-empty-report">
+          <span class="sa-empty-icon" aria-hidden="true">📋</span>
+          <h3>${escapeHTML(tr("noReport"))}</h3>
+          <p>${escapeHTML(tr("noReportHint"))}</p>
+        </div>
+      `;
+
+      if ($("#saReportActions")) $("#saReportActions").hidden = true;
+      return;
+    }
+
+    const crop = CROP_BY_ID[report.cropId] || CROPS[0];
+    const date = new Date(report.createdAt).toLocaleString(
+      language === "sw" ? "sw-KE" : "en-KE"
+    );
+
+    const matchCards = report.matches.length
+      ? report.matches.map(match => `
+          <article class="sa-match-card">
+            <div class="sa-match-heading">
+              <span class="sa-match-type">${escapeHTML(match.type)}</span>
+              <strong>${escapeHTML(match.name)}</strong>
+            </div>
+            <p>${escapeHTML(tr("possibleOnly"))}</p>
+            ${
+              match.reasons.length
+                ? `<p class="sa-match-signs"><strong>${escapeHTML(tr("symptomsEntered"))}:</strong> ${escapeHTML(match.reasons.join(", "))}</p>`
+                : ""
+            }
+          </article>
+        `).join("")
+      : `<div class="sa-no-match">
+          <strong>${escapeHTML(tr("noMatches"))}</strong>
+          <p>${escapeHTML(tr("noMatchesHint"))}</p>
+        </div>`;
+
+    const photoCards = report.photoAnalysis.length
+      ? report.photoAnalysis.map(item => `
+          <li><strong>${escapeHTML(item.name)}</strong> (${escapeHTML(item.type)})</li>
+        `).join("")
+      : "";
+
+    const matchDisclaimer = report.matches.length
+      ? `<p class="sa-disclaimer">${escapeHTML(tr("matchCaution"))}</p>`
+      : "";
+
+    output.innerHTML = `
+      <article class="sa-report-card" id="saPrintableReport">
+        <header class="sa-report-header">
+          <div>
+            <span class="sa-eyebrow">${escapeHTML(tr("report"))}</span>
+            <h3>${escapeHTML(crop.name)} · ${escapeHTML(report.county)} County</h3>
+            <p>${escapeHTML(contextNote(report.county, report.area))}</p>
+          </div>
+          <div class="sa-report-stamp">MAVUNOBRIDGE<br>SMART ASSIST</div>
+        </header>
+
+        <div class="sa-report-meta">
+          <div><small>${escapeHTML(tr("generatedAt"))}</small><strong>${escapeHTML(date)}</strong></div>
+          <div><small>${escapeHTML(tr("stage"))}</small><strong>${escapeHTML(stageLabel(report.stage))}</strong></div>
+          <div><small>${escapeHTML(tr("concern"))}</small><strong>${escapeHTML(issueLabel(report.issue))}</strong></div>
+        </div>
+
+        <section class="sa-report-block">
+          <h4>${escapeHTML(tr("context"))}</h4>
+          <p>${escapeHTML(contextNote(report.county, report.area))}</p>
+          ${report.farmSize ? `<p><strong>${escapeHTML(tr("farmSize"))}:</strong> ${escapeHTML(report.farmSize)} acres</p>` : ""}
+          ${report.notes ? `<p><strong>${escapeHTML(tr("notes"))}:</strong> ${escapeHTML(report.notes)}</p>` : ""}
+        </section>
+
+        <section class="sa-report-block">
+          <h4>${escapeHTML(tr("possibleMatches"))}</h4>
+          <p class="sa-match-caveat">${escapeHTML(tr("possibleOnly"))}</p>
+          <div class="sa-match-list">${matchCards}</div>
+          ${matchDisclaimer}
+        </section>
+
+        ${report.photoName ? `
+          <section class="sa-report-block">
+            <h4>${escapeHTML(tr("photoEvidence"))}</h4>
+            <p>${escapeHTML(report.photoName)}</p>
+            <p>${escapeHTML(photoAnalysisStatus || tr("photoWaiting"))}</p>
+            ${photoCards ? `<ul>${photoCards}</ul>` : ""}
+          </section>
+        ` : ""}
+
+        <section class="sa-report-block">
+          <h4>${escapeHTML(tr("growingTips"))}</h4>
+          <ul class="sa-report-tips">
+            ${report.tips.map(tip => `<li>${escapeHTML(tip)}</li>`).join("")}
+          </ul>
+        </section>
+
+        <section class="sa-report-block">
+          <h4>${escapeHTML(tr("nextSteps"))}</h4>
+          <ol class="sa-report-tips">
+            ${makeNextSteps(report).map(step => `<li>${escapeHTML(step)}</li>`).join("")}
+          </ol>
+        </section>
+
+        <p class="sa-report-warning">${escapeHTML(tr("urgent"))}</p>
+        <p class="sa-report-footer">${escapeHTML(tr("sourceNote"))}</p>
+      </article>
+    `;
+
+    if ($("#saReportActions")) $("#saReportActions").hidden = false;
+  }
+
+  function stageLabel(value) {
+    const map = {
+      planning: "stagePlanning",
+      seedling: "stageSeedling",
+      vegetative: "stageVegetative",
+      flowering: "stageFlowering",
+      harvest: "stageHarvest"
+    };
+    return tr(map[value] || "stagePlanning");
+  }
+
+  function issueLabel(value) {
+    const map = {
+      normal: "issueNormal",
+      dry: "issueDry",
+      wet: "issueWet",
+      pests: "issuePest",
+      disease: "issueDisease",
+      yellow: "issueYellow",
+      harvest: "issueHarvest",
+      soil: "issueSoil"
+    };
+    return tr(map[value] || "issueNormal");
+  }
+
+  function makeNextSteps(report) {
+    const result = [];
+    const answers = LANG[language] || LANG.mix;
+
+    if (report.matches.length) {
+      result.push(answers.pestAdvice);
+      result.push(answers.diseaseAdvice);
+    } else {
+      result.push(answers.questionFallback);
+    }
+
+    if (report.issue === "dry" || report.water === "limited") result.push(answers.dryAdvice);
+    if (report.issue === "wet") result.push(answers.wetAdvice);
+    if (report.issue === "soil" || report.soil === "sandy" || report.soil === "clay") result.push(answers.soilAdvice);
+    if (report.issue === "harvest" || report.stage === "harvest") result.push(answers.harvestAdvice);
+
+    result.push(answers.urgent);
+
+    return [...new Set(result)].slice(0, 5);
+  }
+
+  function reportAsText(report) {
+    const crop = CROP_BY_ID[report.cropId] || CROPS[0];
+
+    return [
+      "MAVUNOBRIDGE SMART ASSIST — FARM REPORT",
+      "========================================",
+      `${tr("generatedAt")}: ${new Date(report.createdAt).toLocaleString()}`,
+      `${tr("crop")}: ${crop.name}`,
+      `${tr("county")}: ${report.county}`,
+      `${tr("area")}: ${report.area || "—"}`,
+      `${tr("stage")}: ${stageLabel(report.stage)}`,
+      `${tr("concern")}: ${issueLabel(report.issue)}`,
+      `${tr("soil")}: ${report.soil}`,
+      `${tr("water")}: ${report.water}`,
+      `${tr("symptomsEntered")}: ${report.symptoms || "—"}`,
+      "",
+      `${tr("possibleMatches")}:`,
+      ...(report.matches.length
+        ? report.matches.map(match => `- ${match.name} (${match.type}): possible match only`)
+        : [`- ${tr("noMatches")}`]),
+      "",
+      `${tr("growingTips")}:`,
+      ...report.tips.map(tip => `- ${tip}`),
+      "",
+      `${tr("nextSteps")}:`,
+      ...makeNextSteps(report).map(tip => `- ${tip}`),
+      "",
+      tr("matchCaution"),
+      tr("urgent"),
+      tr("sourceNote")
+    ].join("\n");
+  }
+
+  /* ==========================================================
+     7. CROP LIBRARY & FILTERS
+  ========================================================== */
+
+  function cropMatchesCounty(crop, county) {
+    if (county === "all") return true;
+    return crop.counties.includes(county) || crop.counties.length === 0;
+  }
+
+  function renderCropLibrary() {
+    const grid = $("#saCropLibraryGrid");
+    if (!grid) return;
+
+    const search = normalise($("#saCropSearch")?.value || "");
+    const group = $("#saCropGroup")?.value || "all";
+    const county = $("#saLibraryCounty")?.value || "all";
+
+    const filtered = CROPS.filter(crop => {
+      const text = normalise(`${crop.name} ${crop.sw} ${crop.group} ${crop.counties.join(" ")}`);
+      const matchesSearch = !search || text.includes(search);
+      const matchesGroup = group === "all" || crop.group === group;
+      const matchesCounty = cropMatchesCounty(crop, county);
+
+      return matchesSearch && matchesGroup && matchesCounty;
+    });
+
+    grid.innerHTML = "";
+
+    if (!filtered.length) {
+      const empty = document.createElement("p");
+      empty.className = "sa-empty-report";
+      empty.textContent = tr("noCrops");
+      grid.appendChild(empty);
+      return;
+    }
+
+    filtered.forEach(crop => {
+      const card = document.createElement("article");
+      card.className = "sa-crop-card";
+
+      const groupLabel = crop.group;
+      const title = document.createElement("h3");
+      title.textContent = language === "en" ? crop.name : `${crop.name} (${crop.sw})`;
+
+      const groupBadge = document.createElement("span");
+      groupBadge.className = "sa-crop-group";
+      groupBadge.textContent = groupLabel;
+
+      const cropHint = document.createElement("p");
+      cropHint.textContent = crop.planting;
+
+      const pestList = document.createElement("p");
+      pestList.className = "sa-crop-issues";
+      pestList.textContent = `${crop.issues.length} common issue guides: ${crop.issues.slice(0, 3).map(issue => issue.name).join(", ")}`;
+
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "sa-button sa-button-secondary";
+      button.textContent = tr("useCrop");
+      button.addEventListener("click", () => {
+        const cropSelect = $("#saCrop");
+        if (cropSelect) cropSelect.value = crop.id;
+
+        renderSymptomChecks();
+
+        $("#farmPlanner")?.scrollIntoView({
+          behavior: "smooth",
+          block: "start"
+        });
+
+        cropSelect?.focus();
+      });
+
+      card.append(groupBadge, title, cropHint, pestList, button);
+      grid.appendChild(card);
+    });
+
+    const countBadge = $("#cropLibrary .sa-step-tag");
+    if (countBadge) countBadge.textContent = `${filtered.length} / ${CROPS.length} CROPS`;
+  }
+
+  /* ==========================================================
+     8. PHOTO PREVIEW AND OPTIONAL IMAGE SERVICE
+  ========================================================== */
+
+  function imageToDataURL(file) {
+    return new Promise((resolve, reject) => {
+      if (!file || !file.type.startsWith("image/")) {
+        reject(new Error(tr("badPhoto")));
+        return;
+      }
+
+      if (file.size > MAX_PHOTO_BYTES) {
+        reject(new Error(tr("badPhoto")));
+        return;
+      }
+
+      const reader = new FileReader();
+
+      reader.onerror = () => reject(new Error(tr("photoError")));
+
+      reader.onload = () => {
+        const image = new Image();
+
+        image.onerror = () => reject(new Error(tr("photoError")));
+
+        image.onload = () => {
+          const ratio = Math.min(
+            1,
+            MAX_PHOTO_DIMENSION / Math.max(image.width, image.height)
+          );
+
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(image.width * ratio));
+          canvas.height = Math.max(1, Math.round(image.height * ratio));
+
+          const context = canvas.getContext("2d");
+
+          if (!context) {
+            reject(new Error(tr("photoError")));
+            return;
+          }
+
+          context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+          try {
+            resolve(canvas.toDataURL("image/jpeg", 0.82));
+          } catch (error) {
+            reject(new Error(tr("photoError")));
+          }
+        };
+
+        image.src = String(reader.result);
+      };
+
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function getImageEndpoint() {
+    return String(window.MAVUNO_IMAGE_ANALYSIS_ENDPOINT || "").trim();
+  }
+
+  function setupPhotoAnalysisControls() {
+    const preview = $("#saPhotoPreview");
+    if (!preview || preview.querySelector(".sa-photo-analysis-controls")) return;
+
+    const controls = document.createElement("div");
+    controls.className = "sa-photo-analysis-controls";
+
+    controls.innerHTML = `
+      <label class="sa-photo-consent">
+        <input type="checkbox" id="saPhotoConsent">
+        <span>${escapeHTML(tr("photoConsent"))}</span>
+      </label>
+      <button type="button" class="sa-button sa-button-secondary" id="saAnalysePhotoButton">
+        ${escapeHTML(tr("analysePhoto"))}
+      </button>
+      <p class="sa-status" id="saPhotoAnalysisStatus">${escapeHTML(tr("noImageService"))}</p>
+    `;
+
+    preview.appendChild(controls);
+
+    $("#saAnalysePhotoButton")?.addEventListener("click", analysePhoto);
+  }
+
+  async function analysePhoto() {
+    const endpoint = getImageEndpoint();
+    const consent = $("#saPhotoConsent");
+
+    if (!currentPhotoData) {
+      showStatus("saPhotoAnalysisStatus", tr("badPhoto"));
+      return;
+    }
+
+    if (!endpoint) {
+      showStatus("saPhotoAnalysisStatus", tr("noImageService"));
+      return;
+    }
+
+    if (!consent?.checked) {
+      showStatus("saPhotoAnalysisStatus", tr("photoConsent"));
+      return;
+    }
+
+    const button = $("#saAnalysePhotoButton");
+    if (button) {
+      button.disabled = true;
+      button.textContent = tr("analysingPhoto");
+    }
+
+    try {
+      const details = getFormData();
+
+      /*
+        Expected optional endpoint request:
+        {
+          imageDataUrl: "...",
+          crop: "tomato",
+          county: "Nakuru",
+          symptoms: "...",
+          selectedSigns: ["holes", "yellow"]
+        }
+
+        Expected JSON response can include:
+        { matches: [{ name, type, confidence, signs }] }
+        or { answer: "..." }
+
+        No API key should be placed in this public JavaScript file.
+      */
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          imageDataUrl: currentPhotoData,
+          crop: details.cropId,
+          county: details.county,
+          symptoms: details.symptoms,
+          selectedSigns: details.signs
+        })
+      });
+
+      if (!response.ok) throw new Error("Image service request failed.");
+
+      const result = await response.json();
+
+      if (Array.isArray(result.matches)) {
+        photoAnalysis = result.matches.slice(0, 4).map(match => ({
+          name: String(match.name || "Possible match"),
+          type: String(match.type || "Possible issue"),
+          confidence: match.confidence ? String(match.confidence) : ""
+        }));
+      } else {
+        throw new Error("Image service did not return matches.");
+      }
+
+      photoAnalysisStatus = tr("photoConnected"); // FIX: the old key "imageConnected" does not exist
+      showStatus("saPhotoAnalysisStatus", photoAnalysisStatus);
+
+      if (currentReport) {
+        currentReport.photoAnalysis = photoAnalysis;
+        renderReport(currentReport);
+      }
+    } catch (error) {
+      console.warn("MavunoBridge image analysis:", error);
+      showStatus("saPhotoAnalysisStatus", tr("imageFailed"));
+    } finally {
+      if (button) {
+        button.disabled = false;
+        button.textContent = tr("analysePhoto");
+      }
+    }
+  }
+
+  function showPhotoPreview(dataURL, fileName) {
+    const preview = $("#saPhotoPreview");
+    const image = $("#saPhotoPreviewImage");
+    const name = $("#saPhotoName");
+    const message = $("#saPhotoMessage");
+
+    if (!preview || !image) return;
+
+    preview.hidden = false;
+    image.src = dataURL;
+    image.alt = `${fileName} photo preview`;
+    if (name) name.textContent = fileName;
+    if (message) message.textContent = tr("photoWaiting");
+
+    setupPhotoAnalysisControls();
+
+    const consentLabel = $("#saPhotoConsent")?.closest("label");
+    const analyzeButton = $("#saAnalysePhotoButton");
+    const hasEndpoint = Boolean(getImageEndpoint());
+
+    if (consentLabel) consentLabel.hidden = !hasEndpoint;
+    if (analyzeButton) analyzeButton.hidden = !hasEndpoint;
+
+    showStatus("saPhotoAnalysisStatus", tr("noImageService"));
+  }
+
+  function removePhoto() {
+    currentPhotoData = "";
+    currentPhotoName = "";
+    photoAnalysis = [];
+    photoAnalysisStatus = "";
+
+    if ($("#saPhoto")) $("#saPhoto").value = "";
+
+    const preview = $("#saPhotoPreview");
+    if (preview) preview.hidden = true;
+
+    if ($("#saPhotoPreviewImage")) $("#saPhotoPreviewImage").removeAttribute("src");
+    if ($("#saPhotoName")) $("#saPhotoName").textContent = "";
+    showStatus("saReportStatus", tr("photoRemoved"));
+  }
    
+  /* ==========================================================
+     9. REPORT SAVE / DOWNLOAD / PRINT
+  ========================================================== */
+
+  function readSavedReports() {
+    try {
+      const data = JSON.parse(localStorage.getItem(STORAGE.reports) || "[]");
+      return Array.isArray(data) ? data : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveReport() {
+    if (!currentReport) return;
+
+    try {
+      const reports = readSavedReports();
+
+      /*
+        Photos are not persisted with reports to avoid filling up
+        localStorage. A file name is retained as a reference only.
+      */
+      const savedCopy = {
+        ...currentReport,
+        savedAt: new Date().toISOString(),
+        photoAnalysis: currentReport.photoAnalysis || []
+      };
+
+      reports.unshift(savedCopy);
+      localStorage.setItem(STORAGE.reports, JSON.stringify(reports.slice(0, 15)));
+
+      showStatus("saReportStatus", tr("saveSuccess"));
+      renderSavedReports();
+    } catch (error) {
+      console.warn("Could not save report:", error);
+      showStatus("saReportStatus", tr("saveError"));
+    }
+  }
+
+  function downloadReport() {
+    if (!currentReport) return;
+
+    const blob = new Blob([reportAsText(currentReport)], {
+      type: "text/plain;charset=utf-8"
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = `mavunobridge-${currentReport.cropId}-report.txt`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    URL.revokeObjectURL(url);
+    showStatus("saReportStatus", tr("downloadSuccess"));
+  }
+
+  function printReport() {
+    if (!currentReport) return;
+
+    const reportHtml = $("#saPrintableReport")?.outerHTML;
+    if (!reportHtml) return;
+
+    const printWindow = window.open("", "_blank");
+
+    if (!printWindow) {
+      showStatus("saReportStatus", "Allow pop-ups to print or save the report as PDF.");
+      return;
+    }
+
+    printWindow.document.open();
+    printWindow.document.write(`
+      <!DOCTYPE html>
+      <html lang="${language === "sw" ? "sw" : "en"}">
+      <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>MavunoBridge Farm Report</title>
+        <style>
+          body{margin:24px;font:14px/1.6 Arial,sans-serif;color:#26372b}
+          h3,h4{color:#173421}
+          article{max-width:900px;margin:auto}
+          .sa-report-meta{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0}
+          .sa-report-meta div{padding:10px;border:1px solid #ddd;border-radius:8px}
+          .sa-report-meta small,.sa-report-meta strong{display:block}
+          .sa-report-block{margin:18px 0;padding:15px;border:1px solid #ddd;border-radius:10px;break-inside:avoid}
+          .sa-match-card{padding:10px;border:1px solid #ddd;margin:8px 0;border-radius:8px}
+          .sa-report-warning{padding:12px;background:#fff5e9;border:1px solid #e5c79e}
+          .sa-report-stamp{font-size:10px;color:#4a724d;font-weight:bold}
+          .sa-eyebrow{color:#416d45;font-weight:bold}
+          @media print{body{margin:10mm}.sa-report-block{break-inside:avoid}}
+        </style>
+      </head>
+      <body>${reportHtml}</body>
+      </html>
+    `);
+    printWindow.document.close();
+    printWindow.focus();
+    printWindow.print();
+  }
+
+  function renderSavedReports() {
+    const container = $("#saSavedReports");
+    if (!container) return;
+
+    const saved = readSavedReports();
+    container.innerHTML = "";
+
+    if (!saved.length) {
+      const empty = document.createElement("p");
+      empty.className = "sa-muted-note";
+      empty.textContent = tr("noSavedReports");
+      container.appendChild(empty);
+      return;
+    }
+
+    saved.forEach(report => {
+      const card = document.createElement("article");
+      card.className = "sa-saved-report-card";
+
+      const title = document.createElement("strong");
+      title.textContent = `${report.cropName || report.cropId} · ${report.county}`;
+
+      const date = document.createElement("small");
+      date.textContent = new Date(report.createdAt).toLocaleString();
+
+      const actions = document.createElement("div");
+      actions.className = "sa-saved-report-actions";
+
+      const view = document.createElement("button");
+      view.type = "button";
+      view.className = "sa-button sa-button-secondary";
+      view.textContent = tr("viewReport");
+      view.addEventListener("click", () => {
+        currentReport = report;
+        renderReport(currentReport);
+        $("#reportSection")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "sa-button sa-button-danger";
+      remove.textContent = tr("deleteReport");
+      remove.addEventListener("click", () => {
+        const next = readSavedReports().filter(item => item.id !== report.id);
+
+        try {
+          localStorage.setItem(STORAGE.reports, JSON.stringify(next));
+        } catch (error) {
+          console.warn("Could not update saved reports:", error);
+        }
+
+        renderSavedReports();
+      });
+
+      actions.append(view, remove);
+      card.append(title, date, actions);
+      container.appendChild(card);
+    });
+  }
+
+  /* ==========================================================
+     10. FARM ASSISTANT
+  ========================================================== */
+
+  function addChatMessage(text, role = "bot") {
+    const container = $("#saChatMessages");
+    if (!container) return;
+
+    const message = document.createElement("div");
+    message.className = role === "user"
+      ? "sa-chat-message sa-chat-user"
+      : "sa-chat-message sa-chat-bot";
+    message.textContent = text;
+
+    container.appendChild(message);
+    container.scrollTop = container.scrollHeight;
+  }
+
+  function assistantAnswer(question) {
+    const q = normalise(question);
+    const answers = LANG[language] || LANG.mix;
+
+    // No farm report yet: still give useful general guidance instead of refusing.
+    if (!currentReport) {
+      const general = [];
+      if (/pest|insect|bug|worm|aphid|caterpillar|armyworm/.test(q)) general.push(answers.pestAdvice);
+      if (/disease|spot|blight|rot|wilt|mould|mold|fung|symptom|diagnos/.test(q)) general.push(answers.diseaseAdvice);
+      if (/yellow|weak|stunt/.test(q)) general.push(answers.yellowAdvice);
+      if (/water|irrigat|rain|dry|drought|wet|flood/.test(q)) general.push(answers.waterAdvice);
+      if (/soil|fertili|nutrient|manure|compost/.test(q)) general.push(answers.soilAdvice);
+      if (/harvest|storage|store|yield/.test(q)) general.push(answers.harvestAdvice);
+      if (general.length) return general.join(" ") + " " + answers.matchCaution;
+      return answers.questionFallback + " " + tr("noQuestionReport");
+    }
+
+    const crop = CROP_BY_ID[currentReport.cropId] || CROPS[0];
+
+    if (/pest|disease|symptom|match|diagnos|what is it/.test(q)) {
+      if (currentReport.matches.length) {
+        const matchText = currentReport.matches
+          .slice(0, 3)
+          .map(match => `${match.name} (${match.type})`)
+          .join("; ");
+
+        return `${answers.followUp} ${crop.name}: ${matchText}. ${answers.matchCaution} ${answers.pestAdvice}`;
+      }
+
+      // FIX: "noDiagnosis" does not exist, which printed the word "undefined"
+      return `${answers.noMatches} ${answers.noMatchesHint} ${answers.pestAdvice}`;
+    }
+
+    if (/water|dry|irrigat|rain/.test(q)) {
+      return `${answers.followUp} ${crop.name}. ${answers.waterAdvice} ${answers.dryAdvice}`;
+    }
+
+    if (/soil|fertili|nutrient|yellow|fertility/.test(q)) {
+      return `${answers.followUp} ${crop.name}. ${answers.soilAdvice} ${answers.yellowAdvice}`;
+    }
+
+    if (/harvest|storage|store|yield/.test(q)) {
+      return `${answers.followUp} ${crop.name}. ${crop.harvest} ${answers.harvestAdvice}`;
+    }
+
+    if (/plant|seed|spacing|planting/.test(q)) {
+      return `${answers.followUp} ${crop.name}. ${crop.planting}`;
+    }
+
+    if (/county|location|area|weather|forecast/.test(q)) {
+      return `${currentReport.county}${currentReport.area ? ` (${currentReport.area})` : ""}: ${answers.locallyVariable} This demo does not fetch a live forecast.`;
+    }
+
+    if (/report|next step|what should i do/.test(q)) {
+      return `${answers.followUp} ${crop.name}. ${answers.pestAdvice} ${answers.waterAdvice} ${answers.urgent}`;
+    }
+
+    return `${answers.followUp} ${crop.name}. ${crop.scouting} ${answers.questionFallback}`;
+  }
+
+  async function askAssistant(question) {
+    const text = String(question || "").trim();
+    if (!text) return;
+
+    addChatMessage(text, "user");
+
+    const input = $("#saQuestionInput");
+    if (input) input.value = "";
+
+    showStatus("saReportStatus", tr("answering"));
+
+    /*
+      Optional connected text assistant uses the same endpoint shape
+      as the project's configured guide:
+      POST { question: "..." } -> { answer: "..." }
+
+      With no endpoint configured, it answers immediately offline.
+    */
+    const endpoint = String(window.MAVUNO_AI_ENDPOINT || "").trim();
+
+    if (endpoint) {
+      try {
+        const prompt = [
+          "You are MavunoBridge Smart Assist for Kenyan smallholder farmers.",
+          `Respond in ${language === "en" ? "English" : language === "sw" ? "Kiswahili" : "casual Sheng mixed with English"}.`,
+          "Give practical, cautious general crop guidance. Do not claim a confirmed diagnosis from symptoms alone. Do not recommend a pesticide product or dosage. Recommend local agricultural extension advice for important crop-health decisions.",
+          `Current report: ${currentReport ? reportAsText(currentReport) : "No report yet"}`,
+          `Farmer question: ${text}`
+        ].join("\n\n");
+
+        const response = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question: prompt })
+        });
+
+        if (!response.ok) throw new Error("Assistant endpoint failed.");
+
+        const data = await response.json();
+
+        if (typeof data.answer === "string" && data.answer.trim()) {
+          addChatMessage(data.answer.trim(), "bot");
+          return;
+        }
+
+        throw new Error("Assistant response missing answer.");
+      } catch (error) {
+        console.warn("Using offline assistant:", error);
+      }
+    }
+
+    addChatMessage(assistantAnswer(text), "bot");
+  }
+
+  /* ==========================================================
+     11. APPLY LANGUAGE
+  ========================================================== */
+
+  function updateText(selector, text) {
+    const el = $(selector);
+    if (el) el.textContent = text;
+  }
+
+  function applyLanguage(nextLanguage) {
+    language = ["en", "mix", "sw"].includes(nextLanguage) ? nextLanguage : "mix";
+
+    try {
+      localStorage.setItem(STORAGE.language1, language);
+      localStorage.setItem(STORAGE.language2, language);
+    } catch {}
+
+    document.documentElement.lang = language === "sw" ? "sw" : "en";
+
+    if ($("#languageSelect")) $("#languageSelect").value = language;
+
+    updateText("#heroEyebrow", tr("eyebrow"));
+    const heroTitle = $("#heroTitle");
+    if (heroTitle) {
+      heroTitle.innerHTML = `${escapeHTML(tr("hero"))}<br><span>${escapeHTML(tr("hero2"))}</span>`;
+    }
+
+    updateText("#heroDescription", tr("heroDescription"));
+    updateText("#heroNotice", tr("demoNotice"));
+    updateText("#plannerEyebrow", tr("plannerEyebrow")); // FIX: now a real translation key
+    updateText("#plannerTitle", tr("planner"));
+    updateText("#plannerDescription", tr("plannerIntro"));
+    updateText("#countyLabel", `${tr("county")} *`);
+    updateText("#areaLabel", tr("area"));
+    updateText("#cropLabel", `${tr("crop")} *`);
+    updateText("#stageLabel", tr("stage"));
+    updateText("#issueLabel", tr("concern"));
+    updateText("#soilLabel", tr("soil"));
+    updateText("#waterLabel", tr("water"));
+    updateText("#farmSizeLabel", tr("farmSize"));
+    updateText("#notesLabel", tr("notes"));
+    updateText("#symptomLegend", tr("signs"));
+    updateText("#symptomHelp", tr("signsHelp"));
+    updateText("#symptomsLabel", tr("describeSymptoms"));
+    updateText("#photoLabel", tr("photo"));
+    updateText("#photoHelp", tr("photoHelp"));
+    updateText("#generateReportButton", tr("createReport"));
+    updateText("#resetPlanButton", tr("clear"));
+    updateText("#reportEyebrow", tr("report"));
+    updateText("#reportTitle", tr("report"));
+    updateText("#reportSubhead", tr("reportIntro"));
+    updateText("#emptyReportTitle", tr("noReport"));
+    updateText("#emptyReportDescription", tr("noReportHint"));
+    updateText("#assistantTitle", tr("questionTitle"));
+    updateText("#assistantDescription", tr("questionIntro"));
+    updateText("#questionInputLabel", tr("questionTitle"));
+    updateText("#askQuestionButton", tr("ask"));
+    updateText("#chatFootnote", tr("offlineNote"));
+    updateText("#libraryEyebrow", tr("library"));
+    updateText("#cropLibraryTitle", tr("library"));
+    updateText("#libraryDescription", tr("libraryIntro"));
+    updateText("#librarySearchLabel", tr("searchCrop"));
+    updateText("#libraryTypeLabel", tr("cropGroup"));
+    updateText("#libraryCountyLabel", tr("libraryCounty"));
+    updateText("#savedReportsTitle", tr("savedReports"));
+    updateText("#savedDescription", tr("savedIntro"));
+    updateText("#referenceTitle", tr("references"));
+    updateText("#marketCtaText", tr("libraryIntro"));
+    updateText("#footerNotice", tr("urgent"));
+
+    if ($("#saQuestionInput")) $("#saQuestionInput").placeholder = tr("askPlaceholder");
+    if ($("#saCropSearch")) $("#saCropSearch").placeholder = tr("searchCrop");
+    if ($("#saNotes")) $("#saNotes").placeholder = tr("notes");
+    if ($("#saSymptoms")) $("#saSymptoms").placeholder = tr("describeSymptoms");
+
+    renderCountyOptions();
+    renderCropOptions();
+    renderFormOptions();
+    renderSymptomChecks();
+    renderCropLibrary();
+    renderSavedReports();
+
+    if (currentReport) renderReport(currentReport);
+  }
+
+  /* ==========================================================
+     12. FORM EVENTS
+  ========================================================== */
+
+  async function handlePhotoChange() {
+    const file = $("#saPhoto")?.files?.[0];
+    if (!file) {
+      removePhoto();
+      return;
+    }
+
+    try {
+      currentPhotoData = await imageToDataURL(file);
+      currentPhotoName = file.name;
+      photoAnalysis = [];
+      photoAnalysisStatus = "";
+      showPhotoPreview(currentPhotoData, file.name);
+    } catch (error) {
+      removePhoto();
+      showStatus("saReportStatus", error.message || tr("badPhoto"));
+    }
+  }
+
+  function handleGenerate(event) {
+    event.preventDefault();
+
+    const form = $("#smartPlanForm");
+    if (form && !form.reportValidity()) return;
+    if (generating) return;
+
+    generating = true;
+
+    const button = $("#generateReportButton");
+    if (button) {
+      button.disabled = true;
+      button.textContent = tr("generating");
+    }
+
+    try {
+      currentMatches = [];
+      currentReport = createReport();
+      renderReport(currentReport);
+
+      $("#reportSection")?.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+
+      showStatus("saReportStatus", tr("reportIntro"));
+    } catch (error) {
+      console.error("Smart Assist report error:", error);
+      showStatus("saReportStatus", error.message || tr("questionFallback"));
+    } finally {
+      generating = false;
+      if (button) {
+        button.disabled = false;
+        button.textContent = tr("createReport");
+      }
+    }
+  }
+
+  function resetPlanner() {
+    currentReport = null;
+    currentMatches = [];
+    removePhoto();
+    renderReport(null);
+    renderSymptomChecks();
+  }
+
+  function showStatus(id, message) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = message;
+  }
+
+  function bindEvents() {
+    $("#smartPlanForm")?.addEventListener("submit", handleGenerate);
+    $("#smartPlanForm")?.addEventListener("reset", () => {
+      window.setTimeout(resetPlanner, 0);
+    });
+
+    $("#saCrop")?.addEventListener("change", renderSymptomChecks);
+    $("#saCropSearch")?.addEventListener("input", renderCropLibrary);
+    $("#saCropGroup")?.addEventListener("change", renderCropLibrary);
+    $("#saLibraryCounty")?.addEventListener("change", renderCropLibrary);
+
+    $("#saPhoto")?.addEventListener("change", handlePhotoChange);
+    $("#saRemovePhoto")?.addEventListener("click", removePhoto);
+
+    $("#saveReportButton")?.addEventListener("click", saveReport);
+    $("#downloadReportButton")?.addEventListener("click", downloadReport);
+    $("#printReportButton")?.addEventListener("click", printReport);
+
+    $("#saQuestionForm")?.addEventListener("submit", event => {
+      event.preventDefault();
+      askAssistant($("#saQuestionInput")?.value || "");
+    });
+
+    $$("#saQuickQuestions [data-question]").forEach(button => {
+      button.addEventListener("click", () => {
+        askAssistant(button.dataset.question);
+      });
+    });
+
+    $("#languageSelect")?.addEventListener("change", event => {
+      applyLanguage(event.target.value);
+    });
+
+    $("#menuButton")?.addEventListener("click", () => {
+      const nav = $("#mainNav");
+      const button = $("#menuButton");
+
+      if (!nav || !button) return;
+
+      const isOpen = nav.classList.toggle("open");
+      button.setAttribute("aria-expanded", String(isOpen));
+    });
+
+    $("#mainNav")?.addEventListener("click", event => {
+      if (event.target.closest("a")) {
+        $("#mainNav")?.classList.remove("open");
+        $("#menuButton")?.setAttribute("aria-expanded", "false");
+      }
+    });
+  }
+
+  /* ==========================================================
+     13. STARTUP
+  ========================================================== */
+
+  function init() {
+    if (!$("#smartPlanForm") || !$("#saReportOutput")) {
+      console.error("Smart Assist HTML fields are missing. Check smart-assist.html.");
+      return;
+    }
+
+    let savedLanguage = "mix";
+
+    try {
+      // FIX: read the newer key first so the language matches the other pages
+      savedLanguage =
+        localStorage.getItem(STORAGE.language2) ||
+        localStorage.getItem(STORAGE.language1) ||
+        "mix";
+    } catch {}
+
+    applyLanguage(savedLanguage);
+    bindEvents();
+    renderReport(null);
+    renderSavedReports();
+
+    /*
+      Let the crop library display the true count.
+    */
+    const libraryTag = $("#cropLibrary .sa-step-tag");
+    if (libraryTag) libraryTag.textContent = `${CROPS.length} CROPS`;
+
+    console.info(`MavunoBridge Smart Assist ready: ${CROPS.length} crops, ${CROPS.reduce((n, c) => n + c.issues.length, 0)} crop-health entries.`);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init, { once: true });
+  } else {
+    init();
+  }
+})();
