@@ -168,3 +168,76 @@ window.MAVUNO_LIVESTOCK = function (ctx) {
     return Boolean(item && item.animal);
   };
 };
+
+/* ============================================================
+   OFFLINE ANIMAL ANSWERS
+   Used by smart-assist.js when the AI service cannot be reached.
+============================================================ */
+window.MAVUNO_ANIMAL_ANSWER = function (question, report) {
+  "use strict";
+  const norm = t => String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9\s-]/g, " ").replace(/\s+/g, " ").trim();
+  const q = " " + norm(question) + " ";
+  const ANIMAL_WORDS = {
+    "dairy-cattle": ["cow", "cows", "cattle", "dairy", "calf", "calves", "heifer", "bull", "ngombe", "ng ombe", "udder", "milk"],
+    "goats": ["goat", "goats", "mbuzi", "kid goat"],
+    "sheep": ["sheep", "kondoo", "lamb", "lambs", "ewe"],
+    "chicken": ["chicken", "chickens", "hen", "hens", "kuku", "poultry", "chick", "chicks", "layers", "broiler", "broilers", "rooster", "egg", "eggs"],
+    "pigs": ["pig", "pigs", "nguruwe", "piglet", "piglets", "sow", "swine"],
+    "rabbits": ["rabbit", "rabbits", "sungura"],
+    "fish": ["fish", "samaki", "tilapia", "catfish", "pond"]
+  };
+
+  let animal = null;
+  for (const id of Object.keys(ANIMAL_WORDS)) {
+    if (ANIMAL_WORDS[id].some(w => q.includes(" " + w + " ") || q.includes(" " + w + "s "))) { animal = id; break; }
+  }
+  if (!animal && report && window.MAVUNO_IS_ANIMAL && window.MAVUNO_IS_ANIMAL(report.cropId)) animal = report.cropId;
+  if (!animal) return null;
+
+  const data = window.MAVUNO_ANIMAL_DATA && window.MAVUNO_ANIMAL_DATA[animal];
+  if (!data) return null;
+
+  const signs = window.MAVUNO_ANIMAL_SIGNS || [];
+  const hit = new Set();
+  signs.forEach(s => (s.terms || []).forEach(term => { if (q.includes(" " + norm(term) + " ") || q.includes(norm(term))) hit.add(s.id); }));
+  if (/sneez|snot|runny nose/.test(q)) hit.add("nasal");
+  if (/cough/.test(q)) hit.add("cough");
+  if (/diarrh|loose dropp|runny dung|watery dung/.test(q)) hit.add("diarrhoea");
+  if (/not eating|off feed|stopped eating|no appetite|weight loss|losing weight|thin/.test(q)) hit.add("appetite");
+  if (/limp|lame/.test(q)) hit.add("limp");
+  if (/tick|lice|mite|mange|itch|scratch/.test(q)) hit.add("ticks");
+  if (/fever|hot|dull|weak/.test(q)) hit.add("fever");
+  if (/die|dying|dead|death/.test(q)) hit.add("suddenDeath");
+  if (/swollen udder|hard udder|mastitis/.test(q)) hit.add("udder");
+  if (/bloat|swollen belly/.test(q)) hit.add("bloat");
+
+  const scored = data.issues.map(issue => {
+    let score = 0;
+    issue.signs.forEach(id => { if (hit.has(id)) score += 4; });
+    issue.keywords.forEach(k => { if (q.includes(norm(k))) score += 3; });
+    return { issue, score };
+  }).filter(x => x.score > 0).sort((a, b) => b.score - a.score).slice(0, 4);
+
+  const out = [];
+  if (scored.length) {
+    out.push("Possible causes in " + data.name.toLowerCase() + " with these signs (a guide only, not a diagnosis): " +
+      scored.map(x => x.issue.name).join("; ") + ".");
+    out.push("Signs like these can come from several different illnesses, so a vet needs to examine the animal to confirm.");
+  } else {
+    out.push("I could not match those signs to a specific illness for " + data.name.toLowerCase() + ", but that does not mean it is nothing.");
+  }
+  out.push("What to do now: separate the sick animal, give clean water and shade, note when it started and how many animals are affected, and take its temperature if you can.");
+  out.push("Daily checks: " + data.scouting);
+  out.push("Call a vet or your county veterinary officer, especially if several animals are sick, animals are dying, or you see mouth blisters, skin lumps or sudden deaths. Some diseases must be reported by law. Do not give human medicines or guess drug doses.");
+  return out.join(" ");
+};
+
+/* share the animal data with the offline answers above */
+(function () {
+  const original = window.MAVUNO_LIVESTOCK;
+  window.MAVUNO_LIVESTOCK = function (ctx) {
+    original(ctx);
+    window.MAVUNO_ANIMAL_DATA = Object.fromEntries(ctx.CROPS.filter(c => c.animal).map(c => [c.id, c]));
+    window.MAVUNO_ANIMAL_SIGNS = ctx.SIGNS.filter(s => s.animal);
+  };
+})();
