@@ -23,8 +23,9 @@
   <link rel="stylesheet" href="smart-assist.css?v=1">
 
   <!-- Load configuration before the Smart Assist script. -->
-  <script src="ai-config.js?v=2" defer></script>
-  <script src="smart-assist.js?v=6" defer></script>
+  <script src="ai-config.js?v=3" defer></script>
+  <script src="livestock.js?v=1" defer></script>
+  <script src="smart-assist.js?v=7" defer></script>
   <script src="buyer-guide.js?v=3" defer></script>
 </head>
 
@@ -110,7 +111,7 @@
         </p>
 
         <div class="sa-hero-points">
-          <span>✓ 22 crop profiles</span>
+          <span>✓ 22 crops + 8 livestock profiles</span>
           <span>✓ 3 response languages</span>
           <span>✓ Printable farm reports</span>
         </div>
@@ -181,7 +182,7 @@
           </label>
 
           <label class="sa-field">
-            <span id="cropLabel">Crop *</span>
+            <span id="cropLabel">Crop or animal *</span>
             <select id="saCrop" name="crop" required>
               <option value="maize">Maize</option>
             </select>
@@ -252,7 +253,7 @@
             </legend>
 
             <p id="symptomHelp">
-              Select any signs you can see on the crop.
+              Select any signs you can see on the crop or animal.
             </p>
 
             <div id="saSymptomChecks" class="sa-symptom-checks">
@@ -281,7 +282,7 @@
 
           <!-- PHOTO UPLOAD -->
           <label class="sa-field sa-field-wide">
-            <span id="photoLabel">Upload a crop photo (optional)</span>
+            <span id="photoLabel">Upload a crop or animal photo (optional)</span>
 
             <input
               id="saPhoto"
@@ -291,7 +292,7 @@
             >
 
             <small id="photoHelp">
-              Choose a clear photo of the affected leaf, stem, fruit or root.
+              Choose a clear photo of the affected leaf, stem, fruit, root or animal.
               Do not include people or private information in the photo.
             </small>
           </label>
@@ -443,7 +444,7 @@
           <h2 id="assistantTitle">Farm Assistant</h2>
 
           <p id="assistantDescription">
-            Ask a follow-up about your selected crop or report.
+            Ask a follow-up about your crop, animals or report.
           </p>
         </div>
 
@@ -555,7 +556,7 @@
         <div>
           <span class="sa-eyebrow">LEARN BY CROP</span>
 
-          <h2 id="cropLibraryTitle">Kenyan crop guide library</h2>
+          <h2 id="cropLibraryTitle">Kenyan crop and livestock guide library</h2>
 
           <p id="libraryDescription">
             Search crop groups, read growing tips and select a crop for a
@@ -563,7 +564,7 @@
           </p>
         </div>
 
-        <span class="sa-step-tag">22 CROPS</span>
+        <span class="sa-step-tag">30 CROPS</span>
       </div>
 
       <div class="sa-library-controls">
@@ -573,7 +574,7 @@
           <input
             id="saCropSearch"
             type="search"
-            placeholder="Search maize, coffee, cassava..."
+            placeholder="Search maize, coffee, goats, dairy cows..."
           >
         </label>
 
@@ -588,6 +589,7 @@
             <option value="Roots">Root crops</option>
             <option value="Cash crops">Cash crops</option>
             <option value="Other crops">Other crops</option>
+            <option value="Livestock">Livestock</option>
           </select>
         </label>
 
