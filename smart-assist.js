@@ -1374,7 +1374,7 @@
   }
 
   function getImageEndpoint() {
-    return String(window.MAVUNO_IMAGE_ANALYSIS_ENDPOINT || "").trim();
+    return String(window.MAVUNO_IMAGE_ANALYSIS_ENDPOINT || "https://resnpxiewhovnwewjopt.supabase.co/functions/v1/smart-assist").trim();
   }
 
   function setupPhotoAnalysisControls() {
