@@ -746,7 +746,7 @@
     }
   ];
 
-  const CROP_BY_ID = Object.fromEntries(CROPS.map(crop => [crop.id, crop]));
+   if (window.MAVUNO_LIVESTOCK) window.MAVUNO_LIVESTOCK({ SIGNS, CROPS, LANG, P });   const CROP_BY_ID = Object.fromEntries(CROPS.map(crop => [crop.id, crop]));
 
   /* ==========================================================
      3. FORM OPTIONS
