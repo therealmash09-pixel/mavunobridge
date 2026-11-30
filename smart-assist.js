@@ -1823,7 +1823,7 @@
       }
     }
 
-    addChatMessage(assistantAnswer(text), "bot");
+     addChatMessage((window.MAVUNO_ANIMAL_ANSWER && window.MAVUNO_ANIMAL_ANSWER(text, currentReport)) || assistantAnswer(text), "bot");
   }
 
   /* ==========================================================
