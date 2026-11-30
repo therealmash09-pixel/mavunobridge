@@ -1728,6 +1728,18 @@
       if (/harvest|storage|store|yield/.test(q)) general.push(answers.harvestAdvice);
       if (general.length) return general.join(" ") + " " + answers.matchCaution;
              return answers.questionFallback + " " + tr("noQuestionReport");
+       
+    const crop = CROP_BY_ID[currentReport.cropId] || CROPS[0];
+
+    if (/pest|disease|symptom|match|diagnos|what is it/.test(q)) {
+      if (currentReport.matches.length) {
+        const matchText = currentReport.matches
+          .slice(0, 3)
+          .map(match => `${match.name} (${match.type})`)
+          .join("; ");
+
+        return `${answers.followUp} ${crop.name}: ${matchText}. ${answers.matchCaution} ${answers.pestAdvice}`;
+      }
     }
 
     const crop = CROP_BY_ID[currentReport.cropId] || CROPS[0];
