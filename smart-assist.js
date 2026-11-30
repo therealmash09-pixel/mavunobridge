@@ -861,7 +861,7 @@
     const selected = new Set(selectedSigns());
     container.innerHTML = "";
 
-    SIGNS.forEach(sign => {
+    SIGNS.filter(sign => Boolean(sign.animal) === Boolean(window.MAVUNO_IS_ANIMAL && window.MAVUNO_IS_ANIMAL($("#saCrop")?.value))).forEach(sign => {
       const label = document.createElement("label");
       label.className = "sa-symptom-chip";
 
