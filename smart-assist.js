@@ -1790,7 +1790,7 @@
 
       With no endpoint configured, it answers immediately offline.
     */
-    const endpoint = String(window.MAVUNO_AI_ENDPOINT || "").trim();
+    const endpoint = String(window.MAVUNO_AI_ENDPOINT || "https://resnpxiewhovnwewjopt.supabase.co/functions/v1/smart-assist").trim();
 
     if (endpoint) {
       try {
