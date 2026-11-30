@@ -838,7 +838,7 @@
       ["Horticulture", tr("groupHorticulture")],
       ["Roots", tr("groupRoots")],
       ["Cash crops", tr("groupCash")],
-      ["Other crops", tr("groupOther")]
+           ["Other crops", tr("groupOther")],       ["Livestock", tr("groupLivestock")]
     ];
 
     addOptions($("#saCropGroup"), groupPairs, $("#saCropGroup")?.value || "all");
