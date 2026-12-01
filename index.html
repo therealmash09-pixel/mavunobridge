@@ -37,7 +37,8 @@
   <script src="supabase-config.js" defer></script>
   <script src="mb-db.js?v=2" defer></script>
   <script src="notifications.js?v=1" defer></script>
-  <script src="app.js?v=23" defer></script>
+  <!-- MARKET TRENDS: version bumped so browsers load the new app.js -->
+  <script src="app.js?v=24" defer></script>
   <script src="ratings.js?v=1" defer></script>
   <script src="buyer-guide.js?v=3" defer></script>
 </head>
@@ -261,14 +262,15 @@
           </select>
         </label>
 
+        <!-- MARKET TRENDS: wording now matches the live price check -->
         <label class="filter-control">
-          <span>Price guide</span>
-          <select id="fairPriceFilter" aria-label="Filter by demo price guide">
+          <span>Price check</span>
+          <select id="fairPriceFilter" aria-label="Filter by market price check">
             <option value="All">All price ranges</option>
-            <option value="within">Within demo guide</option>
-            <option value="below">Below demo guide</option>
-            <option value="above">Above demo guide</option>
-            <option value="no-guide">No guide available</option>
+            <option value="within">Fair price</option>
+            <option value="below">Below market</option>
+            <option value="above">Above market / unfairly priced</option>
+            <option value="no-guide">No price data</option>
           </select>
         </label>
 
@@ -291,37 +293,8 @@
         </button>
       </div>
 
-      <!-- DEMO PRICE GUIDE -->
-      <aside class="fair-guide" aria-label="Illustrative price guide">
-        <div class="fair-guide-intro">
-          <span class="fair-guide-icon" aria-hidden="true">🌱</span>
-
-          <div>
-            <strong>Fair-price guide</strong>
-            <p>
-              Compare prices before buying. These are illustrative demo
-              ranges, not live market quotations.
-            </p>
-          </div>
-        </div>
-
-        <div class="fair-guide-prices">
-          <span>
-            <small>Tomatoes</small>
-            <strong>KSh 60–110/kg</strong>
-          </span>
-
-          <span>
-            <small>Hass avocado</small>
-            <strong>KSh 90–180/kg</strong>
-          </span>
-
-          <span>
-            <small>Maize</small>
-            <strong>KSh 45–80/kg</strong>
-          </span>
-        </div>
-      </aside>
+      <!-- MARKET TRENDS: the old hardcoded "Fair-price guide" block was removed.
+           The live market trends panel is added here by app.js. -->
             <!-- RESULTS -->
       <div class="result-row">
         <span id="resultCount" aria-live="polite">
@@ -483,6 +456,7 @@
         <div class="form-grid">
           <label>
             Product or service name *
+            <!-- MARKET TRENDS: list= adds name suggestions so prices can be checked -->
             <input
               id="productName"
               name="productName"
@@ -490,8 +464,14 @@
               maxlength="80"
               placeholder="e.g. Rosecoco Beans"
               autocomplete="off"
+              list="productNameSuggestions"
               required
             >
+            <datalist id="productNameSuggestions">
+              <option value="Tomatoes"></option>
+              <option value="Hass avocado"></option>
+              <option value="Maize"></option>
+            </datalist>
           </label>
 
           <label>
