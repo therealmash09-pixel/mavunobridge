@@ -162,6 +162,217 @@ window.MAVUNO_LIVESTOCK = function (ctx) {
       P("External parasites", "Parasite", ["ticks", "fishPatches"], ["lice", "flashing", "rubbing against pond wall"])
     ]);
 
+  /* ---- ANIMAL MODE: planner, report and advice wording switch when an animal is chosen ---- */
+  const ANIMAL_TEXT = {
+    en: {
+      stage: "Animal stage",
+      stagePlanning: "Planning / before getting animals",
+      stageSeedling: "Young animals (calves, kids, chicks)",
+      stageVegetative: "Growing animals",
+      stageFlowering: "Breeding, pregnant, milking or laying",
+      stageHarvest: "Selling / slaughter / marketing",
+      issueNormal: "General care and housing",
+      issueDry: "Not enough water or feed (dry season)",
+      issueWet: "Wet, muddy or cold conditions",
+      issuePest: "Ticks, lice, worms or other parasites",
+      issueDisease: "Possible illness signs",
+      issueYellow: "Weak, thin or slow growth",
+      issueHarvest: "Milk, egg or selling problem",
+      issueSoil: "Feeding and nutrition question",
+      soil: "How are the animals kept?",
+      soilUnknown: "Not sure",
+      soilLoam: "Zero grazing (kept in a shed)",
+      soilClay: "Free range / open grazing",
+      soilSandy: "Semi-intensive (housed and grazed)",
+      soilVolcanic: "Pond or tank (fish)",
+      water: "Water and feed",
+      waterRain: "Clean water and feed always available",
+      waterIrrigation: "Water available, feed supplemented",
+      waterLimited: "Limited water or feed",
+      waterUncertain: "Not sure",
+      farmSize: "Number of animals",
+      growingTips: "Care and management tips",
+      reportIntro: "Your selected animal, observations and recommended next steps.",
+      waterAdvice: "Make sure every animal can drink clean water at all times. Check troughs and drinkers daily and keep them clean.",
+      dryAdvice: "In dry periods, plan extra water, shade and stored feed. Reduce stocking if feed is running short.",
+      wetAdvice: "Keep animals dry and off muddy ground. Check housing for leaks and drainage, and watch for foot and breathing problems.",
+      pestAdvice: "Check animals for ticks, lice, mites and worms. Keep a record and ask your vet about dipping or deworming plans.",
+      diseaseAdvice: "Note which animals are affected, when it began and whether it is spreading. Separate sick animals and call a vet if several are ill.",
+      yellowAdvice: "Thin or weak animals can have worms, poor feed, low water or illness. Check feed, water and body condition, and ask a vet if it continues.",
+      soilAdvice: "Check that feed is balanced and enough. Ask your vet or extension officer about minerals and supplements for your animals.",
+      harvestAdvice: "Keep milk, eggs and animals clean and handled gently. Follow withdrawal times after any treatment and sell only healthy animals.",
+      questionFallback: "Ask about animal feeding, water, housing, signs of illness, parasites, breeding or selling. For important diagnoses and treatments, consult a vet or county veterinary officer.",
+      urgent: "Important: if several animals are sick or dying, or you see mouth blisters, skin lumps or sudden deaths, separate them and call your vet or county veterinary officer. Do not move or sell sick animals.",
+      sourceNote: "Built-in demonstration content. Confirm animal health decisions with a qualified vet."
+    },
+    mix: {
+      stage: "Animal stage",
+      stagePlanning: "Planning / kabla ya kupata animals",
+      stageSeedling: "Young animals (ndama, kids, vifaranga)",
+      stageVegetative: "Animals wanaokua",
+      stageFlowering: "Breeding, mimba, kukamua au kutaga",
+      stageHarvest: "Kuuza / kuchinja / soko",
+      issueNormal: "General care na makazi",
+      issueDry: "Maji au chakula kidogo (kiangazi)",
+      issueWet: "Unyevu, matope au baridi",
+      issuePest: "Ticks, chawa, minyoo au parasites",
+      issueDisease: "Possible illness signs",
+      issueYellow: "Weak, kukonda au kukua polepole",
+      issueHarvest: "Tatizo la maziwa, mayai au kuuza",
+      issueSoil: "Swali la feeding na nutrition",
+      soil: "Animals wanafugwaje?",
+      soilUnknown: "Sijui",
+      soilLoam: "Zero grazing (bandani)",
+      soilClay: "Free range / malisho wazi",
+      soilSandy: "Semi-intensive (bandani na malishoni)",
+      soilVolcanic: "Pond au tank (samaki)",
+      water: "Maji na chakula",
+      waterRain: "Maji safi na chakula vipo kila wakati",
+      waterIrrigation: "Maji yapo, chakula cha ziada kinatolewa",
+      waterLimited: "Maji au chakula ni kidogo",
+      waterUncertain: "Sijui",
+      farmSize: "Idadi ya wanyama",
+      growingTips: "Care na management tips",
+      reportIntro: "Animal uliyochagua, observations na steps za kufuata.",
+      waterAdvice: "Hakikisha kila mnyama ana maji safi wakati wote. Check troughs kila siku na uziweke safi.",
+      dryAdvice: "Kiangazi, panga maji ya ziada, shade na chakula cha akiba. Punguza idadi ya animals kama chakula hakitoshi.",
+      wetAdvice: "Weka animals mahali pakavu, mbali na matope. Check banda kama linavuja na drainage, na uangalie miguu na kupumua.",
+      pestAdvice: "Check animals kwa ticks, chawa, mites na minyoo. Weka record na uulize vet kuhusu dipping au deworming plan.",
+      diseaseAdvice: "Andika animals walioathirika, lini ilianza na kama inaenea. Tenga wagonjwa na umwite vet kama wengi ni wagonjwa.",
+      yellowAdvice: "Animals wanaokonda au dhaifu wanaweza kuwa na minyoo, chakula duni, maji kidogo au ugonjwa. Check chakula, maji na body condition, na uulize vet kama inaendelea.",
+      soilAdvice: "Check kama chakula kina balance na kinatosha. Uliza vet au extension officer kuhusu minerals na supplements.",
+      harvestAdvice: "Weka maziwa, mayai na animals safi na ushughulikie vizuri. Fuata withdrawal times baada ya matibabu na uuze animals wenye afya tu.",
+      questionFallback: "Uliza kuhusu chakula, maji, banda, dalili za ugonjwa, parasites, breeding ama kuuza. Kwa diagnosis muhimu, ongea na vet au county veterinary officer.",
+      urgent: "Muhimu: kama animals wengi ni wagonjwa au wanakufa, au unaona vidonda mdomoni, uvimbe wa ngozi au vifo vya ghafla, watenge na umwite vet au county veterinary officer. Usisafirishe au kuuza animals wagonjwa.",
+      sourceNote: "Demo content. Confirm animal health decisions na vet aliyehitimu."
+    },
+         sw: {
+      stage: "Hatua ya mnyama",
+      stagePlanning: "Kupanga / kabla ya kupata mifugo",
+      stageSeedling: "Wanyama wachanga (ndama, watoto, vifaranga)",
+      stageVegetative: "Wanyama wanaokua",
+      stageFlowering: "Kuzaliana, mimba, kukamua au kutaga",
+      stageHarvest: "Kuuza / kuchinja / soko",
+      issueNormal: "Utunzaji wa jumla na makazi",
+      issueDry: "Maji au chakula kidogo (kiangazi)",
+      issueWet: "Unyevu, matope au baridi",
+      issuePest: "Kupe, chawa, minyoo au vimelea vingine",
+      issueDisease: "Dalili zinazoweza kuwa ugonjwa",
+      issueYellow: "Udhaifu, kukonda au kukua polepole",
+      issueHarvest: "Tatizo la maziwa, mayai au kuuza",
+      issueSoil: "Swali la lishe na chakula",
+      soil: "Wanyama wanafugwaje?",
+      soilUnknown: "Sijui",
+      soilLoam: "Ufugaji wa ndani (bandani)",
+      soilClay: "Ufugaji huria / malisho wazi",
+      soilSandy: "Nusu-ndani (bandani na malishoni)",
+      soilVolcanic: "Bwawa au tanki (samaki)",
+      water: "Maji na chakula",
+      waterRain: "Maji safi na chakula vipo kila wakati",
+      waterIrrigation: "Maji yapo, chakula cha ziada kinatolewa",
+      waterLimited: "Maji au chakula ni vichache",
+      waterUncertain: "Sijui",
+      farmSize: "Idadi ya wanyama",
+      growingTips: "Vidokezo vya utunzaji",
+      reportIntro: "Mnyama ulichagua, dalili na hatua zinazopendekezwa.",
+      waterAdvice: "Hakikisha kila mnyama anapata maji safi wakati wote. Kagua vyombo vya maji kila siku na uvihifadhi safi.",
+      dryAdvice: "Wakati wa kiangazi, panga maji ya ziada, kivuli na chakula cha akiba. Punguza idadi ya wanyama chakula kikiwa kidogo.",
+      wetAdvice: "Weka wanyama mahali pakavu, mbali na matope. Kagua banda kama linavuja na mifereji, na uangalie miguu na kupumua.",
+      pestAdvice: "Kagua wanyama kwa kupe, chawa, utitiri na minyoo. Weka kumbukumbu na umwulize daktari wa mifugo kuhusu kuogesha au kutoa dawa ya minyoo.",
+      diseaseAdvice: "Andika wanyama walioathirika, lini ilianza na kama inasambaa. Watenge wagonjwa na umwite daktari wa mifugo kama wengi ni wagonjwa.",
+      yellowAdvice: "Wanyama wanaokonda au dhaifu wanaweza kuwa na minyoo, chakula duni, maji kidogo au ugonjwa. Kagua chakula, maji na hali ya mwili, na umwulize daktari wa mifugo ikiendelea.",
+      soilAdvice: "Kagua kama chakula kina mchanganyiko mzuri na kinatosha. Muulize daktari wa mifugo au afisa ugani kuhusu madini na virutubisho.",
+      harvestAdvice: "Weka maziwa, mayai na wanyama safi na washughulikie kwa upole. Fuata muda wa kusubiri baada ya matibabu na uuze wanyama wenye afya tu.",
+      questionFallback: "Uliza kuhusu chakula, maji, banda, dalili za ugonjwa, vimelea, uzazi au kuuza. Kwa utambuzi muhimu, wasiliana na daktari wa mifugo au afisa wa mifugo wa kaunti.",
+      urgent: "Muhimu: wanyama wengi wakiwa wagonjwa au wanakufa, au ukiona vidonda mdomoni, uvimbe wa ngozi au vifo vya ghafla, watenge na umwite daktari wa mifugo au afisa wa mifugo wa kaunti. Usisafirishe wala kuuza wanyama wagonjwa.",
+      sourceNote: "Maudhui ya mfano. Thibitisha maamuzi ya afya ya wanyama na daktari wa mifugo aliyehitimu."
+    }
+  };
+
+  const ORIGINAL_TEXT = { en: {}, mix: {}, sw: {} };
+  let animalMode = false;
+  const isAnimalId = id => CROPS.some(c => c.id === id && c.animal);
+
+  function setMode(on) {
+    if (on === animalMode) return;
+    animalMode = on;
+    ["en", "mix", "sw"].forEach(lang => {
+      const table = ANIMAL_TEXT[lang];
+      Object.keys(table).forEach(key => {
+        if (on) {
+          if (!(key in ORIGINAL_TEXT[lang])) ORIGINAL_TEXT[lang][key] = { had: key in LANG[lang], value: LANG[lang][key] };
+          LANG[lang][key] = table[key];
+        } else if (key in ORIGINAL_TEXT[lang]) {
+          const old = ORIGINAL_TEXT[lang][key];
+          if (old.had) LANG[lang][key] = old.value; else delete LANG[lang][key];
+        }
+      });
+    });
+    const size = document.getElementById("saFarmSize");
+    if (size) {
+      size.placeholder = on ? "e.g. 20" : "e.g. 0.5";
+      size.min = on ? "1" : "0.01";
+      size.step = on ? "1" : "0.01";
+    }
+  }
+
+  /* re-run the page's own language refresh so labels and options update, keeping any report on screen */
+  function refreshPage() {
+    const out = document.getElementById("saReportOutput");
+    const keep = out && out.querySelector("#saPrintableReport") ? out.innerHTML : null;
+    const select = document.getElementById("languageSelect");
+    if (select) select.dispatchEvent(new Event("change", { bubbles: true }));
+    if (keep !== null && out) out.innerHTML = keep;
+  }
+
+  function syncFromSelect() {
+    const select = document.getElementById("saCrop");
+    if (!select || !select.value) return;
+    const want = isAnimalId(select.value);
+    if (want !== animalMode) {
+      setMode(want);
+      refreshPage();
+    }
+  }
+
+  document.addEventListener("change", e => { if (e.target && e.target.id === "saCrop") syncFromSelect(); }, true);
+  document.addEventListener("focusin", e => { if (e.target && e.target.id === "saCrop") syncFromSelect(); }, true);
+  document.addEventListener("submit", e => { if (e.target && e.target.id === "smartPlanForm") syncFromSelect(); }, true);
+  document.addEventListener("reset", e => {
+    if (e.target && e.target.id === "smartPlanForm") window.setTimeout(syncFromSelect, 20);
+  }, true);
+
+  /* viewing a saved report: use that report's wording */
+  document.addEventListener("click", e => {
+    const button = e.target && e.target.closest ? e.target.closest("#saSavedReports .sa-saved-report-card button.sa-button-secondary") : null;
+    if (!button) return;
+    const card = button.closest(".sa-saved-report-card");
+    const cards = [...document.querySelectorAll("#saSavedReports .sa-saved-report-card")];
+    try {
+      const saved = JSON.parse(localStorage.getItem("mavunobridge_crop_health_reports_v1") || "[]");
+      const report = saved[cards.indexOf(card)];
+      if (report) setMode(isAnimalId(report.cropId));
+    } catch (error) { /* ignore */ }
+  }, true);
+
+  /* the report always prints "acres" after farm size: remove it for animals */
+  function tidyReport() {
+    const out = document.getElementById("saReportOutput");
+    if (!out) return;
+    out.querySelectorAll("p").forEach(p => {
+      const first = p.firstElementChild;
+      if (!first || !/^(Number of animals|Idadi ya wanyama)/.test(first.textContent)) return;
+      const last = p.lastChild;
+      if (last && last.nodeType === 3 && /\s+acres\s*$/.test(last.nodeValue)) last.nodeValue = last.nodeValue.replace(/\s+acres\s*$/, "");
+    });
+  }
+  function watchReport() {
+    const out = document.getElementById("saReportOutput");
+    if (out) new MutationObserver(tidyReport).observe(out, { childList: true, subtree: true });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", watchReport, { once: true });
+  else watchReport();
+
   /* ---- helpers used by smart-assist.js ---- */
   window.MAVUNO_IS_ANIMAL = function (id) {
     const item = CROPS.find(c => c.id === id);
