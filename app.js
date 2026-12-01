@@ -888,7 +888,252 @@
     $("#marketplace")?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
+  /* =========================================================
+     MARKET TRENDS — live prices from Supabase
+     Reads the market_stats / market_trend views and the
+     reference_prices table, flags overpriced listings, shows a
+     trends panel and checks the price while a seller types.
+     (Same rules as the SQL price_check function.)
+  ========================================================= */
+  const MT_CACHE = { stats: [], refs: [] };
+  let mtRealtimeTimer = null;
+
+  const MT_TEXT = {
+    mix: {
+      liveFair: "Fair price", liveLow: "Below market", liveHigh: "Above market", liveOver: "Unfairly priced",
+      noData: "No market data for this product yet.",
+      overHint: "Buyers may skip listings priced this far above the market.",
+      detail: (lo, hi, range) => range.source === "live"
+        ? `Typical range: ${money(lo)}–${money(hi)} · based on ${range.n} recent listings`
+        : `Typical range: ${money(lo)}–${money(hi)} · reference guide`
+    },
+    sw: {
+      liveFair: "Bei ya haki", liveLow: "Chini ya soko", liveHigh: "Juu ya soko", liveOver: "Bei isiyo ya haki",
+      noData: "Hakuna data ya soko ya bidhaa hii bado.",
+      overHint: "Wanunuzi wanaweza kupuuza matangazo yenye bei ya juu mno kuliko soko.",
+      detail: (lo, hi, range) => range.source === "live"
+        ? `Kiwango cha kawaida: ${money(lo)}–${money(hi)} · kulingana na matangazo ${range.n} ya hivi karibuni`
+        : `Kiwango cha kawaida: ${money(lo)}–${money(hi)} · mwongozo wa marejeo`
+    }
+  };
+  MT_TEXT.en = MT_TEXT.mix;
+
+  function mtT(key, ...args) {
+    const table = MT_TEXT[currentLang] || MT_TEXT.mix;
+    const value = table[key] !== undefined ? table[key] : MT_TEXT.mix[key];
+    return typeof value === "function" ? value(...args) : value;
+  }
+
+  // "Tomatoes " / "tomatoes" and "Per kg" / "kg" must match (same as the SQL helpers).
+  function mtNormProduct(value) {
+    return String(value || "").trim().replace(/\s+/g, " ").toLowerCase();
+  }
+
+  function mtNormUnit(value) {
+    return String(value || "").replace(/^\s*per\s+/i, "").trim().toLowerCase();
+  }
+
+  // Typical price range: live listings when there are at least 5, otherwise the reference table.
+  function mtRange(name, unit) {
+    const product = mtNormProduct(name);
+    const priceUnit = mtNormUnit(unit);
+    const stat = MT_CACHE.stats.find(row => row.product === product && row.price_unit === priceUnit);
+    if (stat && Number(stat.n) >= 5) {
+      return {
+        lo: Number(stat.p25) * 0.8,
+        hi: Math.max(Number(stat.p75), Number(stat.median) * 1.15),
+        n: Number(stat.n),
+        source: "live"
+      };
+    }
+    const ref = MT_CACHE.refs.find(row => row.product === product && row.price_unit === priceUnit);
+    if (ref) return { lo: Number(ref.low) * 0.8, hi: Number(ref.high), n: 0, source: "guide" };
+    return null;
+  }
+
+  // Returns null when there is no market data, so the old demo guide can take over.
+  function mtClassify(name, unit, price) {
+    const value = Number(price);
+    const range = mtRange(name, unit);
+    if (!range || !Number.isFinite(value) || value <= 0) return null;
+
+    let level = "fair";
+    if (value > range.hi * 1.3) level = "overpriced";
+    else if (value > range.hi) level = "high";
+    else if (value < range.lo) level = "low";
+
+    const status = level === "fair" ? "within" : level === "low" ? "below" : "above";
+    const labels = {
+      fair: mtT("liveFair"), low: mtT("liveLow"), high: mtT("liveHigh"), overpriced: mtT("liveOver")
+    };
+    return {
+      status,
+      level,
+      label: labels[level],
+      detail: mtT("detail", Math.round(range.lo), Math.round(range.hi), range)
+    };
+  }
+
+  function mtAddStyles() {
+    if ($("#mtStyles")) return;
+    const style = document.createElement("style");
+    style.id = "mtStyles";
+    style.textContent = `
+      .mt-panel { margin: 0 0 22px; padding: 18px; border: 1px solid #dfe7dc; border-radius: 16px; background: #fff; }
+      .mt-head h3 { margin: 0 0 4px; color: #1e402b; font-size: 1.05rem; }
+      .mt-head p { margin: 0 0 14px; color: #5a6c5b; font-size: .82rem; line-height: 1.5; }
+      .mt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+      .mt-card { display: grid; gap: 3px; padding: 12px; border: 1px solid #e1eadd; border-radius: 12px; background: #f8fbf6; }
+      .mt-card strong { text-transform: capitalize; color: #1e402b; font-size: .9rem; }
+      .mt-card span { font-weight: 700; font-size: .92rem; }
+      .mt-card em { font-style: normal; font-size: .76rem; font-weight: 700; }
+      .mt-up { color: #a11d1d; } .mt-down { color: #1d6b32; } .mt-flat { color: #666; }
+      .mt-empty { margin: 0; color: #6d796e; font-size: .82rem; }
+      .mt-feedback { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: .78rem; }
+      .mt-feedback:empty { display: none; }
+      .mt-badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: .76rem; font-weight: 700; }
+      .mt-b-fair { background: #e3f4e6; color: #1d6b32; }
+      .mt-b-low { background: #e3eefb; color: #1d4f8f; }
+      .mt-b-high { background: #fff1d6; color: #8a5a00; }
+      .mt-b-overpriced { background: #fde2e1; color: #a11d1d; }
+      .fair.mt-high { background: #fff1d6 !important; color: #8a5a00 !important; }
+      .fair.mt-overpriced { background: #fde2e1 !important; color: #a11d1d !important; }
+    `;
+    document.head.appendChild(style);
+  }
+
+  function renderMarketTrendsPanel() {
+    mtAddStyles();
+    if ($("#mtTrends")) return;
+    const grid = $("#listingGrid");
+    if (!grid) return;
+
+    const panel = document.createElement("section");
+    panel.id = "mtTrends";
+    panel.className = "mt-panel";
+    panel.innerHTML = `
+      <div class="mt-head">
+        <h3>📈 Live market trends</h3>
+        <p>Typical prices and weekly changes, worked out from real listings on MavunoBridge. Listings priced far above the market are flagged.</p>
+      </div>
+      <div class="mt-grid" id="mtTrendCards"><p class="mt-empty">Loading market prices...</p></div>
+    `;
+    grid.insertAdjacentElement("beforebegin", panel);
+  }
+
+  function renderTrendCards(rows) {
+    const box = $("#mtTrendCards");
+    if (!box) return;
+
+    let html = "";
+    if (rows.length) {
+      html = rows.map(row => {
+        const change = Number(row.pct_change);
+        const hasChange = row.pct_change !== null && row.pct_change !== undefined && Number.isFinite(change);
+        const flat = !hasChange || Math.abs(change) < 1;
+        const arrow = flat ? "▬" : change > 0 ? "▲" : "▼";
+        const cls = flat ? "mt-flat" : change > 0 ? "mt-up" : "mt-down";
+        const text = hasChange ? `${arrow} ${Math.abs(change)}% this week` : "▬ New this week";
+        return `<div class="mt-card">
+          <strong>${escapeHTML(row.product)}</strong>
+          <span>${money(row.median_now)} / ${escapeHTML(row.price_unit)}</span>
+          <em class="${cls}">${escapeHTML(text)}</em>
+        </div>`;
+      }).join("");
+    } else if (MT_CACHE.refs.length) {
+      html = MT_CACHE.refs.slice(0, 6).map(ref => `<div class="mt-card">
+          <strong>${escapeHTML(ref.product)}</strong>
+          <span>${money(ref.low)}–${money(ref.high)} / ${escapeHTML(ref.price_unit)}</span>
+          <em class="mt-flat">Reference range</em>
+        </div>`).join("");
+    } else {
+      html = '<p class="mt-empty">Market trends will appear here as more listings are posted.</p>';
+    }
+    box.innerHTML = html;
+  }
+
+  async function loadMarketTrends() {
+    const client = getDb();
+    if (!client) return;
+    try {
+      const [trend, stats, refs] = await Promise.all([
+        client.from("market_trend").select("*").order("n", { ascending: false }).limit(6),
+        client.from("market_stats").select("*"),
+        client.from("reference_prices").select("*")
+      ]);
+      if (stats.error) console.warn("MavunoBridge: market_stats unavailable", stats.error);
+      else MT_CACHE.stats = stats.data || [];
+      if (refs.error) console.warn("MavunoBridge: reference_prices unavailable", refs.error);
+      else MT_CACHE.refs = refs.data || [];
+
+      renderTrendCards(trend.error ? [] : (trend.data || []));
+      renderListings();
+      mtCheckFormPrice();
+    } catch (error) {
+      console.warn("MavunoBridge: could not load market trends", error);
+    }
+  }
+
+  // Live check while the seller fills in the create-listing form.
+  function mtCheckFormPrice() {
+    const nameEl = $("#productName");
+    const priceEl = $("#productPrice");
+    const unitEl = $("#productPriceUnit");
+    if (!nameEl || !priceEl || !unitEl) return;
+
+    let box = $("#mtPriceFeedback");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "mtPriceFeedback";
+      box.className = "mt-feedback";
+      box.setAttribute("aria-live", "polite");
+      (priceEl.closest("label") || priceEl).insertAdjacentElement("afterend", box);
+    }
+
+    const price = Number(priceEl.value);
+    if (!nameEl.value.trim() || !Number.isFinite(price) || price <= 0) { box.innerHTML = ""; return; }
+
+    const result = mtClassify(nameEl.value, unitEl.value, price);
+    if (!result) { box.innerHTML = `<small>${escapeHTML(mtT("noData"))}</small>`; return; }
+
+    box.innerHTML = `<span class="mt-badge mt-b-${result.level}">${escapeHTML(result.label)}</span> <small>${escapeHTML(result.detail)}</small>`
+      + (result.level === "overpriced" ? ` <small>${escapeHTML(mtT("overHint"))}</small>` : "");
+  }
+
+  function bindPriceCheck() {
+    ["#productName", "#productPrice", "#productPriceUnit"].forEach(selector => {
+      const el = $(selector);
+      if (!el) return;
+      el.addEventListener("input", mtCheckFormPrice);
+      el.addEventListener("change", mtCheckFormPrice);
+    });
+  }
+
+  // Refresh the numbers when anyone posts or changes a listing, and every 5 minutes as a backup.
+  function startMarketLive() {
+    const client = getDb();
+    if (!client) return;
+    const refresh = () => {
+      window.clearTimeout(mtRealtimeTimer);
+      mtRealtimeTimer = window.setTimeout(loadMarketTrends, 1500);
+    };
+    try {
+      if (typeof client.channel === "function") {
+        client.channel("mavuno-market-live")
+          .on("postgres_changes", { event: "*", schema: "public", table: "listings" }, refresh)
+          .subscribe();
+      }
+    } catch (error) {
+      console.warn("MavunoBridge: realtime market updates unavailable", error);
+    }
+    window.setInterval(loadMarketTrends, 5 * 60 * 1000);
+  }
+
   function getFairPrice(item) {
+    // MARKET TRENDS: use live market prices first; fall back to the demo guide below.
+    const live = mtClassify(item.name, item.unit, item.price);
+    if (live) return live;
+
     const name = String(item.name || "").toLowerCase();
     const guide = FAIR_GUIDE.find(entry => entry.match(name));
     if (!guide || item.unit !== "kg") return { status: "no-guide", label: t("fairNoLabel"), detail: t("fairNoDetail") };
@@ -1032,6 +1277,7 @@
 
       const fairBadge = document.createElement("div");
       fairBadge.className = `fair fair-${fair.status}`;
+      if (fair.level) fairBadge.classList.add("mt-" + fair.level); // MARKET TRENDS: amber/red styles
       fairBadge.textContent = fair.label;
 
       const fairDetail = document.createElement("p");
@@ -1404,6 +1650,7 @@
       renderListings();
       updateHint();
       form.reset();
+      mtCheckFormPrice(); // MARKET TRENDS: clear the price feedback after publishing
       closeModal("listingModal");
 
       if (!storageWorked) showToast(t("publishedNoSave"));
@@ -2633,10 +2880,14 @@
     safely("draw listings", renderListings);
     safely("render MavunoBridge Plus features", renderMavunoInnovationHub);
     safely("bind MavunoBridge Plus features", bindMavunoHubEvents);
+    safely("render market trends panel", renderMarketTrendsPanel); // MARKET TRENDS
+    safely("price check on listing form", bindPriceCheck);         // MARKET TRENDS
     safely("show signed-in user", renderUser);
     safely("cart count", updateCartCount);
     safely("restore language", restoreLanguage);
     refreshRemoteListings();
+    loadMarketTrends();   // MARKET TRENDS
+    startMarketLive();    // MARKET TRENDS
 
     const year = $("#currentYear");
     if (year) year.textContent = String(new Date().getFullYear());
