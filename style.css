@@ -5927,3 +5927,177 @@ body:has(.sa-main) .topbar .main-nav a::after {
     bottom: auto;
   }
 }
+/* ==========================================================
+   MAVUNOBRIDGE — CART ROWS, QUANTITY AND TOTAL (v23)
+   Paste at the VERY END of style.css (below the v22 block).
+   ========================================================== */
+
+/* Each cart item: photo, details with quantity, and price on the right */
+#cartModal .cart-item {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 14px;
+}
+
+.cart-thumb {
+  width: 76px;
+  height: 76px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #edf4e7, #dce8d3);
+}
+
+.cart-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+#cartModal .cart-info h4 {
+  margin: 0 0 4px;
+  font-size: 1.02rem;
+  line-height: 1.3;
+}
+
+#cartModal .cart-info .cart-meta {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+#cartModal .cart-info .cart-status {
+  margin: 6px 0 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.cart-status-ok {
+  color: var(--green-700);
+}
+
+.cart-status-sample {
+  color: var(--warning);
+}
+
+/* Quantity box: minus, number, plus */
+.cart-qty {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+#cartModal .cart-item .cart-qty button {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--green-900);
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+#cartModal .cart-item .cart-qty button:hover:not(:disabled) {
+  border-color: var(--green-600);
+  background: var(--green-50);
+}
+
+#cartModal .cart-item .cart-qty button:disabled {
+  opacity: 0.4;
+}
+
+.cart-qty input {
+  width: 68px;
+  height: 36px;
+  padding: 0 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  font-weight: 700;
+  text-align: center;
+}
+
+.cart-qty input:focus {
+  border-color: var(--green-600);
+  outline: 0;
+  box-shadow: 0 0 0 3px rgba(86, 133, 83, 0.12);
+}
+
+.cart-unit {
+  margin-left: 2px;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+/* Price on the right with the remove button under it */
+.cart-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.cart-line-total {
+  color: var(--green-900);
+  font-family: var(--font-heading);
+  font-size: 1.02rem;
+  white-space: nowrap;
+}
+
+/* Total box at the bottom of the list */
+#cartModal .cart-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 6px;
+  font-family: var(--font-heading);
+}
+
+#cartModal .cart-total small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+#cartModal .cart-total strong {
+  font-size: 1.4rem;
+}
+
+/* The main button: Send order requests */
+#cartModal .modal-actions #checkoutCartButton {
+  flex: 1 1 100%;
+  order: -1;
+  min-height: 54px;
+  font-size: 1rem;
+}
+
+@media (max-width: 600px) {
+  #cartModal .cart-item {
+    grid-template-columns: 64px minmax(0, 1fr);
+  }
+
+  .cart-thumb {
+    width: 64px;
+    height: 64px;
+  }
+
+  .cart-side {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
