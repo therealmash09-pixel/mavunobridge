@@ -1,4 +1,297 @@
 /* ==========================================================
+   MAVUNOBRIDGE — SIDE MENU, GUIDE BUTTONS, CART PANEL (v21)
+   Paste at the VERY END of style.css (below the v20 block).
+   ========================================================== */
+
+/* ---------- 1. Floating guide pills are hidden ---------- */
+.mb-guide-launcher,
+.mb-dock-hidden {
+  display: none !important;
+}
+
+/* ---------- 2. Guide buttons live in the Marketplace heading ---------- */
+.marketplace-heading .heading-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+@media (max-width: 760px) {
+  .marketplace-heading .heading-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .marketplace-heading .heading-actions > .outline-btn {
+    flex: 1 1 calc(50% - 12px);
+    padding-right: 12px;
+    padding-left: 12px;
+    font-size: 0.86rem;
+  }
+
+  .marketplace-heading .heading-actions > .primary-btn {
+    order: -1;
+    flex: 1 1 100%;
+  }
+}
+
+/* The page no longer needs extra space for the floating buttons */
+body {
+  padding-bottom: 0;
+}
+
+/* ---------- 3. Header: links move into a side menu ---------- */
+/* A solid header lets the side menu position itself correctly */
+.topbar,
+body:has(.sa-main) .topbar {
+  background: #fff;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+@media (min-width: 901px) {
+  .topbar,
+  body:has(.sa-main) .topbar {
+    flex-wrap: nowrap;
+    gap: 16px;
+  }
+}
+
+/* The menu button shows on every screen size, at the far left */
+.topbar .menu-button,
+body:has(.sa-main) .topbar .menu-button {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  order: -1 !important;
+  width: 46px;
+  height: 46px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--green-900);
+  font-size: 1.3rem;
+}
+
+.topbar .menu-button:hover {
+  border-color: var(--green-600);
+  background: var(--green-50);
+}
+
+.topbar .brand,
+body:has(.sa-main) .topbar .brand {
+  order: 0 !important;
+  margin-right: auto;
+}
+
+@media (min-width: 601px) {
+  .topbar .header-actions,
+  body:has(.sa-main) .topbar .header-actions {
+    order: 2 !important;
+    flex-wrap: nowrap;
+  }
+}
+
+/* The side menu itself: a panel on the left under the header */
+.topbar .main-nav,
+body:has(.sa-main) .topbar .main-nav {
+  position: absolute !important;
+  top: calc(100% + 8px) !important;
+  right: auto !important;
+  left: max(var(--page-gutter), calc((100vw - var(--page-width)) / 2)) !important;
+  z-index: 520;
+  display: none !important;
+  flex: none;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 2px;
+  width: min(320px, calc(100vw - 32px));
+  max-height: calc(100dvh - 110px);
+  padding: 12px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: var(--shadow-lg);
+}
+
+.topbar .main-nav.open,
+body:has(.sa-main) .topbar .main-nav.open {
+  display: flex !important;
+  animation: side-menu-in 170ms ease-out;
+}
+
+@keyframes side-menu-in {
+  from {
+    transform: translateX(-12px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.topbar .main-nav a,
+body:has(.sa-main) .topbar .main-nav a {
+  padding: 14px 18px;
+  border: 0;
+  border-radius: 13px;
+  color: #3f5042;
+  font-size: 1rem;
+  font-weight: 600;
+  white-space: normal;
+}
+
+.topbar .main-nav a:hover,
+body:has(.sa-main) .topbar .main-nav a:hover,
+body:has(.sa-main) .topbar .main-nav a[aria-current="page"] {
+  background: var(--green-50);
+  color: var(--green-800);
+}
+
+.topbar .main-nav a::after,
+body:has(.sa-main) .topbar .main-nav a::after {
+  display: none;
+}
+
+/* Keep Sign in and Cart always visible, even on small laptops */
+.header-actions > .cart-button,
+.header-actions > #authLink,
+.header-actions > .user-chip {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 1100px) and (min-width: 601px) {
+  .topbar #openGuideButton {
+    display: none;
+  }
+}
+
+/* ---------- 4. Cart: a clear panel that slides in from the right ---------- */
+#cartModal {
+  align-items: stretch;
+  justify-content: flex-end;
+  padding: 0;
+  overflow: hidden;
+  background: rgba(14, 32, 19, 0.5);
+}
+
+#cartModal .cart-modal-card {
+  display: flex;
+  flex-direction: column;
+  width: min(460px, 100%);
+  height: 100dvh;
+  max-height: 100dvh;
+  padding: 30px 28px 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 28px 0 0 28px;
+  animation: cart-slide-in 220ms ease-out;
+}
+
+@keyframes cart-slide-in {
+  from {
+    transform: translateX(36px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+#cartModal .cart-modal-card h2 {
+  margin: 8px 50px 0 0;
+  font-size: 1.7rem;
+}
+
+#cartModal .cart-items {
+  order: 1;
+  flex: 1 1 auto;
+  align-content: start;
+  gap: 14px;
+  margin: 22px -8px 0;
+  padding: 0 8px 18px;
+  overflow-y: auto;
+}
+
+#cartModal .cart-items > p {
+  padding: 38px 22px;
+  border-radius: 18px;
+  font-size: 1rem;
+  text-align: center;
+}
+
+#cartModal .cart-item {
+  align-items: flex-start;
+  padding: 18px;
+  border-radius: 18px;
+  box-shadow: var(--shadow-sm);
+}
+
+#cartModal .cart-item h4 {
+  margin-bottom: 6px;
+  font-size: 1.02rem;
+}
+
+#cartModal .cart-item p {
+  font-size: 0.88rem;
+}
+
+#cartModal .cart-item button {
+  padding: 9px 14px;
+  border-radius: 10px;
+  font-size: 0.82rem;
+}
+
+#cartModal .cart-total {
+  padding: 18px;
+  border-radius: 16px;
+  font-size: 1.15rem;
+}
+
+#cartModal .modal-demo-note {
+  order: 2;
+  margin: 0;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--line);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+#cartModal .modal-actions {
+  order: 3;
+  flex: 0 0 auto;
+  justify-content: space-between;
+  margin: 0 -28px;
+  padding: 14px 28px 24px;
+  border-top: 0;
+  background: #fff;
+}
+
+#cartModal .modal-actions > * {
+  flex: 1 1 0;
+}
+
+@media (max-width: 600px) {
+  #cartModal .cart-modal-card {
+    width: 100%;
+    border-radius: 0;
+    padding: 24px 18px 0;
+  }
+
+  #cartModal .modal-actions {
+    margin: 0 -18px;
+    padding: 14px 18px 22px;
+  }
+}/* ==========================================================
    MAVUNOBRIDGE — COMPLETE MARKETPLACE STYLESHEET
    Olive green • Fresh white • Responsive Kenyan farm market
    ========================================================== */
@@ -5305,4 +5598,298 @@ body:has(.sa-main) .menu-button {
 .sa-footer-brand,
 .sa-back-top {
   color: var(--green-800);
+}
+/* ==========================================================
+   MAVUNOBRIDGE — SIDE MENU, GUIDE BUTTONS, CART PANEL (v21)
+   Paste at the VERY END of style.css (below the v20 block).
+   ========================================================== */
+
+/* ---------- 1. Floating guide pills are hidden ---------- */
+.mb-guide-launcher,
+.mb-dock-hidden {
+  display: none !important;
+}
+
+/* ---------- 2. Guide buttons live in the Marketplace heading ---------- */
+.marketplace-heading .heading-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+@media (max-width: 760px) {
+  .marketplace-heading .heading-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .marketplace-heading .heading-actions > .outline-btn {
+    flex: 1 1 calc(50% - 12px);
+    padding-right: 12px;
+    padding-left: 12px;
+    font-size: 0.86rem;
+  }
+
+  .marketplace-heading .heading-actions > .primary-btn {
+    order: -1;
+    flex: 1 1 100%;
+  }
+}
+
+/* The page no longer needs extra space for the floating buttons */
+body {
+  padding-bottom: 0;
+}
+
+/* ---------- 3. Header: links move into a side menu ---------- */
+/* A solid header lets the side menu position itself correctly */
+.topbar,
+body:has(.sa-main) .topbar {
+  background: #fff;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+@media (min-width: 901px) {
+  .topbar,
+  body:has(.sa-main) .topbar {
+    flex-wrap: nowrap;
+    gap: 16px;
+  }
+}
+
+/* The menu button shows on every screen size, at the far left */
+.topbar .menu-button,
+body:has(.sa-main) .topbar .menu-button {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  order: -1 !important;
+  width: 46px;
+  height: 46px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--green-900);
+  font-size: 1.3rem;
+}
+
+.topbar .menu-button:hover {
+  border-color: var(--green-600);
+  background: var(--green-50);
+}
+
+.topbar .brand,
+body:has(.sa-main) .topbar .brand {
+  order: 0 !important;
+  margin-right: auto;
+}
+
+@media (min-width: 601px) {
+  .topbar .header-actions,
+  body:has(.sa-main) .topbar .header-actions {
+    order: 2 !important;
+    flex-wrap: nowrap;
+  }
+}
+
+/* The side menu itself: a panel on the left under the header */
+.topbar .main-nav,
+body:has(.sa-main) .topbar .main-nav {
+  position: absolute !important;
+  top: calc(100% + 8px) !important;
+  right: auto !important;
+  left: max(var(--page-gutter), calc((100vw - var(--page-width)) / 2)) !important;
+  z-index: 520;
+  display: none !important;
+  flex: none;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 2px;
+  width: min(320px, calc(100vw - 32px));
+  max-height: calc(100dvh - 110px);
+  padding: 12px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: var(--shadow-lg);
+}
+
+.topbar .main-nav.open,
+body:has(.sa-main) .topbar .main-nav.open {
+  display: flex !important;
+  animation: side-menu-in 170ms ease-out;
+}
+
+@keyframes side-menu-in {
+  from {
+    transform: translateX(-12px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.topbar .main-nav a,
+body:has(.sa-main) .topbar .main-nav a {
+  padding: 14px 18px;
+  border: 0;
+  border-radius: 13px;
+  color: #3f5042;
+  font-size: 1rem;
+  font-weight: 600;
+  white-space: normal;
+}
+
+.topbar .main-nav a:hover,
+body:has(.sa-main) .topbar .main-nav a:hover,
+body:has(.sa-main) .topbar .main-nav a[aria-current="page"] {
+  background: var(--green-50);
+  color: var(--green-800);
+}
+
+.topbar .main-nav a::after,
+body:has(.sa-main) .topbar .main-nav a::after {
+  display: none;
+}
+
+/* Keep Sign in and Cart always visible, even on small laptops */
+.header-actions > .cart-button,
+.header-actions > #authLink,
+.header-actions > .user-chip {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 1100px) and (min-width: 601px) {
+  .topbar #openGuideButton {
+    display: none;
+  }
+}
+
+/* ---------- 4. Cart: a clear panel that slides in from the right ---------- */
+#cartModal {
+  align-items: stretch;
+  justify-content: flex-end;
+  padding: 0;
+  overflow: hidden;
+  background: rgba(14, 32, 19, 0.5);
+}
+
+#cartModal .cart-modal-card {
+  display: flex;
+  flex-direction: column;
+  width: min(460px, 100%);
+  height: 100dvh;
+  max-height: 100dvh;
+  padding: 30px 28px 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 28px 0 0 28px;
+  animation: cart-slide-in 220ms ease-out;
+}
+
+@keyframes cart-slide-in {
+  from {
+    transform: translateX(36px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+#cartModal .cart-modal-card h2 {
+  margin: 8px 50px 0 0;
+  font-size: 1.7rem;
+}
+
+#cartModal .cart-items {
+  order: 1;
+  flex: 1 1 auto;
+  align-content: start;
+  gap: 14px;
+  margin: 22px -8px 0;
+  padding: 0 8px 18px;
+  overflow-y: auto;
+}
+
+#cartModal .cart-items > p {
+  padding: 38px 22px;
+  border-radius: 18px;
+  font-size: 1rem;
+  text-align: center;
+}
+
+#cartModal .cart-item {
+  align-items: flex-start;
+  padding: 18px;
+  border-radius: 18px;
+  box-shadow: var(--shadow-sm);
+}
+
+#cartModal .cart-item h4 {
+  margin-bottom: 6px;
+  font-size: 1.02rem;
+}
+
+#cartModal .cart-item p {
+  font-size: 0.88rem;
+}
+
+#cartModal .cart-item button {
+  padding: 9px 14px;
+  border-radius: 10px;
+  font-size: 0.82rem;
+}
+
+#cartModal .cart-total {
+  padding: 18px;
+  border-radius: 16px;
+  font-size: 1.15rem;
+}
+
+#cartModal .modal-demo-note {
+  order: 2;
+  margin: 0;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--line);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+#cartModal .modal-actions {
+  order: 3;
+  flex: 0 0 auto;
+  justify-content: space-between;
+  margin: 0 -28px;
+  padding: 14px 28px 24px;
+  border-top: 0;
+  background: #fff;
+}
+
+#cartModal .modal-actions > * {
+  flex: 1 1 0;
+}
+
+@media (max-width: 600px) {
+  #cartModal .cart-modal-card {
+    width: 100%;
+    border-radius: 0;
+    padding: 24px 18px 0;
+  }
+
+  #cartModal .modal-actions {
+    margin: 0 -18px;
+    padding: 14px 18px 22px;
+  }
 }
