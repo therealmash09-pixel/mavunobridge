@@ -29,9 +29,9 @@
   >
 
   <!-- Updated stylesheet version -->
-  <link rel="stylesheet" href="style.css?v=19">
+  <link rel="stylesheet" href="style.css?v=21">
 
-  <!-- Homepage banner: our own credited photo (see credits.html) -->
+  <!-- Homepage banner: our own photo -->
   <style>
     .hero-visual {
       background-image:
@@ -54,6 +54,9 @@
   <script src="app.js?v=24" defer></script>
   <script src="ratings.js?v=1" defer></script>
   <script src="buyer-guide.js?v=3" defer></script>
+
+  <!-- Moves the floating guide buttons into the marketplace section -->
+  <script src="guide-dock.js?v=1" defer></script>
 </head>
 
 <body>
@@ -233,9 +236,27 @@
           </p>
         </div>
 
-        <button type="button" id="sellButton" class="primary-btn">
-          + Create listing
-        </button>
+        <div class="heading-actions">
+          <button
+            type="button"
+            class="outline-btn"
+            data-open-guide="buyer"
+          >
+            Buyer + Farmer Guide
+          </button>
+
+          <button
+            type="button"
+            class="outline-btn"
+            data-open-guide="website"
+          >
+            Website guide
+          </button>
+
+          <button type="button" id="sellButton" class="primary-btn">
+            + Create listing
+          </button>
+        </div>
       </div>
 
       <!-- SEARCH AND FILTERS -->
