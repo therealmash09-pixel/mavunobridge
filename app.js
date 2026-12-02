@@ -1272,10 +1272,19 @@
       image.loading = "lazy";
       image.decoding = "async";
       image.fetchPriority = "low";
-      image.addEventListener("error", () => setImageFallback(image, item), { once: true });
-      if (typeof item.image === "string" && item.image.trim()) image.src = lightImage(item.image);
+           const ownPhoto = !item.demo && typeof item.image === "string" && item.image.trim() ? item.image : "";
+      const stockPhoto = categoryImage(item);
+      image.addEventListener("error", () => {
+        if (image.dataset.triedStock !== "yes" && stockPhoto) {
+          image.dataset.triedStock = "yes";
+          image.src = stockPhoto;
+        } else {
+          setImageFallback(image, item);
+        }
+      });
+      if (ownPhoto || stockPhoto) image.src = ownPhoto || stockPhoto;
       imageWrap.appendChild(image);
-      if (!item.image || !String(item.image).trim()) setImageFallback(image, item);
+      if (!ownPhoto && !stockPhoto) setImageFallback(image, item);;
 
       const saleBadge = document.createElement("span");
       saleBadge.className = "sale-badge";
