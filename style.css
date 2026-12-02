@@ -5893,3 +5893,37 @@ body:has(.sa-main) .topbar .main-nav a::after {
     padding: 14px 18px 22px;
   }
 }
+/* ==========================================================
+   MAVUNOBRIDGE — SMART ASSIST BANNER PHOTO (v22)
+   Paste at the VERY END of style.css (below the v21 block).
+   Needs images/smart-assist-hero.jpg uploaded first.
+   ========================================================== */
+
+.sa-hero-art {
+  background-color: #3f6a4a;
+  background-image:
+    linear-gradient(0deg, rgba(20, 48, 28, 0.2), transparent 45%),
+    url("images/smart-assist-hero.jpg") !important;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+/* The old drawn hills are not needed any more */
+.sa-hero-art::before,
+.sa-hero-art::after {
+  display: none !important;
+}
+
+/* The info card moves to the top so it does not cover the cow */
+.sa-art-card {
+  top: 18px;
+  bottom: auto;
+}
+
+@media (max-width: 620px) {
+  .sa-art-card {
+    top: 10px;
+    bottom: auto;
+  }
+}
