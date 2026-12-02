@@ -1226,7 +1226,7 @@
     return value.replace(/([?&])w=\d+/, "$1w=420").replace(/([?&])q=\d+/, "$1q=62");
   }
 
-  function setImageFallback(image, item) {
+   function categoryImage(item) {     const slug = normalizeCategory(item && item.category).toLowerCase().replace(/&/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");     return slug ? "images/category-" + slug + ".jpg" : "";   }    function setImageFallback(image, item) {
     if (!image || image.dataset.fallbackApplied === "yes") return;
     image.dataset.fallbackApplied = "yes";
 
