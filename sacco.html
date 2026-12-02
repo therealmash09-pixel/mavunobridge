@@ -1,8 +1,5 @@
-
 <!DOCTYPE html>
 <html lang="en">
-
-<script src="website-tour.js?v=4" defer></script>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,121 +7,53 @@
 
   <title>SACCO Hub | MavunoBridge</title>
 
+  <link rel="icon" type="image/png" href="images/favicon.png">
   <link rel="stylesheet" href="style.css?v=18">
   <link rel="stylesheet" href="pages.css?v=2">
-
-  <script src="language.js?v=2" defer></script>
-  <script src="sacco.js?v=2" defer></script>
+  <link rel="stylesheet" href="sacco.css?v=1">
 </head>
+
 <body>
   <header class="topbar">
     <a class="brand" href="index.html">
       <span class="brand-mark">M</span>
-      <span>Mavuno<span class="brand-light">Bridge</span><small>FARMING. CONNECTED.</small></span>
+      <span>
+        Mavuno<span class="brand-light">Bridge</span>
+        <small>FARMING. CONNECTED.</small>
+      </span>
     </a>
+
+    <nav class="page-nav" id="mainNav">
+      <a href="index.html">Marketplace</a>
+      <a href="my-listings.html">My Listings</a>
+      <a href="smart-assist.html">Smart Assist</a>
+      <a href="sacco.html" aria-current="page">SACCO Hub</a>
+      <a href="buyer-requests.html">Buyer Requests</a>
+      <a href="messages.html">Messages</a>
+    </nav>
+
     <div class="top-actions">
-      <label class="language-picker">
-        <span class="sr-only">Choose language</span>
-        <select id="languageSelect" aria-label="Choose language">
-          <option value="mix">Sheng + Kiswahili</option>
-          <option value="en">English</option>
-          <option value="sw">Kiswahili</option>
-        </select>
-      </label>
-      <a href="index.html" class="text-link">← Marketplace</a>
+      <a class="text-link" href="index.html">← Marketplace</a>
     </div>
   </header>
 
   <main class="page-shell">
-    <section class="page-hero sacco-hero">
-      <p class="eyebrow">GROW TOGETHER</p>
-      <h1>Welcome to the<br>SACCO & Opportunities Hub.</h1>
-      <p>Explore sample agricultural group opportunities, farmer support programmes and cooperative ideas in one place.</p>
-      <span class="demo-label">DEMO OPPORTUNITIES · NOT VERIFIED OFFERS</span>
+    <section class="page-hero">
+      <p class="eyebrow">SAVE TOGETHER. BORROW FAIRLY.</p>
+      <h1>SACCO Hub</h1>
+      <p>Start or join a savings group, keep a clear record of every contribution, and lend to members with approvals and repayments everyone can see. MavunoBridge keeps the books; money itself moves by cash or M-Pesa outside the app.</p>
     </section>
 
     <section class="section page-section">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">DISCOVER OPPORTUNITIES</p>
-          <h2>Find your next opportunity</h2>
-          <p class="muted">Browse examples and save the ones you would like to investigate.</p>
-        </div>
-      </div>
-
-      <div class="sacco-controls">
-        <input type="search" id="saccoSearch" placeholder="Search by county or opportunity..." aria-label="Search opportunities">
-        <select id="saccoType" aria-label="Filter opportunity type">
-          <option value="All">All types</option>
-          <option value="SACCO">SACCO / cooperative</option>
-          <option value="Group">Farmer group</option>
-          <option value="Programme">Support programme</option>
-        </select>
-      </div>
-
-      <div class="sacco-grid" id="saccoGrid">
-        <article class="sacco-card" data-type="SACCO">
-          <span class="opportunity-type">SACCO / COOPERATIVE</span>
-          <h3>Community Grain Growers</h3>
-          <p class="sacco-location">Sample opportunity · Uasin Gishu</p>
-          <p>A concept for grain growers interested in collective marketing, access to information and learning about cooperative finance.</p>
-          <button class="button button-green interest-button" data-opportunity="Community Grain Growers" type="button">Save interest</button>
-        </article>
-
-        <article class="sacco-card" data-type="Group">
-          <span class="opportunity-type">FARMER GROUP</span>
-          <h3>Smallholder Produce Circle</h3>
-          <p class="sacco-location">Sample opportunity · Nakuru</p>
-          <p>A sample group-buying concept for farmers who want to explore pooling produce and discussing shared transport.</p>
-          <button class="button button-green interest-button" data-opportunity="Smallholder Produce Circle" type="button">Save interest</button>
-        </article>
-
-        <article class="sacco-card" data-type="Programme">
-          <span class="opportunity-type">SUPPORT PROGRAMME</span>
-          <h3>Farm Skills & Digital Market Learning</h3>
-          <p class="sacco-location">Sample opportunity · All counties</p>
-          <p>A learning concept covering farm records, marketing, buyer communication and basic business planning.</p>
-          <button class="button button-green interest-button" data-opportunity="Farm Skills & Digital Market Learning" type="button">Save interest</button>
-        </article>
-
-        <article class="sacco-card" data-type="SACCO">
-          <span class="opportunity-type">SACCO / COOPERATIVE</span>
-          <h3>Fresh Produce Sellers Network</h3>
-          <p class="sacco-location">Sample opportunity · Kiambu</p>
-          <p>A cooperative concept for fresh produce sellers to learn about collective buying and reliable market connections.</p>
-          <button class="button button-green interest-button" data-opportunity="Fresh Produce Sellers Network" type="button">Save interest</button>
-        </article>
-
-        <article class="sacco-card" data-type="Group">
-          <span class="opportunity-type">FARMER GROUP</span>
-          <h3>Water-Smart Farming Circle</h3>
-          <p class="sacco-location">Sample opportunity · Machakos</p>
-          <p>A sample peer-learning group for discussing soil moisture, water conservation and suitable local farming practices.</p>
-          <button class="button button-green interest-button" data-opportunity="Water-Smart Farming Circle" type="button">Save interest</button>
-        </article>
-
-        <article class="sacco-card" data-type="Programme">
-          <span class="opportunity-type">SUPPORT PROGRAMME</span>
-          <h3>Youth Agribusiness Ideas Lab</h3>
-          <p class="sacco-location">Sample opportunity · All counties</p>
-          <p>A concept for exploring agribusiness ideas, customer needs, cost planning and responsible market research.</p>
-          <button class="button button-green interest-button" data-opportunity="Youth Agribusiness Ideas Lab" type="button">Save interest</button>
-        </article>
-      </div>
-
-      <div class="interest-panel">
-        <h2>Saved interests</h2>
-        <p class="muted">These are saved in this browser only. They do not submit an official SACCO application.</p>
-        <div id="savedInterests">
-          <p class="muted">You haven't saved an opportunity yet.</p>
-        </div>
-      </div>
+      <p class="sc-status" id="scStatus" role="status" aria-live="polite"></p>
+      <div id="scApp"><p class="sc-muted">Loading...</p></div>
     </section>
   </main>
 
-  <footer class="footer">
-    <a href="index.html">MavunoBridge Marketplace</a>
-    <p>Confirm an organisation's registration, terms, charges and eligibility independently before making financial commitments.</p>
-  </footer>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="mb-db.js?v=1"></script>
+  <script src="notifications.js?v=1"></script>
+  <script src="sacco.js?v=1"></script>
 </body>
 </html>
