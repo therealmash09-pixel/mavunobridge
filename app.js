@@ -410,7 +410,9 @@
   for (let i = DEMO_LISTINGS.length - 1; i >= 0; i--) {
     if (HIDDEN_DEMO_IDS.includes(DEMO_LISTINGS[i].id)) DEMO_LISTINGS.splice(i, 1);
   }
-
+  // All sample listings removed: only real seller listings show.
+  DEMO_LISTINGS.length = 0;
+  
   let listings = [];
   let cart = [];
   let activeCategory = "All";
