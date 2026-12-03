@@ -35,20 +35,20 @@
   const $$ = selector => [...document.querySelectorAll(selector)];
 
   const CATEGORIES = [
-    ["Fruits", "https://images.unsplash.com/photo-1619566636858-adf3ef46400b?auto=format&fit=crop&w=600&q=80"],
-    ["Vegetables", "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=600&q=80"],
-    ["Nuts", "https://images.unsplash.com/photo-1508061253366-f7da158b6d46?auto=format&fit=crop&w=600&q=80"],
-    ["Starchy Foods", "https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=600&q=80"],
-    ["Grains", "https://images.unsplash.com/photo-1551754655-cd27e38d2076?auto=format&fit=crop&w=600&q=80"],
-    ["Cereals", "https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?auto=format&fit=crop&w=600&q=80"],
-    ["Legumes", "https://images.unsplash.com/photo-1515543904379-3d757afe72e4?auto=format&fit=crop&w=600&q=80"],
-    ["Spices", "https://images.unsplash.com/photo-1532336414038-cf19250c5757?auto=format&fit=crop&w=600&q=80"],
-    ["Herbal Products", "https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&w=600&q=80"],
-    ["Livestock", "https://cdn.britannica.com/77/245977-050-49358C4E/Cattle-feedlot-west-texas-beef-industry.jpg"],
-    ["Livestock Produce", "https://images.unsplash.com/photo-1506976785307-8732e854ad03?auto=format&fit=crop&w=600&q=80"],
-    ["Agricultural Inputs", "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&fit=crop&w=600&q=80"],
-    ["Farm Tools & Equipment", "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTNjAixX4z-6m9SMY-FlStrqHLfbR5tC9NIv4En1VUhENAS5x_UQnF3hGSU&s=10"],
-    ["Farmer Services", "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSJaK2kaHO7bAqVCY81kIufzqrcvQ--l5XQUD8HX5bMcFD6Jk-_vYHPy17W&s=10"]
+    ["Fruits", "images/category-fruits.jpg"],
+    ["Vegetables", "images/category-vegetables.jpg"],
+    ["Nuts", "images/category-nuts.jpg"],
+    ["Starchy Foods", "images/category-starchy-foods.jpg"],
+    ["Grains", "images/category-grains.jpg"],
+    ["Cereals", "images/category-cereals.jpg"],
+    ["Legumes", "images/category-legumes.jpg"],
+    ["Spices", "images/category-spices.jpg"],
+    ["Herbal Products", "images/category-herbal-products.jpg"],
+    ["Livestock", "images/category-livestock.jpg"],
+    ["Livestock Produce", "images/category-livestock-produce.jpg"],
+    ["Agricultural Inputs", "images/category-agricultural-inputs.jpg"],
+    ["Farm Tools & Equipment", "images/category-farm-tools-equipment.jpg"],
+    ["Farmer Services", "images/category-farmer-services.jpg"]
   ];
 
   // Self-hosted category pictures (images/ folder) load much faster than outside links.
@@ -899,7 +899,7 @@
 
     // All Products is a marketplace view only; never add it to seller categories.
     const categoryCards = [
-      ["All Products", "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=500&q=75", "All"],
+      ["All Products", "images/category-all.jpg", "All"],
       ...CATEGORIES.map(([name, image]) => [name, image, name])
     ];
 
@@ -1226,7 +1226,12 @@
     return value.replace(/([?&])w=\d+/, "$1w=420").replace(/([?&])q=\d+/, "$1q=62");
   }
 
-   function categoryImage(item) {     const slug = normalizeCategory(item && item.category).toLowerCase().replace(/&/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");     return slug ? "images/category-" + slug + ".jpg" : "";   }    function setImageFallback(image, item) {
+  function categoryImage(item) {
+    const slug = normalizeCategory(item && item.category).toLowerCase().replace(/&/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    return slug ? "images/category-" + slug + ".jpg" : "";
+  }
+
+  function setImageFallback(image, item) {
     if (!image || image.dataset.fallbackApplied === "yes") return;
     image.dataset.fallbackApplied = "yes";
 
@@ -1284,7 +1289,7 @@
       });
       if (ownPhoto || stockPhoto) image.src = ownPhoto || stockPhoto;
       imageWrap.appendChild(image);
-      if (!ownPhoto && !stockPhoto) setImageFallback(image, item);;
+      if (!ownPhoto && !stockPhoto) setImageFallback(image, item);
 
       const saleBadge = document.createElement("span");
       saleBadge.className = "sale-badge";
@@ -2017,3 +2022,1087 @@
       console.error("MavunoBridge cart checkout error:", error);
       showToast(error.message || t("cartOrderFailed"));
     } finally {
+      if (button) { button.disabled = false; }
+      renderCart();
+    }
+  }
+
+  function removeFromCart(id) {
+    cart = cart.filter(entry => entry.id !== id);
+    saveCart();
+    renderCart();
+    showToast(t("cartRemoved"));
+  }
+
+  function clearCart() {
+    cart = [];
+    saveCart();
+    renderCart();
+    showToast(t("cartCleared"));
+  }
+
+  function clearFilters() {
+    activeCategory = "All";
+    visibleListingLimit = 12;
+    if ($("#searchInput")) $("#searchInput").value = "";
+    if ($("#categoryFilter")) $("#categoryFilter").value = "All";
+    if ($("#locationFilter")) $("#locationFilter").value = "All";
+    if ($("#saleFilter")) $("#saleFilter").value = "All";
+    if ($("#fairPriceFilter")) $("#fairPriceFilter").value = "All";
+    if ($("#sortFilter")) $("#sortFilter").value = "recommended";
+    updateHint();
+    renderCategories();
+    renderListings();
+  }
+    /* =========================================================
+     MAVUNOBRIDGE UNIQUE DEMO FEATURES
+     Mavuno Pool, HarvestLink, FreshRoute, FarmProof, GrowCircles,
+     Planting Watch and Mavuno Learn. These store local demo entries;
+     they do not claim live bookings, delivery ETAs, SMS or payments.
+  ========================================================= */
+
+  let mavunoFeatureModal = null;
+  let mavunoFeatureContext = null;
+
+  function getLocalArray(storageKey) {
+    const value = loadStorage(storageKey, []);
+    return Array.isArray(value) ? value : [];
+  }
+
+  function saveLocalRecord(storageKey, record) {
+    const records = getLocalArray(storageKey);
+    records.push({ ...record, createdAt: Date.now(), demoOnly: true });
+    return saveStorage(storageKey, records);
+  }
+
+  function addMavunoFeatureStyles() {
+    if ($("#mavunoFeatureStyles")) return;
+
+    const style = document.createElement("style");
+    style.id = "mavunoFeatureStyles";
+
+    style.textContent = `
+      .mb-innovation-hub { margin: 8px auto 62px; }
+      .mb-innovation-header { max-width: 760px; margin: 0 0 20px; }
+      .mb-innovation-header h2 { margin-bottom: 8px; color: var(--green-950, #163321); }
+      .mb-innovation-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; }
+      .mb-innovation-card { min-width: 0; padding: 19px; border: 1px solid #dfe7dc; border-radius: 16px; background: #fff; box-shadow: 0 4px 14px rgba(27,56,34,.06); }
+      .mb-innovation-card h3 { margin: 9px 0 8px; font-size: 1rem; color: #1e402b; }
+      .mb-innovation-card p { margin: 0 0 14px; font-size: .82rem; line-height: 1.55; }
+      .mb-innovation-icon { font-size: 1.55rem; }
+      .mb-innovation-card button, .mb-innovation-card a { width: 100%; min-height: 38px; }
+      .seller-trust-note { margin: -3px 0 4px; color: #6d796e; font-size: .67rem; line-height: 1.4; }
+      .seller-review-summary { margin: 0 0 10px; color: #536d48; font-size: .68rem; line-height: 1.4; }
+      .mb-action-button { border-color: #d2e2cb !important; background: #f5faf1 !important; color: #315b36 !important; }
+      .mb-action-button:hover { background: #e8f2e2 !important; }
+      .mb-load-more { display: flex; margin: 20px auto 0; }
+      .mb-load-more[hidden] { display:none!important; }
+      .mb-feature-modal { position:fixed; inset:0; z-index:7000; display:flex; align-items:center; justify-content:center; padding:16px; background:rgba(15,31,20,.62); }
+      .mb-feature-modal[hidden] { display:none!important; }
+      .mb-feature-dialog { width:min(560px,100%); max-height:90vh; overflow:auto; padding:24px; border-radius:19px; background:#fff; box-shadow:0 20px 70px #0f23154d; }
+      .mb-feature-dialog h2 { margin:0 44px 8px 0; color:#163321; font-size:1.45rem; }
+      .mb-feature-dialog > p { font-size:.86rem; line-height:1.6; }
+      .mb-feature-close { float:right; width:36px; height:36px; border:1px solid #dfe7dc; border-radius:50%; background:#f7faf5; color:#1e402b; font-size:22px; cursor:pointer; }
+      .mb-feature-form { display:grid; gap:13px; margin-top:17px; }
+      .mb-feature-form label { display:grid; gap:6px; color:#34483a; font-size:.83rem; font-weight:700; }
+      .mb-feature-form input, .mb-feature-form select, .mb-feature-form textarea { width:100%; min-height:42px; padding:10px 12px; border:1px solid #d5dfd2; border-radius:10px; font:inherit; }
+      .mb-feature-modal-actions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:9px; margin-top:18px; }
+      .mb-feature-note { padding:10px 12px; border-radius:10px; background:#f4f8f1; color:#5a6c5b; font-size:.76rem; line-height:1.5; }
+      @media(max-width:1000px){.mb-innovation-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+      @media(max-width:560px){.mb-innovation-grid{grid-template-columns:1fr;}.mb-feature-dialog{padding:18px;}}
+    `;
+
+    document.head.appendChild(style);
+  }
+
+  function renderMavunoInnovationHub() {
+    addMavunoFeatureStyles();
+
+    if ($("#mavunoInnovationHub")) return;
+
+    const anchor = $(".feature-strip");
+    if (!anchor) return;
+
+    const section = document.createElement("section");
+    section.id = "mavunoInnovationHub";
+    section.className = "section-wrap mb-innovation-hub";
+
+    section.innerHTML = `
+      <div class="mb-innovation-header">
+        <span class="eyebrow">BUILT FOR KENYAN FARMERS</span>
+        <h2>MavunoBridge Plus</h2>
+        <p>More than a soko: pool orders, plan harvest sales, request logistics and learn locally. These are interactive demo workflows, not live bookings or payments.</p>
+      </div>
+
+      <div class="mb-innovation-grid">
+        <article class="mb-innovation-card">
+          <span class="mb-innovation-icon">🤝</span>
+          <h3>Mavuno Pool</h3>
+          <p>Record interest in buying inputs together with nearby farmers to explore bulk pricing.</p>
+          <button type="button" class="outline-btn" data-mavuno-feature="group-buy">Start a group-buy</button>
+        </article>
+
+        <article class="mb-innovation-card">
+          <span class="mb-innovation-icon">🌱</span>
+          <h3>AgriBundle Builder</h3>
+          <p>Find starter bundles and coordinate seed, planting guide and input needs from one listing.</p>
+          <button type="button" class="outline-btn" data-mavuno-feature="bundle">Explore input bundles</button>
+        </article>
+
+        <article class="mb-innovation-card">
+          <span class="mb-innovation-icon">🗓️</span>
+          <h3>HarvestLink</h3>
+          <p>Register a local pre-order interest for a crop, quantity and expected harvest date.</p>
+          <button type="button" class="outline-btn" data-mavuno-feature="preorder">Plan a pre-order</button>
+        </article>
+
+        <article class="mb-innovation-card">
+          <span class="mb-innovation-icon">🚚</span>
+          <h3>FreshRoute</h3>
+          <p>Capture a delivery-quote request with destination and quantity. No fake ETA or fee is shown.</p>
+          <button type="button" class="outline-btn" data-mavuno-feature="delivery">Request a quote</button>
+        </article>
+
+        <article class="mb-innovation-card">
+          <span class="mb-innovation-icon">🧾</span>
+          <h3>FarmProof reviews</h3>
+          <p>Record a demo delivery confirmation before submitting a local review. This is not independent verification.</p>
+          <button type="button" class="outline-btn" data-mavuno-feature="review">Review a listing</button>
+        </article>
+
+        <article class="mb-innovation-card">
+          <span class="mb-innovation-icon">👩🏽‍🌾</span>
+          <h3>County Grower Circles</h3>
+          <p>Save your county and crop interests to model local groups for crop advice, transport and buyer leads.</p>
+          <button type="button" class="outline-btn" data-mavuno-feature="circle">Join a local circle</button>
+        </article>
+
+        <article class="mb-innovation-card">
+          <span class="mb-innovation-icon">🌦️</span>
+          <h3>Planting Watch</h3>
+          <p>Save county and crop alert preferences. This demo does not send live SMS or WhatsApp alerts.</p>
+          <button type="button" class="outline-btn" data-mavuno-feature="alerts">Set alert preferences</button>
+        </article>
+
+        <article class="mb-innovation-card">
+          <span class="mb-innovation-icon">📚</span>
+          <h3>Mavuno Learn</h3>
+          <p>Explore bite-sized lessons on nursery preparation, safe pest checks and post-harvest handling.</p>
+          <button type="button" class="outline-btn" data-mavuno-feature="learn">Open mini lessons</button>
+        </article>
+
+        <article class="mb-innovation-card">
+          <span class="mb-innovation-icon">🧑🏽‍🌾</span>
+          <h3>Ask an agronomy question</h3>
+          <p>Use the Smart Assist demo to organise a crop question before consulting a local extension officer.</p>
+          <a class="outline-btn" href="smart-assist.html">Open Smart Assist</a>
+        </article>
+
+        <article class="mb-innovation-card">
+          <span class="mb-innovation-icon">🧪</span>
+          <h3>Soil-test match</h3>
+          <p>Find the sample soil-testing service listing and ask the provider what its test covers.</p>
+          <button type="button" class="outline-btn" data-mavuno-feature="soil-test">Find soil testing</button>
+        </article>
+      </div>
+    `;
+
+    anchor.insertAdjacentElement("afterend", section);
+  }
+
+  function ensureMavunoFeatureModal() {
+    if (mavunoFeatureModal) return mavunoFeatureModal;
+
+    const modal = document.createElement("div");
+    modal.id = "mavunoFeatureModal";
+    modal.className = "mb-feature-modal";
+    modal.hidden = true;
+
+    modal.setAttribute("role", "dialog");
+    modal.setAttribute("aria-modal", "true");
+    modal.setAttribute("aria-labelledby", "mbFeatureTitle");
+
+    modal.innerHTML = `
+      <div class="mb-feature-dialog">
+        <button type="button" class="mb-feature-close" aria-label="Close">×</button>
+        <h2 id="mbFeatureTitle">MavunoBridge feature</h2>
+        <p id="mbFeatureDescription"></p>
+        <form class="mb-feature-form" id="mbFeatureForm"></form>
+        <div class="mb-feature-modal-actions">
+          <button type="button" class="outline-btn" id="mbFeatureCancel">Cancel</button>
+          <button type="submit" form="mbFeatureForm" class="primary-btn" id="mbFeatureSubmit">Save demo entry</button>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(modal);
+
+    modal.querySelector(".mb-feature-close").addEventListener(
+      "click",
+      closeMavunoFeatureModal
+    );
+
+    modal.querySelector("#mbFeatureCancel").addEventListener(
+      "click",
+      closeMavunoFeatureModal
+    );
+
+    modal.addEventListener("click", event => {
+      if (event.target === modal) closeMavunoFeatureModal();
+    });
+
+    modal.querySelector("#mbFeatureForm").addEventListener(
+      "submit",
+      submitMavunoFeature
+    );
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && !modal.hidden) {
+        closeMavunoFeatureModal();
+      }
+    });
+
+    mavunoFeatureModal = modal;
+    return modal;
+  }
+
+  function addFeatureCountySelect(form, value = "") {
+    const label = document.createElement("label");
+    label.textContent = "County *";
+
+    const select = document.createElement("select");
+    select.name = "county";
+    select.required = true;
+    select.add(new Option("Choose a county", ""));
+
+    COUNTIES.forEach(county => select.add(new Option(county, county)));
+
+    if (COUNTIES.includes(value)) select.value = value;
+
+    label.appendChild(select);
+    form.appendChild(label);
+  }
+
+  function addFeatureField(
+    form,
+    labelText,
+    name,
+    placeholder,
+    type = "text",
+    required = true
+  ) {
+    const label = document.createElement("label");
+    label.appendChild(
+      document.createTextNode(labelText + (required ? " *" : ""))
+    );
+
+    let field;
+
+    if (type === "textarea") {
+      field = document.createElement("textarea");
+      field.rows = 3;
+    } else {
+      field = document.createElement("input");
+      field.type = type;
+    }
+
+    field.name = name;
+    field.placeholder = placeholder || "";
+    field.required = required;
+
+    if (type === "number") field.min = "1";
+    if (type === "date") field.min = new Date().toISOString().slice(0, 10);
+
+    label.appendChild(field);
+    form.appendChild(label);
+  }
+
+  function openMavunoFeature(type, item = null) {
+    if (type === "bundle") {
+      const search = $("#searchInput");
+      if (search) search.value = "starter bundle";
+
+      activeCategory = "Agricultural Inputs";
+      visibleListingLimit = 12;
+
+      const filter = $("#categoryFilter");
+      if (filter) filter.value = "Agricultural Inputs";
+
+      updateHint();
+      renderCategories();
+      renderListings();
+
+      $("#marketplace")?.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+
+      showToast(
+        "Showing the sample input bundle. Confirm the actual contents with the supplier."
+      );
+      return;
+    }
+
+    if (type === "soil-test") {
+      const search = $("#searchInput");
+      if (search) search.value = "Farm Soil Testing Service";
+
+      activeCategory = "Farmer Services";
+      visibleListingLimit = 12;
+
+      const filter = $("#categoryFilter");
+      if (filter) filter.value = "Farmer Services";
+
+      updateHint();
+      renderCategories();
+      renderListings();
+
+      $("#marketplace")?.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+      return;
+    }
+
+    const modal = ensureMavunoFeatureModal();
+    const title = modal.querySelector("#mbFeatureTitle");
+    const description = modal.querySelector("#mbFeatureDescription");
+    const form = modal.querySelector("#mbFeatureForm");
+    const submit = modal.querySelector("#mbFeatureSubmit");
+
+    submit.hidden = false;
+    modal.querySelector("#mbFeatureCancel").textContent = "Cancel";
+    form.innerHTML = "";
+
+    mavunoFeatureContext = { type, item };
+
+    const name = item ? item.name : "";
+    const demoNote = document.createElement("p");
+    demoNote.className = "mb-feature-note";
+
+    if (type === "group-buy") {
+      title.textContent = item
+        ? `Mavuno Pool: ${name}`
+        : "Mavuno Pool · Group buying";
+
+      description.textContent =
+        "Register local interest in pooling an order with other farmers or buyers. This demo does not place an order or guarantee a bulk discount.";
+
+      if (item) {
+        const product = document.createElement("input");
+        product.type = "hidden";
+        product.name = "productName";
+        product.value = item.name;
+        form.appendChild(product);
+      } else {
+        addFeatureField(
+          form,
+          "Product or input needed",
+          "productName",
+          "e.g. certified maize seed"
+        );
+      }
+
+      addFeatureField(
+        form,
+        "Approximate quantity needed",
+        "quantity",
+        "e.g. 5 bags or 200 kg"
+      );
+
+      addFeatureField(
+        form,
+        "Preferred county or delivery area",
+        "area",
+        item?.county || "e.g. Nakuru",
+        "text",
+        true
+      );
+
+      addFeatureField(form, "Target date (optional)", "targetDate", "", "date", false);
+
+      demoNote.textContent =
+        "Saved on this device only. No buyer group, price negotiation or payment is actually created.";
+
+      form.appendChild(demoNote);
+      submit.textContent = "Save group-buy interest";
+
+    } else if (type === "preorder") {
+      title.textContent = item
+        ? `HarvestLink: ${name}`
+        : "HarvestLink · Pre-order interest";
+
+      description.textContent =
+        "Record the quantity and expected date so the buyer and seller know what needs to be discussed.";
+
+      if (item) {
+        const product = document.createElement("input");
+        product.type = "hidden";
+        product.name = "productName";
+        product.value = item.name;
+        form.appendChild(product);
+      } else {
+        addFeatureField(
+          form,
+          "Crop or product",
+          "productName",
+          "e.g. tomatoes, avocados"
+        );
+      }
+
+      addFeatureField(form, "Quantity wanted", "quantity", "e.g. 30 crates");
+      addFeatureField(
+        form,
+        "Expected harvest / delivery date",
+        "targetDate",
+        "",
+        "date",
+        false
+      );
+      addFeatureField(form, "County", "county", item?.county || "e.g. Meru");
+
+      demoNote.textContent =
+        "This is a local pre-order interest, not a contract, stock reservation or confirmed price.";
+
+      form.appendChild(demoNote);
+      submit.textContent = "Save pre-order interest";
+
+    } else if (type === "delivery") {
+      title.textContent = item
+        ? `FreshRoute: ${name}`
+        : "FreshRoute · Delivery quote";
+
+      description.textContent =
+        "Capture the delivery details needed for a quote. MavunoBridge will not invent a driver, fee or arrival time.";
+
+      if (item) {
+        const product = document.createElement("input");
+        product.type = "hidden";
+        product.name = "productName";
+        product.value = item.name;
+        form.appendChild(product);
+      } else {
+        addFeatureField(
+          form,
+          "Items to transport",
+          "productName",
+          "e.g. 10 sacks of maize"
+        );
+      }
+
+      addFeatureField(
+        form,
+        "Quantity / load size",
+        "quantity",
+        "e.g. 10 sacks or 100 kg"
+      );
+
+      addFeatureField(
+        form,
+        "Destination / town",
+        "destination",
+        "e.g. Nakuru Town"
+      );
+
+      addFeatureField(
+        form,
+        "Pickup county",
+        "county",
+        item?.county || "Choose a county"
+      );
+
+      demoNote.textContent =
+        "Saved locally for demonstration only. No transport provider is contacted.";
+
+      form.appendChild(demoNote);
+      submit.textContent = "Save quote request";
+
+    } else if (type === "review") {
+      title.textContent = item
+        ? `FarmProof review: ${name}`
+        : "FarmProof · Delivery review";
+
+      description.textContent =
+        "Record a local demo delivery confirmation and review. This is not an independently verified transaction.";
+
+      if (item) {
+        const product = document.createElement("input");
+        product.type = "hidden";
+        product.name = "productName";
+        product.value = item.name;
+        form.appendChild(product);
+      } else {
+        addFeatureField(
+          form,
+          "Product or service",
+          "productName",
+          "e.g. beans or ploughing"
+        );
+      }
+
+      const proofLabel = document.createElement("label");
+      const proof = document.createElement("input");
+      proof.type = "checkbox";
+      proof.name = "received";
+      proof.required = true;
+
+      proofLabel.append(
+        proof,
+        document.createTextNode(
+          " I confirm this is a demo record of a delivery I received. *"
+        )
+      );
+
+      form.appendChild(proofLabel);
+
+      const ratingLabel = document.createElement("label");
+      ratingLabel.appendChild(document.createTextNode("Rating *"));
+
+      const rating = document.createElement("select");
+      rating.name = "rating";
+      rating.required = true;
+      rating.add(new Option("Choose a rating", ""));
+
+      [5, 4, 3, 2, 1].forEach(n =>
+        rating.add(new Option(`${n} / 5 stars`, String(n)))
+      );
+
+      ratingLabel.appendChild(rating);
+      form.appendChild(ratingLabel);
+
+      addFeatureField(
+        form,
+        "Review note (optional)",
+        "note",
+        "What went well or needs improvement?",
+        "textarea",
+        false
+      );
+
+      demoNote.textContent =
+        "Reviews remain in this browser and are labelled demo reviews; they do not establish real seller reputation.";
+
+      form.appendChild(demoNote);
+      submit.textContent = "Save demo review";
+
+    } else if (type === "circle") {
+      title.textContent = "County Grower Circles";
+
+      description.textContent =
+        "Choose a county and crop interest to model a local farmer group.";
+
+      addFeatureCountySelect(form);
+
+      addFeatureField(
+        form,
+        "Crop or shared interest",
+        "crop",
+        "e.g. dairy, maize, tomatoes"
+      );
+
+      addFeatureField(
+        form,
+        "Group goal (optional)",
+        "goal",
+        "e.g. share transport or learn together",
+        "text",
+        false
+      );
+
+      demoNote.textContent =
+        "This records your interest on this device only. It does not create a public group or expose your details to others.";
+
+      form.appendChild(demoNote);
+      submit.textContent = "Save circle preference";
+
+    } else if (type === "alerts") {
+      title.textContent = "Planting Watch";
+
+      description.textContent =
+        "Save the crop and county you would like alerts for. Actual weather and pest alerts are not connected in this demo.";
+
+      addFeatureCountySelect(form);
+      addFeatureField(form, "Crop of interest", "crop", "e.g. maize or beans");
+
+      const channelLabel = document.createElement("label");
+      channelLabel.textContent = "Preferred future alert channel";
+
+      const channel = document.createElement("select");
+      channel.name = "channel";
+
+      [["in-app", "In-app"], ["sms", "SMS"], ["whatsapp", "WhatsApp"]]
+        .forEach(([v, l]) => channel.add(new Option(l, v)));
+
+      channelLabel.appendChild(channel);
+      form.appendChild(channelLabel);
+
+      demoNote.textContent =
+        "Preference only. No SMS, WhatsApp, weather service or notification will be sent.";
+
+      form.appendChild(demoNote);
+      submit.textContent = "Save alert preference";
+
+    } else if (type === "learn") {
+      title.textContent = "Mavuno Learn · Mini lessons";
+
+      description.textContent =
+        "Choose a short practical lesson. These are starter notes, not a substitute for local professional advice.";
+
+      const courseLabel = document.createElement("label");
+      courseLabel.textContent = "Choose a mini lesson *";
+
+      const course = document.createElement("select");
+      course.name = "course";
+      course.required = true;
+      course.add(new Option("Choose a lesson", ""));
+
+      [
+        ["nursery", "Seedling nursery basics"],
+        ["pest", "Observe pests before acting"],
+        ["postharvest", "Post-harvest handling"],
+        ["records", "Simple farm cost records"]
+      ].forEach(([v, l]) => course.add(new Option(l, v)));
+
+      courseLabel.appendChild(course);
+      form.appendChild(courseLabel);
+
+      demoNote.textContent =
+        "Lessons are short text previews. No accredited certification is awarded.";
+
+      form.appendChild(demoNote);
+      submit.textContent = "Open lesson";
+    }
+
+    modal.hidden = false;
+    modal.querySelector(".mb-feature-dialog").scrollTop = 0;
+    modal.querySelector("input:not([type=hidden]), select, textarea, button")?.focus();
+  }
+
+  function closeMavunoFeatureModal() {
+    if (mavunoFeatureModal) mavunoFeatureModal.hidden = true;
+    mavunoFeatureContext = null;
+  }
+
+  function readFeatureForm() {
+    const form = $("#mbFeatureForm");
+    const data = {};
+
+    if (!form) return data;
+
+    new FormData(form).forEach((value, key) => {
+      if (key !== "received") data[key] = String(value).trim();
+    });
+
+    data.received = Boolean(form.elements.received?.checked);
+    return data;
+  }
+
+  function submitMavunoFeature(event) {
+    event.preventDefault();
+    if (!mavunoFeatureContext) return;
+
+    const { type, item } = mavunoFeatureContext;
+    const form = event.currentTarget;
+
+    if (!form.checkValidity()) {
+      form.reportValidity();
+      return;
+    }
+
+    const data = readFeatureForm();
+
+    const listing = item
+      ? {
+          productId: item.id,
+          productName: item.name,
+          seller: item.seller || "",
+          listingCounty: item.county || ""
+        }
+      : {};
+
+    let key = "";
+    let success = "Demo entry saved on this device.";
+
+    if (type === "group-buy") {
+      key = STORAGE.groupBuys;
+      success =
+        "Mavuno Pool interest saved locally. No group order or discount has been confirmed.";
+
+    } else if (type === "preorder") {
+      key = STORAGE.preOrders;
+      success =
+        "HarvestLink pre-order interest saved locally. Confirm availability and terms directly before making an agreement.";
+
+    } else if (type === "delivery") {
+      key = STORAGE.deliveryRequests;
+      success =
+        "FreshRoute quote request saved locally. No driver, fee or ETA has been booked.";
+
+    } else if (type === "review") {
+      if (!data.received) {
+        showToast("Confirm the demo delivery checkbox before submitting a review.");
+        return;
+      }
+
+      key = STORAGE.demoReviews;
+      success = "Demo review saved locally. It is not a verified public rating.";
+
+    } else if (type === "circle") {
+      key = STORAGE.countyCircles;
+      success =
+        "County Grower Circle preference saved on this device; no public group was created.";
+
+    } else if (type === "alerts") {
+      key = STORAGE.plantingAlerts;
+      success =
+        "Planting Watch preference saved locally. No live alerts will be sent.";
+
+    } else if (type === "learn") {
+      key = STORAGE.learningProgress;
+
+      const lessons = {
+        nursery: {
+          title: "Seedling nursery basics",
+          text: "Use clean trays or a prepared, well-drained nursery bed. Label each variety, water gently, and check for damping-off or uneven growth daily. Transplant only when seedlings are suitable for the crop and local conditions. Ask a local extension officer about variety-specific timing."
+        },
+        pest: {
+          title: "Observe pests before acting",
+          text: "Inspect several plants and both leaf surfaces. Note the crop, location, affected plant parts and how quickly symptoms are spreading. Take a clear photo if safe. Do not mix pesticides; identify the problem and follow the product label and local extension advice before treatment."
+        },
+        postharvest: {
+          title: "Post-harvest handling",
+          text: "Harvest at the suitable stage, keep produce shaded, use clean containers, separate damaged items, and avoid crushing. Keep food products away from chemicals and fuel. Confirm buyer requirements for grade, packaging and delivery before harvest when possible."
+        },
+        records: {
+          title: "Simple farm cost records",
+          text: "Record date, input, quantity, cost, labour, harvest quantity, sold quantity and selling price. Keep receipts where available. Comparing total costs with sales over a full crop cycle helps you understand margin; one good sale alone does not show the whole profit picture."
+        }
+      };
+
+      const lesson = lessons[data.course];
+
+      if (!lesson) {
+        showToast("Choose a lesson first.");
+        return;
+      }
+
+      saveLocalRecord(key, {
+        course: data.course,
+        title: lesson.title
+      });
+
+      const title = $("#mbFeatureTitle");
+      const description = $("#mbFeatureDescription");
+      const formEl = $("#mbFeatureForm");
+
+      title.textContent = lesson.title;
+      description.textContent = lesson.text;
+      formEl.innerHTML = "";
+
+      const note = document.createElement("p");
+      note.className = "mb-feature-note";
+      note.textContent =
+        "Lesson marked as opened in this browser. No certificate is issued.";
+
+      formEl.appendChild(note);
+
+      $("#mbFeatureSubmit").hidden = true;
+      $("#mbFeatureCancel").textContent = "Close lesson";
+      return;
+
+    } else {
+      return;
+    }
+
+    const saved = saveLocalRecord(key, { ...listing, ...data });
+
+    closeMavunoFeatureModal();
+
+    showToast(
+      saved
+        ? success
+        : "Could not save this demo preference in local browser storage."
+    );
+  }
+
+  function bindMavunoHubEvents() {
+    $("#mavunoInnovationHub")?.addEventListener("click", event => {
+      const button = event.target.closest("[data-mavuno-feature]");
+      if (button) openMavunoFeature(button.dataset.mavunoFeature, null);
+    });
+
+    $("#listingGrid")?.addEventListener("click", event => {
+      const button = event.target.closest("[data-mb-action]");
+      if (!button) return;
+
+      const item = listings.find(entry => entry.id === button.dataset.listingId);
+
+      if (!item) {
+        showToast("Listing not found. Refresh and try again.");
+        return;
+      }
+
+      openMavunoFeature(button.dataset.mbAction, item);
+    });
+  }
+
+  const TRANSLATIONS = [
+    [".main-nav a[href=\"#marketplace\"]", "Marketplace", "Soko"],
+    [".main-nav a[href=\"smart-assist.html\"]", "Smart Assist", "Msaidizi Mahiri"],
+    [".main-nav a[href=\"sacco.html\"]", "SACCO Hub", "Kituo cha SACCO"],
+    [".main-nav a[href=\"buyer-requests.html\"]", "Buyer Requests", "Maombi ya Wanunuzi"],
+    [".main-nav a[href=\"messages.html\"]", "Messages", "Ujumbe"],
+    ["#authLink", "Sign in", "Ingia"],
+    ["#signOutButton", "Sign out", "Toka"],
+    [".hero .eyebrow", "KENYA'S FARM-TO-MARKET DEMO", "ONYESHO LA KENYA LA SHAMBANI HADI SOKONI"],
+    [".hero h1", "Good harvests deserve <span>better markets.</span>", "Mavuno mazuri yanastahili <span>masoko bora.</span>", "html"],
+    [".hero-description", "Connect directly with farmers, compare produce, discover opportunities and grow your business. Everything in one place.", "Wasiliana moja kwa moja na wakulima, linganisha mazao, gundua fursa na ukuze biashara yako. Yote mahali pamoja."],
+    ["#heroSellButton", "+ Sell your produce", "+ Uza mazao yako"],
+    [".category-section h2", "Explore categories", "Tazama aina za bidhaa"],
+    [".marketplace h2", "Marketplace", "Soko"],
+    ["#sellButton", "+ Create listing", "+ Tengeneza tangazo"],
+    ["#searchInput", "Search maize, beans, avocados...", "Tafuta mahindi, maharagwe, parachichi...", "placeholder"],
+    ["#showAllButton", "View all products →", "Tazama bidhaa zote →"],
+    ["#clearFiltersButton", "Clear filters", "Futa vichujio"],
+    ["#emptyState h3", "No listings found", "Hakuna matangazo yaliyopatikana"],
+    ["#emptyState p", "Try another search or filter, or create a new listing.", "Jaribu utafutaji au kichujio kingine, au tengeneza tangazo jipya."],
+    ["#emptySellButton", "Create a listing", "Tengeneza tangazo"],
+    ["#emptyRequestButton", "Post a buyer request", "Weka ombi la mnunuzi"],
+    ["#listingModalTitle", "Create a listing", "Tengeneza tangazo"],
+    ["#listingModal .modal-card > p", "Fill in your details. Fields marked * are required.", "Jaza maelezo yako. Sehemu zenye * ni lazima."],
+    ["#cartTitle", "Shopping cart", "Kikapu cha ununuzi"],
+    ["#clearCartButton", "Clear cart", "Futa kikapu"]
+  ];
+
+  const originalTexts = new Map();
+  let originalsCaptured = false;
+
+  function findTarget(selector) {
+    if (selector.charAt(0) === "^") {
+      const field = $(selector.slice(1));
+      return field ? field.closest("label") : null;
+    }
+    return $(selector);
+  }
+
+  function readText(element, mode) {
+    if (mode === "placeholder") return element.placeholder;
+    if (mode === "html") return element.innerHTML;
+    if (element.children.length === 0) return element.textContent;
+    const node = [...element.childNodes].find(n => n.nodeType === 3 && n.nodeValue.trim());
+    return node ? node.nodeValue : "";
+  }
+
+  function writeText(element, mode, value) {
+    if (mode === "placeholder") element.placeholder = value;
+    else if (mode === "html") element.innerHTML = value;
+    else if (element.children.length === 0) element.textContent = value;
+    else {
+      const node = [...element.childNodes].find(n => n.nodeType === 3 && n.nodeValue.trim());
+      if (node) node.nodeValue = value;
+    }
+  }
+
+  function captureOriginals() {
+    if (originalsCaptured) return;
+    originalsCaptured = true;
+    TRANSLATIONS.forEach(([selector, , , mode]) => {
+      const element = findTarget(selector);
+      if (element && !originalTexts.has(element)) originalTexts.set(element, readText(element, mode));
+    });
+  }
+
+  function applyLanguage(language) {
+    currentLang = ["mix", "en", "sw"].includes(language) ? language : "mix";
+    document.documentElement.lang = currentLang === "sw" ? "sw" : "en";
+    captureOriginals();
+
+    TRANSLATIONS.forEach(([selector, english, swahili, mode]) => {
+      const element = findTarget(selector);
+      if (!element) return;
+      const original = originalTexts.get(element);
+      const value = currentLang === "mix" ? original : currentLang === "sw" ? swahili : english;
+      if (value !== undefined && value !== null) writeText(element, mode, value);
+    });
+
+    updateHint();
+    renderListings();
+    renderUser();
+
+    const cartModal = $("#cartModal");
+    if (cartModal && !cartModal.classList.contains("hidden")) renderCart();
+
+    const year = $("#currentYear");
+    if (year) year.textContent = String(new Date().getFullYear());
+  }
+
+  function restoreLanguage() {
+    const saved = loadStorage(STORAGE.language, "mix");
+    const select = $("#languageSelect");
+
+    if (select) {
+      select.value = ["mix", "en", "sw"].includes(saved) ? saved : "mix";
+      applyLanguage(select.value);
+    } else {
+      applyLanguage(saved);
+    }
+  }
+
+  function bindEvents() {
+    $("#sellButton")?.addEventListener("click", openListingModal);
+    $("#heroSellButton")?.addEventListener("click", openListingModal);
+    $("#emptySellButton")?.addEventListener("click", openListingModal);
+    $("#emptyRequestButton")?.addEventListener("click", requestProduct);
+    $("#signOutButton")?.addEventListener("click", signOut);
+    $("#listingForm")?.addEventListener("submit", handleListingSubmit);
+
+    $("#showAllButton")?.addEventListener("click", () => {
+      clearFilters();
+      $("#marketplace")?.scrollIntoView({ behavior: "smooth" });
+    });
+
+    $("#categoryGrid")?.addEventListener("click", event => {
+      const button = event.target.closest("[data-category]");
+      if (button) selectCategory(button.dataset.category);
+    });
+
+    $("#categoryFilter")?.addEventListener(
+      "change",
+      event => selectCategory(event.target.value || "All")
+    );
+
+    ["searchInput", "locationFilter", "saleFilter", "fairPriceFilter", "sortFilter"].forEach(id => {
+      document.getElementById(id)?.addEventListener(
+        id === "searchInput" ? "input" : "change",
+        () => {
+          visibleListingLimit = 12;
+          renderListings();
+        }
+      );
+    });
+
+    $("#clearFiltersButton")?.addEventListener("click", clearFilters);
+
+    $("#listingGrid")?.addEventListener("click", event => {
+      const addButton = event.target.closest("[data-add-cart]");
+
+      if (addButton) {
+        addToCart(addButton.dataset.addCart);
+        return;
+      }
+
+      const chatButton = event.target.closest("[data-chat]");
+
+      if (chatButton) {
+        openChat(chatButton.dataset.chat);
+      }
+    });
+
+    $("#cartButton")?.addEventListener("click", () => {
+      renderCart();
+      openModal("cartModal");
+    });
+
+    $("#cartItems")?.addEventListener("click", event => {
+      const qtyButton = event.target.closest("[data-cart-qty]");
+      if (qtyButton) {
+        const entry = cart.find(item => item.id === qtyButton.dataset.cartId);
+        const current = entry ? Math.max(1, Number(entry.quantity || 1)) : 1;
+        setCartQuantity(qtyButton.dataset.cartId, qtyButton.dataset.cartQty === "inc" ? current + 1 : current - 1);
+        return;
+      }
+      const button = event.target.closest("[data-remove-cart]");
+      if (button) removeFromCart(button.dataset.removeCart);
+    });
+
+    $("#cartItems")?.addEventListener("change", event => {
+      const field = event.target.closest("[data-cart-input]");
+      if (field) setCartQuantity(field.dataset.cartInput, field.value);
+    });
+
+    $("#clearCartButton")?.addEventListener("click", clearCart);
+
+    $$("[data-close]").forEach(button => {
+      button.addEventListener("click", () => closeModal(button.dataset.close));
+    });
+
+    $$(".modal").forEach(modal => {
+      modal.addEventListener("click", event => {
+        if (event.target === modal) closeModal(modal.id);
+      });
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") {
+        $$(".modal:not(.hidden)").forEach(modal => closeModal(modal.id));
+      }
+    });
+
+    $("#menuButton")?.addEventListener("click", () => {
+      const nav = $("#mainNav");
+      const button = $("#menuButton");
+
+      if (!nav || !button) return;
+
+      const isOpen = nav.classList.toggle("open");
+
+      button.setAttribute("aria-expanded", String(isOpen));
+      button.setAttribute("aria-label", isOpen ? "Close navigation" : "Open navigation");
+    });
+
+    $("#mainNav")?.addEventListener("click", event => {
+      if (event.target.closest("a")) {
+        $("#mainNav")?.classList.remove("open");
+        $("#menuButton")?.setAttribute("aria-expanded", "false");
+      }
+    });
+
+    $("#languageSelect")?.addEventListener("change", event => {
+      saveStorage(STORAGE.language, event.target.value);
+      applyLanguage(event.target.value);
+      showToast(t("langChanged"));
+    });
+  }
+
+  function safely(label, step) {
+    try {
+      step();
+    } catch (error) {
+      console.error(`MavunoBridge: "${label}" failed`, error);
+    }
+  }
+
+  function init() {
+    if (!$("#listingGrid")) {
+      console.info(
+        "MavunoBridge: marketplace grid is not on this page; no marketplace startup needed."
+      );
+      return;
+    }
+
+    safely("load data", loadData);
+    safely("fill dropdowns", populateSelects);
+    safely("connect buttons", bindEvents);
+    safely("draw categories", renderCategories);
+    safely("draw listings", renderListings);
+    safely("render MavunoBridge Plus features", renderMavunoInnovationHub);
+    safely("bind MavunoBridge Plus features", bindMavunoHubEvents);
+    safely("show signed-in user", renderUser);
+    safely("cart count", updateCartCount);
+    safely("restore language", restoreLanguage);
+    refreshRemoteListings();
+
+    const year = $("#currentYear");
+    if (year) year.textContent = String(new Date().getFullYear());
+
+    console.info(
+      `MavunoBridge ready: ${listings.length} listings loaded (${DEMO_LISTINGS.length} built-in demo samples).`
+    );
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init, { once: true });
+  } else {
+    init();
+  }
+})();
