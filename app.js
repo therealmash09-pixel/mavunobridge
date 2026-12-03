@@ -1277,7 +1277,7 @@
       image.loading = "lazy";
       image.decoding = "async";
       image.fetchPriority = "low";
-           const ownPhoto = !item.demo && typeof item.image === "string" && item.image.trim() ? item.image : "";
+           const ownPhoto = typeof item.image === "string" && item.image.trim() ? item.image : "";
       const stockPhoto = categoryImage(item);
       image.addEventListener("error", () => {
         if (image.dataset.triedStock !== "yes" && stockPhoto) {
