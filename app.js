@@ -1277,19 +1277,21 @@
       image.loading = "lazy";
       image.decoding = "async";
       image.fetchPriority = "low";
-           const ownPhoto = typeof item.image === "string" && item.image.trim() ? item.image : "";
-      const stockPhoto = categoryImage(item);
+           // Photo order: your own file images/<listing id>.jpg (demo listings), then the listing's photo, then the category photo.
+      const photoChoices = [
+        item.demo ? "images/" + item.id + ".jpg" : "",
+        typeof item.image === "string" ? item.image.trim() : "",
+        categoryImage(item)
+      ].filter((url, index, all) => url && all.indexOf(url) === index);
+      let photoStep = 0;
       image.addEventListener("error", () => {
-        if (image.dataset.triedStock !== "yes" && stockPhoto) {
-          image.dataset.triedStock = "yes";
-          image.src = stockPhoto;
-        } else {
-          setImageFallback(image, item);
-        }
+        photoStep += 1;
+        if (photoStep < photoChoices.length) image.src = photoChoices[photoStep];
+        else setImageFallback(image, item);
       });
-      if (ownPhoto || stockPhoto) image.src = ownPhoto || stockPhoto;
+      if (photoChoices.length) image.src = photoChoices[0];
       imageWrap.appendChild(image);
-      if (!ownPhoto && !stockPhoto) setImageFallback(image, item);
+      if (!photoChoices.length) setImageFallback(image, item);
 
       const saleBadge = document.createElement("span");
       saleBadge.className = "sale-badge";
