@@ -6101,3 +6101,22 @@ body:has(.sa-main) .topbar .main-nav a::after {
     justify-content: space-between;
   }
 }
+/* ---------- Category tiles: name sits on the photo, no green box ---------- */
+.cat-shade {
+  background: linear-gradient(180deg, transparent 40%, rgba(10, 25, 15, 0.72) 100%) !important;
+}
+
+.cat-name {
+  right: 10px !important;
+  bottom: 10px !important;
+  left: 10px !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+  color: #fff !important;
+  text-align: left !important;
+  font-weight: 800 !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65), 0 0 14px rgba(0, 0, 0, 0.45) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
