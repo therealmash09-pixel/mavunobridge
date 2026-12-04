@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://therealmash09-pixel.github.io/mavunobridge/sitemap.xml
