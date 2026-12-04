@@ -986,21 +986,17 @@
   }
 
   // Typical price range: live listings when there are at least 5, otherwise the reference table.
-  function mtRange(name, unit) {
-    const product = mtNormProduct(name);
-    const priceUnit = mtNormUnit(unit);
-    const stat = MT_CACHE.stats.find(row => row.product === product && row.price_unit === priceUnit);
-    if (stat && Number(stat.n) >= 5) {
-      return {
-        lo: Number(stat.p25) * 0.8,
-        hi: Math.max(Number(stat.p75), Number(stat.median) * 1.15),
-        n: Number(stat.n),
-        source: "live"
-      };
-    }
-    const ref = MT_CACHE.refs.find(row => row.product === product && row.price_unit === priceUnit);
-    if (ref) return { lo: Number(ref.low) * 0.8, hi: Number(ref.high), n: 0, source: "guide" };
-    return null;
+  // Fill the product-name suggestions from the price guide.
+  function fillProductSuggestions() {
+    const list = $("#productNameSuggestions");
+    if (!list) return;
+    const names = [...new Set(MT_CACHE.refs.map(row => String(row.product || "").trim()).filter(Boolean))].sort();
+    list.innerHTML = "";
+    names.forEach(name => {
+      const option = document.createElement("option");
+      option.value = name.replace(/\b\w/g, letter => letter.toUpperCase());
+      list.appendChild(option);
+    });
   }
 
   // Returns null when there is no market data, so the old demo guide can take over.
@@ -2830,6 +2826,8 @@
   }
 
   function bindMavunoHubEvents() {
+    safely("render market trends panel", renderMarketTrendsPanel);
+    safely("price check on listing form", bindPriceCheck);
     $("#mavunoInnovationHub")?.addEventListener("click", event => {
       const button = event.target.closest("[data-mavuno-feature]");
       if (button) openMavunoFeature(button.dataset.mavunoFeature, null);
@@ -3095,6 +3093,8 @@
     safely("cart count", updateCartCount);
     safely("restore language", restoreLanguage);
     refreshRemoteListings();
+    loadMarketTrends();
+    startMarketLive();
 
     const year = $("#currentYear");
     if (year) year.textContent = String(new Date().getFullYear());
