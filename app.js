@@ -985,11 +985,49 @@
     return String(value || "").replace(/^\s*per\s+/i, "").trim().toLowerCase();
   }
 
-  // Typical price range: live listings when there are at least 5, otherwise the reference table.
+  // Typical price range: live listings when there are at least 5, otherwise the price guide.
+  function mtRange(name, unit) {
+    const product = mtNormProduct(name);
+    const priceUnit = mtNormUnit(unit);
+    const stat = MT_CACHE.stats.find(row => row.product === product && row.price_unit === priceUnit);
+    if (stat && Number(stat.n) >= 5) {
+      return {
+        lo: Number(stat.p25) * 0.8,
+        hi: Math.max(Number(stat.p75), Number(stat.median) * 1.15),
+        n: Number(stat.n),
+        source: "live"
+      };
+    }
+
+    // Guide: exact name first, then the longest guide name found as whole words in the listing name.
+    const sameUnit = MT_CACHE.refs.filter(row => mtNormUnit(row.price_unit) === priceUnit);
+    let ref = sameUnit.find(row => mtNormProduct(row.product) === product);
+    if (!ref) {
+      const words = " " + product.replace(/[^a-z0-9]+/g, " ").trim() + " ";
+      ref = sameUnit
+        .filter(row => {
+          const key = mtNormProduct(row.product);
+          return words.includes(" " + key + " ") ||
+                 words.includes(" " + key + "s ") ||
+                 words.includes(" " + key + "es ");
+        })
+        .sort((a, b) => String(b.product).length - String(a.product).length)[0];
+    }
+    if (ref) return { lo: Number(ref.low) * 0.8, hi: Number(ref.high), n: 0, source: "guide" };
+    return null;
+  }
+
   // Fill the product-name suggestions from the price guide.
   function fillProductSuggestions() {
-    const list = $("#productNameSuggestions");
+    let list = $("#productNameSuggestions");
+    const nameInput = $("#productName");
+    if (!list && nameInput) {
+      list = document.createElement("datalist");
+      list.id = "productNameSuggestions";
+      document.body.appendChild(list);
+    }
     if (!list) return;
+    if (nameInput && !nameInput.getAttribute("list")) nameInput.setAttribute("list", "productNameSuggestions");
     const names = [...new Set(MT_CACHE.refs.map(row => String(row.product || "").trim()).filter(Boolean))].sort();
     list.innerHTML = "";
     names.forEach(name => {
@@ -1073,31 +1111,60 @@
     const box = $("#mtTrendCards");
     if (!box) return;
 
-    let html = "";
-    if (rows.length) {
-      html = rows.map(row => {
-        const change = Number(row.pct_change);
-        const hasChange = row.pct_change !== null && row.pct_change !== undefined && Number.isFinite(change);
-        const flat = !hasChange || Math.abs(change) < 1;
-        const arrow = flat ? "▬" : change > 0 ? "▲" : "▼";
-        const cls = flat ? "mt-flat" : change > 0 ? "mt-up" : "mt-down";
-        const text = hasChange ? `${arrow} ${Math.abs(change)}% this week` : "▬ New this week";
-        return `<div class="mt-card">
+    const live = rows.map(row => {
+      const change = Number(row.pct_change);
+      const hasChange = row.pct_change !== null && row.pct_change !== undefined && Number.isFinite(change);
+      const flat = !hasChange || Math.abs(change) < 1;
+      const arrow = flat ? "▬" : change > 0 ? "▲" : "▼";
+      const cls = flat ? "mt-flat" : change > 0 ? "mt-up" : "mt-down";
+      const text = hasChange ? `${arrow} ${Math.abs(change)}% this week` : "▬ New this week";
+      return `<div class="mt-card">
           <strong>${escapeHTML(row.product)}</strong>
           <span>${money(row.median_now)} / ${escapeHTML(row.price_unit)}</span>
           <em class="${cls}">${escapeHTML(text)}</em>
         </div>`;
-      }).join("");
-    } else if (MT_CACHE.refs.length) {
-      html = MT_CACHE.refs.slice(0, 6).map(ref => `<div class="mt-card">
+    });
+
+    const shown = new Set(rows.map(row => mtNormProduct(row.product)));
+    const featured = ["tomato", "onion", "maize", "bean", "irish potato", "kale", "hass avocado", "green gram", "egg", "milk", "chicken", "dap fertilizer"];
+    const rank = name => {
+      const index = featured.indexOf(mtNormProduct(name));
+      return index === -1 ? 999 : index;
+    };
+
+    const guide = MT_CACHE.refs
+      .filter(ref => !shown.has(mtNormProduct(ref.product)))
+      .sort((a, b) => rank(a.product) - rank(b.product) || String(a.product).localeCompare(String(b.product)))
+      .map(ref => `<div class="mt-card">
           <strong>${escapeHTML(ref.product)}</strong>
           <span>${money(ref.low)}–${money(ref.high)} / ${escapeHTML(ref.price_unit)}</span>
-          <em class="mt-flat">Reference range</em>
-        </div>`).join("");
-    } else {
-      html = '<p class="mt-empty">Market trends will appear here as more listings are posted.</p>';
+          <em class="mt-flat">Guide range</em>
+        </div>`);
+
+    const cards = live.concat(guide);
+
+    if (!cards.length) {
+      box.innerHTML = '<p class="mt-empty">Market trends will appear here as more listings are posted.</p>';
+      return;
     }
-    box.innerHTML = html;
+
+    const LIMIT = 12;
+    box.innerHTML = cards
+      .map((card, index) => index < LIMIT ? card : card.replace('class="mt-card"', 'class="mt-card mt-more hidden"'))
+      .join("")
+      + (cards.length > LIMIT
+        ? `<button type="button" class="outline-btn mt-toggle" id="mtToggle" style="grid-column:1/-1">Show all ${cards.length} prices</button>`
+        : "");
+
+    const toggle = $("#mtToggle");
+    if (toggle) {
+      toggle.addEventListener("click", () => {
+        const open = toggle.dataset.open === "yes";
+        box.querySelectorAll(".mt-more").forEach(el => el.classList.toggle("hidden", open));
+        toggle.dataset.open = open ? "no" : "yes";
+        toggle.textContent = open ? `Show all ${cards.length} prices` : "Show fewer";
+      });
+    }
   }
 
   async function loadMarketTrends() {
@@ -1113,6 +1180,7 @@
       else MT_CACHE.stats = stats.data || [];
       if (refs.error) console.warn("MavunoBridge: reference_prices unavailable", refs.error);
       else MT_CACHE.refs = refs.data || [];
+      fillProductSuggestions();
 
       renderTrendCards(trend.error ? [] : (trend.data || []));
       renderListings();
