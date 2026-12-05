@@ -813,17 +813,7 @@ p {
   font-size: 0.76rem;
 }
 
-.demo-note {
-  margin: 19px 0 0;
-  color: #748174;
-  font-size: 0.72rem;
-  line-height: 1.6;
-}
 
-.demo-note > span {
-  color: var(--green-600);
-  font-size: 0.65rem;
-}
 
 .hero-visual {
   position: relative;
