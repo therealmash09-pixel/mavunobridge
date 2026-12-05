@@ -1,63 +1,147 @@
-/* smart-assist-extras.js — MavunoBridge Smart Assist
+/* smart-assist-extras.js — MavunoBridge Smart Assist chat upgrades
    1) Enter = Ask, Shift+Enter = new line
-   2) 🔊 Read Answer with Pause / Resume / Stop (browser text-to-speech, no API call) */
+   2) Chat feel: "typing…" bubble + smooth auto-scroll to the newest message
+   3) 🔊 Read Answer with Pause / Resume / Stop (browser voice, no extra Gemini call)
+   Load AFTER smart-assist.js in smart-assist.html */
 (function () {
   'use strict';
 
-  /* ⚙️ Match these to your Smart Assist IDs/classes (comma = "any of these") */
-  const SEL = {
-    input:  '#assistInput, #smartAssistInput, #smart-assist-input, #aiQuestion, .assist-input',
-    send:   '#assistSend, #smartAssistSend, #smart-assist-send, #askBtn, #aiAskBtn, .assist-send',
-    answer: '.ai-message, .assist-answer, .assist-msg.ai, .msg.ai, .message.bot, .bot-message'
-  };
+  const FORM_ID = 'saQuestionForm';
+  const INPUT_ID = 'saQuestionInput';
+  const BOX_ID = 'saChatMessages';
+  const BUTTON_ID = 'askQuestionButton';
 
-  /* ================= 1. ENTER = ASK ================= */
+  const $id = id => document.getElementById(id);
+
+  /* ======================================================
+     1. ENTER = ASK, SHIFT+ENTER = NEW LINE
+  ====================================================== */
+  let waiting = false;      // true while Smart Assist is answering
+  let waitTimer = null;
+
   document.addEventListener('keydown', function (e) {
-    if (e.key !== 'Enter' || e.shiftKey || e.isComposing || e.keyCode === 229) return;
-    const t = e.target;
-    if (!(t.tagName === 'TEXTAREA' || t.tagName === 'INPUT') || !t.closest(SEL.input)) return;
+    if (e.target.id !== INPUT_ID || e.key !== 'Enter') return;
+    if (e.shiftKey || e.isComposing || e.keyCode === 229) return; // Shift+Enter = new line
 
     e.preventDefault();
-    e.stopPropagation();               // stops any older Enter handler → no double send
-    if (!t.value.trim()) return;
+    const input = e.target;
+    if (!input.value.trim() || waiting) return;
 
-    const scope = t.closest('form, .smart-assist, #smartAssist, .assist-panel') || document;
-    const btn = scope.querySelector(SEL.send) || document.querySelector(SEL.send);
-    if (btn) { if (!btn.disabled) btn.click(); }
-    else if (t.form) t.form.requestSubmit();
-
-    setTimeout(() => { if (t.tagName === 'TEXTAREA') t.style.height = 'auto'; }, 0);
-  }, true);
-
-  // Textarea grows as you type (Shift+Enter lines), up to 160px
-  document.addEventListener('input', function (e) {
-    const t = e.target;
-    if (t.tagName === 'TEXTAREA' && t.closest(SEL.input)) {
-      t.style.height = 'auto';
-      t.style.height = Math.min(t.scrollHeight, 160) + 'px';
-    }
+    const form = $id(FORM_ID);
+    if (form && form.requestSubmit) form.requestSubmit();
+    else if ($id(BUTTON_ID)) $id(BUTTON_ID).click();
   });
 
-  /* ================= 2. READ ANSWER ALOUD ================= */
+  // Question box grows as you type more lines (max ~6 lines)
+  function resizeInput() {
+    const input = $id(INPUT_ID);
+    if (!input) return;
+    input.style.height = 'auto';
+    input.style.height = Math.min(input.scrollHeight, 150) + 'px';
+  }
+  document.addEventListener('input', e => { if (e.target.id === INPUT_ID) resizeInput(); });
+
+  /* ======================================================
+     2. CHAT FEEL: TYPING BUBBLE + AUTO-SCROLL
+  ====================================================== */
+  function scrollChatToBottom(smooth) {
+    const box = $id(BOX_ID);
+    if (!box) return;
+    box.scrollTo({ top: box.scrollHeight, behavior: smooth ? 'smooth' : 'auto' });
+  }
+
+  // On phones, make sure the chat box itself is on screen after sending
+  function bringChatIntoView() {
+    const box = $id(BOX_ID);
+    if (!box) return;
+    const r = box.getBoundingClientRect();
+    if (r.bottom > window.innerHeight || r.top < 0) {
+      box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }
+
+  function showTyping() {
+    const box = $id(BOX_ID);
+    if (!box || box.querySelector('.mb-typing')) return;
+    const t = document.createElement('div');
+    t.className = 'sa-chat-message sa-chat-bot mb-typing';
+    t.setAttribute('aria-label', 'Smart Assist is typing');
+    t.innerHTML = '<span></span><span></span><span></span>';
+    box.appendChild(t);
+    setWaiting(true);
+  }
+
+  function hideTyping() {
+    const box = $id(BOX_ID);
+    if (box) box.querySelectorAll('.mb-typing').forEach(n => n.remove());
+    setWaiting(false);
+  }
+
+  function setWaiting(on) {
+    waiting = on;
+    const btn = $id(BUTTON_ID);
+    if (btn) btn.disabled = on;
+    clearTimeout(waitTimer);
+    if (on) waitTimer = setTimeout(hideTyping, 45000); // safety: never stuck forever
+  }
+
+  function watchChat() {
+    const box = $id(BOX_ID);
+    if (!box) return;
+
+    // Add read-aloud to answers already on the page
+    box.querySelectorAll('.sa-chat-bot').forEach(addReadButton);
+
+    new MutationObserver(mutations => {
+      let changed = false;
+
+      mutations.forEach(m => m.addedNodes.forEach(node => {
+        if (node.nodeType !== 1 || !node.classList.contains('sa-chat-message')) return;
+        if (node.classList.contains('mb-typing')) return;
+
+        if (node.classList.contains('sa-chat-user')) {
+          // Farmer asked something → show "typing…" and reset the box size
+          showTyping();
+          setTimeout(resizeInput, 0);
+          bringChatIntoView();
+          changed = true;
+        } else if (node.classList.contains('sa-chat-bot')) {
+          // Answer arrived → remove "typing…", add 🔊 button
+          hideTyping();
+          addReadButton(node);
+          changed = true;
+        }
+      }));
+
+      if (changed) requestAnimationFrame(() => scrollChatToBottom(true));
+    }).observe(box, { childList: true });
+  }
+
+  /* ======================================================
+     3. READ ANSWER ALOUD (browser text-to-speech)
+  ====================================================== */
   const synth = window.speechSynthesis;
   const canSpeak = !!synth && typeof SpeechSynthesisUtterance !== 'undefined';
-  if (!canSpeak) return;                // old browser: just skip the buttons
-
-  synth.cancel();                       // stop leftovers from a previous page load
   let voices = [];
-  const loadVoices = () => { voices = synth.getVoices(); };
-  loadVoices();
-  if (synth.addEventListener) synth.addEventListener('voiceschanged', loadVoices);
-  else synth.onvoiceschanged = loadVoices;
+  let active = null; // the answer currently being read
 
-  const SW_WORDS = /\b(na|ya|wa|kwa|ni|za|katika|hii|hiyo|kama|lakini|sana|mimea|mbolea|shamba|mahindi|kuku|maji|mvua|kupanda|bei|mifugo)\b/gi;
+  if (canSpeak) {
+    synth.cancel();
+    const loadVoices = () => { voices = synth.getVoices(); };
+    loadVoices();
+    if (synth.addEventListener) synth.addEventListener('voiceschanged', loadVoices);
+    else synth.onvoiceschanged = loadVoices;
+    window.addEventListener('pagehide', () => synth.cancel());
+  }
+
+  const SW_WORDS = /\b(na|ya|wa|kwa|ni|za|katika|hii|hiyo|kama|lakini|sana|mimea|mbolea|shamba|mahindi|kuku|maji|mvua|kupanda|bei|mifugo|wako|yako|kwamba)\b/gi;
   function looksSwahili(text) {
     const words = text.split(/\s+/).length || 1;
     return (text.match(SW_WORDS) || []).length / words > 0.12;
   }
 
   function pickVoice(text) {
-    if (!voices.length) loadVoices();
+    if (!voices.length) voices = synth.getVoices();
     const wanted = looksSwahili(text) ? ['sw-ke', 'sw-tz', 'sw'] : ['en-ke', 'en-gb', 'en-us', 'en'];
     for (const tag of wanted) {
       const v = voices.find(v => (v.lang || '').toLowerCase().replace('_', '-').startsWith(tag));
@@ -66,10 +150,12 @@
     return null;
   }
 
-  function getText(el, bar) {
-    bar.style.display = 'none';         // keep button labels out of the spoken text
-    let t = el.innerText || '';
-    bar.style.display = '';
+  // Text of the answer only (not the button labels), cleaned for speaking
+  function answerText(bubble) {
+    let t = '';
+    bubble.childNodes.forEach(n => {
+      if (!(n.nodeType === 1 && n.classList.contains('mb-tts'))) t += n.textContent;
+    });
     t = t.replace(/https?:\/\/\S+/g, 'link')
          .replace(/[*_#`>~|]+/g, ' ')
          .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu, '')
@@ -77,11 +163,11 @@
     return t.split(/\n+/)
             .map(s => s.replace(/\s{2,}/g, ' ').trim())
             .filter(Boolean)
-            .map(s => /[.!?:;]$/.test(s) ? s : s + '.')   // pause after list items
+            .map(s => /[.!?:;]$/.test(s) ? s : s + '.')
             .join(' ');
   }
 
-  // Short chunks: Chrome silently stops long utterances after ~15 seconds
+  // Short pieces: Chrome stops long speech after ~15 seconds otherwise
   function chunk(text, max = 180) {
     const out = [];
     let cur = '';
@@ -100,18 +186,17 @@
     return out;
   }
 
-  let active = null;                     // the answer currently being read
   const setState = (bar, s) => { bar.dataset.state = s; };
 
   function stopAll() {
     if (active) { setState(active.bar, 'idle'); active = null; }
-    synth.cancel();
+    if (canSpeak) synth.cancel();
   }
 
-  function speak(el, bar) {
+  function speak(bubble, bar) {
     stopAll();
-    synth.resume();                      // un-stick Chrome if it was left paused
-    const text = getText(el, bar);
+    synth.resume();
+    const text = answerText(bubble);
     if (!text) return;
 
     const voice = pickVoice(text);
@@ -121,7 +206,7 @@
     active = job;
     setState(bar, 'speaking');
 
-    setTimeout(() => {                   // tiny delay: Chrome can drop speech right after cancel()
+    setTimeout(() => {
       if (active !== job) return;
       parts.forEach((p, i) => {
         const u = new SpeechSynthesisUtterance(p);
@@ -141,8 +226,11 @@
     }, 60);
   }
 
-  function attach(el) {
-    if (!el || el.querySelector(':scope > .mb-tts')) return;
+  function addReadButton(bubble) {
+    if (!canSpeak || !bubble || bubble.id === 'saChatWelcome') return;
+    if (bubble.classList.contains('mb-typing') || bubble.querySelector('.mb-tts')) return;
+    if (bubble.textContent.trim().length < 15) return;
+
     const bar = document.createElement('div');
     bar.className = 'mb-tts';
     bar.dataset.state = 'idle';
@@ -156,104 +244,55 @@
       const b = e.target.closest('button');
       if (!b) return;
       const mine = active && active.bar === bar;
-      if (b.classList.contains('mb-tts-read'))        speak(el, bar);
-      else if (b.classList.contains('mb-tts-pause')  && mine) { synth.pause();  setState(bar, 'paused'); }
+      if (b.classList.contains('mb-tts-read')) speak(bubble, bar);
+      else if (b.classList.contains('mb-tts-pause') && mine) { synth.pause(); setState(bar, 'paused'); }
       else if (b.classList.contains('mb-tts-resume') && mine) { synth.resume(); setState(bar, 'speaking'); }
-      else if (b.classList.contains('mb-tts-stop'))   stopAll();
+      else if (b.classList.contains('mb-tts-stop')) stopAll();
     });
-    el.appendChild(bar);
+
+    bubble.appendChild(bar);
   }
 
-  // Auto-add the button to every finished AI answer (also catches new ones)
-  const isReady = el => {
-    const t = (el.textContent || '').trim();
-    return t.length > 20 && !el.classList.contains('loading') && !/^(thinking|typing|loading)/i.test(t);
-  };
-  let queued = false;
-  const scan = () => {
-    queued = false;
-    document.querySelectorAll(SEL.answer).forEach(el => { if (isReady(el)) attach(el); });
-  };
-  function init() {
-    scan();
-    new MutationObserver(() => {
-      if (!queued) { queued = true; requestAnimationFrame(scan); }
-    }).observe(document.body, { childList: true, subtree: true });
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-  else init();
-
-  window.addEventListener('pagehide', () => synth.cancel());
-  window.MavunoTTS = { attach, stop: stopAll };   // manual hook if ever needed
-
-  /* Styles (green theme; uses your --primary colour if style.css defines one) */
+  /* ======================================================
+     STYLES
+  ====================================================== */
   const css = document.createElement('style');
   css.textContent = `
-    .mb-tts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-    .mb-tts button{font:inherit;font-size:.8rem;line-height:1.2;padding:6px 12px;border-radius:999px;
-      border:1px solid var(--primary,#2e7d32);background:transparent;color:var(--primary,#2e7d32);cursor:pointer}
-    .mb-tts button:hover,.mb-tts button:focus-visible{background:var(--primary,#2e7d32);color:#fff;outline:none}
+    #${INPUT_ID}{resize:none;overflow-y:auto;min-height:44px}
+    #${BOX_ID}{scroll-behavior:smooth}
+    #${BOX_ID} .sa-chat-message{animation:mbPop .22s ease-out}
+    @keyframes mbPop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+    .mb-typing{display:inline-flex;gap:5px;align-items:center;padding:12px 14px!important}
+    .mb-typing span{width:7px;height:7px;border-radius:50%;background:var(--sa-700,#187654);
+      opacity:.35;animation:mbDot 1.1s infinite ease-in-out}
+    .mb-typing span:nth-child(2){animation-delay:.18s}
+    .mb-typing span:nth-child(3){animation-delay:.36s}
+    @keyframes mbDot{0%,80%,100%{opacity:.35;transform:translateY(0)}40%{opacity:1;transform:translateY(-4px)}}
+
+    .mb-tts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+    .mb-tts button{font:inherit;font-size:11px;line-height:1.2;padding:5px 11px;border-radius:999px;
+      border:1px solid var(--sa-700,#187654);background:transparent;color:var(--sa-700,#187654);cursor:pointer}
+    .mb-tts button:hover,.mb-tts button:focus-visible{background:var(--sa-700,#187654);color:#fff;outline:none}
     .mb-tts .mb-tts-pause,.mb-tts .mb-tts-resume,.mb-tts .mb-tts-stop{display:none}
     .mb-tts[data-state=speaking] .mb-tts-read,.mb-tts[data-state=paused] .mb-tts-read{display:none}
     .mb-tts[data-state=speaking] .mb-tts-pause,.mb-tts[data-state=speaking] .mb-tts-stop,
-    .mb-tts[data-state=paused] .mb-tts-resume,.mb-tts[data-state=paused] .mb-tts-stop{display:inline-block}`;
+    .mb-tts[data-state=paused] .mb-tts-resume,.mb-tts[data-state=paused] .mb-tts-stop{display:inline-block}
+    #${BUTTON_ID}:disabled{opacity:.6;cursor:wait}
+    @media (prefers-reduced-motion: reduce){
+      #${BOX_ID}{scroll-behavior:auto}
+      #${BOX_ID} .sa-chat-message,.mb-typing span{animation:none}
+    }`;
   document.head.appendChild(css);
-})();
-/* ===== 3. AUTO-SCROLL like a normal chat ===== */
-(function () {
-  'use strict';
-  const BOX  = '#assistMessages, #smartAssistMessages, #assistChat, #smart-assist-messages, .assist-messages, .chat-messages';
-  const SEND = '#assistSend, #smartAssistSend, #smart-assist-send, #askBtn, #aiAskBtn, .assist-send';
-  const INPUT = '#assistInput, #smartAssistInput, #smart-assist-input, #aiQuestion, .assist-input';
 
-  let follow = true;        // true = keep following new messages
-  let ignoreUntil = 0;      // ignore scroll events caused by our own scrolling
-
-  function getScroller() {
-    let n = document.querySelector(BOX);
-    while (n && n !== document.body) {
-      const s = getComputedStyle(n).overflowY;
-      if ((s === 'auto' || s === 'scroll') && n.scrollHeight > n.clientHeight) return n;
-      n = n.parentElement;
-    }
-    return null;            // no scroll box → page itself scrolls
+  /* ======================================================
+     START
+  ====================================================== */
+  function init() {
+    watchChat();
+    resizeInput();
+    scrollChatToBottom(false);
   }
-
-  function atBottom(sc) {
-    return sc
-      ? sc.scrollHeight - sc.scrollTop - sc.clientHeight < 120
-      : innerHeight + scrollY >= document.documentElement.scrollHeight - 120;
-  }
-
-  function toBottom() {
-    if (!document.querySelector(BOX)) return;
-    const sc = getScroller();
-    ignoreUntil = Date.now() + 500;
-    if (sc) sc.scrollTo({ top: sc.scrollHeight, behavior: 'smooth' });
-    else window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' });
-  }
-
-  // If the person scrolls up to re-read, stop dragging them down.
-  // When they scroll back to the bottom, follow again.
-  document.addEventListener('scroll', e => {
-    if (Date.now() < ignoreUntil) return;
-    const sc = getScroller();
-    if ((sc && e.target === sc) || (!sc && e.target === document)) follow = atBottom(sc);
-  }, true);
-
-  // Sending a question always jumps to the bottom
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Enter' && !e.shiftKey && e.target.closest && e.target.closest(INPUT)) follow = true;
-  }, true);
-  document.addEventListener('click', e => {
-    if (e.target.closest && e.target.closest(SEND)) follow = true;
-  }, true);
-
-  // New message or answer appears → scroll down
-  let queued = false;
-  new MutationObserver(() => {
-    if (!follow || queued) return;
-    queued = true;
-    requestAnimationFrame(() => { queued = false; toBottom(); });
-  }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
 })();
