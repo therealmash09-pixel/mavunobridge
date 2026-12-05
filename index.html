@@ -747,98 +747,11 @@
   ></div>
 
   <!-- ==================== FOOTER ==================== -->
-  <footer class="site-footer">
-    <div class="footer-main">
-      <div class="footer-brand">
-        <a href="#top" class="brand" aria-label="Back to MavunoBridge home">
-          <span class="brand-mark" aria-hidden="true">M</span>
-          <span class="brand-name">
-            Mavuno<span class="brand-green">Bridge</span>
-          </span>
-        </a>
-
-        <p>Connecting harvests to opportunities.</p>
-        <p class="footer-motto">
-          Grow together. Trade fairly. Reach further.
-        </p>
-      </div>
-
-      <div class="footer-link-column">
-        <strong>Explore</strong>
-        <a href="#marketplace">Marketplace</a>
-        <a href="#categories">Categories</a>
-        <a href="buyer-requests.html">Buyer Requests</a>
-      </div>
-
-      <div class="footer-link-column">
-        <strong>Farmer tools</strong>
-        <a href="smart-assist.html">Smart Assist</a>
-        <a href="sacco.html">SACCO Hub</a>
-        <a href="messages.html">Messages</a>
-      </div>
-
-      <div class="footer-link-column">
-        <strong>Help</strong>
-        <button
-          type="button"
-          class="text-btn footer-guide-button"
-          id="openGuideFooterButton"
-        >
-          Open website guide
-        </button>
-        <a href="#top">Back to top ↑</a>
-      </div>
-    </div>
-
-    <div class="footer-bottom">
-      <p class="footer-disclaimer">
-        MavunoBridge is a demonstration project. Sample sellers, prices,
-        reviews and listings are illustrative and are not verified live offers.
-        Do not send money based only on demo information.
-      </p>
-
-      <p class="copyright">
-        © <span id="currentYear">2026</span> MavunoBridge · Made for Kenyan agriculture.
-      </p>
-    </div>
-  </footer>
-
-  <!-- ==================== PAGE FEATURES ==================== -->
-  <script>
-    (() => {
-      "use strict";
-
-      // Keep the displayed year current.
-      const year = document.getElementById("currentYear");
-
-      if (year) {
-        year.textContent = new Date().getFullYear();
-      }
-
-      // Open the anime farmer tour from these extra buttons.
-      function openFarmerTour() {
-        if (
-          window.MavunoBridgeTour &&
-          typeof window.MavunoBridgeTour.open === "function"
-        ) {
-          window.MavunoBridgeTour.open();
-        } else {
-          console.warn(
-            "The MavunoBridge tour has not loaded. Check website-tour.js."
-          );
-        }
-      }
-
-      [
-        "openGuideFromFeatures",
-        "openGuideFooterButton"
-      ].forEach(id => {
-        const button = document.getElementById(id);
-
-        if (button) {
-          button.addEventListener("click", openFarmerTour);
-        }
-      });
+<footer class="site-footer">
+  <p class="footer-safety">For your safety, confirm the seller and inspect the goods before you pay. MavunoBridge does not handle payments.</p>
+  <p class="footer-rights">© 2026 MavunoBridge. All rights reserved. · Made for Kenyan agriculture.</p>
+  <p class="footer-legal">The MavunoBridge name, logo, design and code may not be copied or reused without written permission.</p>
+</footer>
 
       // Make the destination-card buttons work as direct page links.
       const destinations = {
