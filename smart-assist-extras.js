@@ -199,3 +199,61 @@
     .mb-tts[data-state=paused] .mb-tts-resume,.mb-tts[data-state=paused] .mb-tts-stop{display:inline-block}`;
   document.head.appendChild(css);
 })();
+/* ===== 3. AUTO-SCROLL like a normal chat ===== */
+(function () {
+  'use strict';
+  const BOX  = '#assistMessages, #smartAssistMessages, #assistChat, #smart-assist-messages, .assist-messages, .chat-messages';
+  const SEND = '#assistSend, #smartAssistSend, #smart-assist-send, #askBtn, #aiAskBtn, .assist-send';
+  const INPUT = '#assistInput, #smartAssistInput, #smart-assist-input, #aiQuestion, .assist-input';
+
+  let follow = true;        // true = keep following new messages
+  let ignoreUntil = 0;      // ignore scroll events caused by our own scrolling
+
+  function getScroller() {
+    let n = document.querySelector(BOX);
+    while (n && n !== document.body) {
+      const s = getComputedStyle(n).overflowY;
+      if ((s === 'auto' || s === 'scroll') && n.scrollHeight > n.clientHeight) return n;
+      n = n.parentElement;
+    }
+    return null;            // no scroll box → page itself scrolls
+  }
+
+  function atBottom(sc) {
+    return sc
+      ? sc.scrollHeight - sc.scrollTop - sc.clientHeight < 120
+      : innerHeight + scrollY >= document.documentElement.scrollHeight - 120;
+  }
+
+  function toBottom() {
+    if (!document.querySelector(BOX)) return;
+    const sc = getScroller();
+    ignoreUntil = Date.now() + 500;
+    if (sc) sc.scrollTo({ top: sc.scrollHeight, behavior: 'smooth' });
+    else window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' });
+  }
+
+  // If the person scrolls up to re-read, stop dragging them down.
+  // When they scroll back to the bottom, follow again.
+  document.addEventListener('scroll', e => {
+    if (Date.now() < ignoreUntil) return;
+    const sc = getScroller();
+    if ((sc && e.target === sc) || (!sc && e.target === document)) follow = atBottom(sc);
+  }, true);
+
+  // Sending a question always jumps to the bottom
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey && e.target.closest && e.target.closest(INPUT)) follow = true;
+  }, true);
+  document.addEventListener('click', e => {
+    if (e.target.closest && e.target.closest(SEND)) follow = true;
+  }, true);
+
+  // New message or answer appears → scroll down
+  let queued = false;
+  new MutationObserver(() => {
+    if (!follow || queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; toBottom(); });
+  }).observe(document.body, { childList: true, subtree: true, characterData: true });
+})();
