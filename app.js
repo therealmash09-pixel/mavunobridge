@@ -3,10 +3,9 @@
 
   /* =========================================================
      MAVUNOBRIDGE — MARKETPLACE ENGINE
-     Browser-only science-fair demo. No Supabase/backend needed.
-     Built-in demo listings load for every visitor, including QR
-     visitors on the published website. User listings are local
-     to the browser that created them.
+     Live listings, cart order requests and market prices come
+     from Supabase. The cart, language choice and MavunoBridge
+     Plus entries are saved in the visitor's own browser.
   ========================================================= */
 
   const STORAGE = {
@@ -76,7 +75,7 @@
     "Uasin Gishu", "Vihiga", "Wajir", "West Pokot"
   ];
 
-  // Illustrative demo ranges only; these are not live market quotations.
+  // Fallback price ranges, used only when there is no live or reference price.
   const FAIR_GUIDE = [
     { name: "Tomatoes", min: 60, max: 110, match: n => n.includes("tomato") },
     { name: "Hass Avocados", min: 90, max: 180, match: n => n.includes("hass avocado") },
@@ -412,7 +411,7 @@
   }
   // All sample listings removed: only real seller listings show.
   DEMO_LISTINGS.length = 0;
-  
+
   let listings = [];
   let cart = [];
   let activeCategory = "All";
@@ -428,8 +427,8 @@
       addCart: "Add to cart", chatSeller: "Chat seller", contact: "Contact seller",
       demoBadge: "DEMO LISTING", saleRetail: "Retail", saleBulk: "Bulk", saleBoth: "Both",
       qtyOnRequest: "Quantity on request", sellerFallback: "Seller", fairNoLabel: "No guide yet",
-      fairNoDetail: "No matching demo price guide.", fairBelow: "Below demo guide",
-      fairAbove: "Above demo guide", fairWithin: "Within demo guide",
+      fairNoDetail: "No price guide for this product yet.", fairBelow: "Below price guide",
+      fairAbove: "Above price guide", fairWithin: "Within price guide",
       showing: n => `Showing ${n} listing${n === 1 ? "" : "s"}`,
       categoryLabel: c => `Category: ${c}`,
       hintAll: "Discover products and services from Kenyan sellers.",
@@ -439,8 +438,8 @@
       chatFailed: "Imeshindwa kufungua chat. Hakikisha browser inaruhusu local storage.",
       greeting: n => `Sasa, ${n}`, signedOut: "Umetoka kwa account.",
       cartEmpty: "Your cart is empty. Browse the marketplace to add items.",
-      remove: "Remove", subtotal: v => `Demo subtotal: ${v}`,
-      cartAdded: n => `${n} added to your demo cart.`,
+      remove: "Remove", subtotal: v => `Subtotal: ${v}`,
+      cartAdded: n => `${n} added to your cart.`,
       cartNotFound: "Listing not found. Refresh the page and try again.",
       cartSaveFail: "Cart could not be saved in this browser.",
       cartRemoved: "Item removed from cart.", cartCleared: "Cart cleared.",
@@ -460,7 +459,7 @@
       cartNeedSignin: "Please sign in to send order requests. Taking you to the sign-in page...",
       cartNoDb: "Could not reach the database. Please refresh and try again.",
       publish: "Publish listing", publishing: "Publishing...",
-      published: "Listing published! Iko live kwenye marketplace hii browser.",
+      published: "Listing published! Iko live kwenye marketplace.",
       publishedNoPhoto: "Listing published without the photo (it was too big to save).",
       publishedNoSave: "Listing added, but your browser blocked saving. It will disappear when you refresh.",
       formMissing: "Listing form could not be found.", fillAll: "Tafadhali jaza required fields zote.",
@@ -474,8 +473,8 @@
       addCart: "Add to cart", chatSeller: "Chat seller", contact: "Contact seller",
       demoBadge: "DEMO LISTING", saleRetail: "Retail", saleBulk: "Bulk", saleBoth: "Retail + bulk",
       qtyOnRequest: "Quantity on request", sellerFallback: "Seller", fairNoLabel: "No guide yet",
-      fairNoDetail: "No matching demo price guide.", fairBelow: "Below demo guide",
-      fairAbove: "Above demo guide", fairWithin: "Within demo guide",
+      fairNoDetail: "No price guide for this product yet.", fairBelow: "Below price guide",
+      fairAbove: "Above price guide", fairWithin: "Within price guide",
       showing: n => `Showing ${n} listing${n === 1 ? "" : "s"}`,
       categoryLabel: c => `Category: ${c}`,
       hintAll: "Discover products and services from Kenyan sellers.",
@@ -485,8 +484,8 @@
       chatFailed: "Could not open the chat. Check that your browser allows local storage.",
       greeting: n => `Hi, ${n}`, signedOut: "You have signed out.",
       cartEmpty: "Your cart is empty. Browse the marketplace to add items.",
-      remove: "Remove", subtotal: v => `Demo subtotal: ${v}`,
-      cartAdded: n => `${n} added to your demo cart.`,
+      remove: "Remove", subtotal: v => `Subtotal: ${v}`,
+      cartAdded: n => `${n} added to your cart.`,
       cartNotFound: "Listing not found. Refresh the page and try again.",
       cartSaveFail: "Cart could not be saved in this browser.",
       cartRemoved: "Item removed from cart.", cartCleared: "Cart cleared.",
@@ -506,7 +505,7 @@
       cartNeedSignin: "Please sign in to send order requests. Taking you to the sign-in page...",
       cartNoDb: "Could not reach the database. Please refresh and try again.",
       publish: "Publish listing", publishing: "Publishing...",
-      published: "Listing published! It is now live on the marketplace in this browser.",
+      published: "Listing published! It is now live on the marketplace.",
       publishedNoPhoto: "Listing published without the photo (it was too big to save).",
       publishedNoSave: "Listing added, but your browser blocked saving. It will disappear when you refresh.",
       formMissing: "Listing form could not be found.", fillAll: "Please fill in all required fields.",
@@ -519,8 +518,8 @@
       addCart: "Weka kikapuni", chatSeller: "Ongea na muuzaji", contact: "Wasiliana na muuzaji",
       demoBadge: "TANGAZO LA MFANO", saleRetail: "Rejareja", saleBulk: "Jumla", saleBoth: "Rejareja + jumla",
       qtyOnRequest: "Kiasi kwa ombi", sellerFallback: "Muuzaji", fairNoLabel: "Hakuna mwongozo bado",
-      fairNoDetail: "Hakuna mwongozo wa bei unaolingana.", fairBelow: "Chini ya mwongozo wa majaribio",
-      fairAbove: "Juu ya mwongozo wa majaribio", fairWithin: "Ndani ya mwongozo wa majaribio",
+      fairNoDetail: "Hakuna mwongozo wa bei unaolingana.", fairBelow: "Chini ya mwongozo wa bei",
+      fairAbove: "Juu ya mwongozo wa bei", fairWithin: "Ndani ya mwongozo wa bei",
       showing: n => n === 1 ? "Tangazo 1 linaonyeshwa" : `Matangazo ${n} yanaonyeshwa`,
       categoryLabel: c => `Aina: ${c}`, hintAll: "Gundua bidhaa na huduma kutoka kwa wauzaji wa Kenya.",
       hintCat: c => `Inaonyesha ${c}. Chagua bidhaa unayohitaji.`,
@@ -529,8 +528,8 @@
       chatFailed: "Imeshindwa kufungua mazungumzo. Hakikisha kivinjari kinaruhusu hifadhi ya ndani.",
       greeting: n => `Habari, ${n}`, signedOut: "Umetoka kwenye akaunti.",
       cartEmpty: "Kikapu chako ni tupu. Tazama soko ili uongeze bidhaa.", remove: "Ondoa",
-      subtotal: v => `Jumla ndogo ya majaribio: ${v}`,
-      cartAdded: n => `${n} imewekwa kwenye kikapu chako cha majaribio.`,
+      subtotal: v => `Jumla ndogo: ${v}`,
+      cartAdded: n => `${n} imewekwa kwenye kikapu chako.`,
       cartNotFound: "Tangazo halikupatikana. Onyesha upya ukurasa kisha ujaribu tena.",
       cartSaveFail: "Kikapu hakikuweza kuhifadhiwa kwenye kivinjari hiki.",
       cartRemoved: "Bidhaa imeondolewa kwenye kikapu.", cartCleared: "Kikapu kimefutwa.",
@@ -550,7 +549,7 @@
       cartNeedSignin: "Tafadhali ingia ili utume maombi ya oda. Inakupeleka kwenye ukurasa wa kuingia...",
       cartNoDb: "Imeshindwa kufikia hifadhidata. Onyesha upya ukurasa kisha ujaribu tena.",
       publish: "Chapisha tangazo", publishing: "Inachapisha...",
-      published: "Tangazo limechapishwa! Sasa lipo kwenye soko katika kivinjari hiki.",
+      published: "Tangazo limechapishwa! Sasa lipo kwenye soko.",
       publishedNoPhoto: "Tangazo limechapishwa bila picha (ilikuwa kubwa mno kuhifadhiwa).",
       publishedNoSave: "Tangazo limeongezwa, lakini kivinjari kimezuia kuhifadhi. Litatoweka ukionyesha upya ukurasa.",
       formMissing: "Fomu ya tangazo haikupatikana.", fillAll: "Tafadhali jaza sehemu zote zinazohitajika.",
@@ -614,7 +613,8 @@
       return false;
     }
   }
-    function updateHint() {
+
+  function updateHint() {
     const hint = $("#marketHint");
     if (hint) hint.textContent = activeCategory === "All" ? t("hintAll") : t("hintCat", activeCategory);
   }
@@ -634,7 +634,7 @@
   /* =========================================================
      SUPABASE DATA LAYER
      Real listings live in the Supabase `listings` table and are
-     shared by every visitor. Built-in samples stay as labelled demos.
+     shared by every visitor.
   ========================================================= */
   let db = null;
   let currentUserId = null;
@@ -746,7 +746,7 @@
     if (!client) { showToast("Could not reach the database."); return; }
     const { error } = await client.from("listings").delete().eq("id", item.id);
     if (error) { console.error(error); showToast("Could not delete: " + error.message); return; }
-          remoteListings = remoteListings.filter(listing => listing.id !== item.id);
+    remoteListings = remoteListings.filter(listing => listing.id !== item.id);
     listings = [...DEMO_LISTINGS, ...remoteListings];
     renderListings();
     showToast("Listing deleted.");
@@ -798,7 +798,7 @@
       catch (_) { /* storage full or blocked: fine */ }
     } catch (error) {
       console.error("MavunoBridge: could not load live listings", error);
-      showToast("Could not load live listings. Showing sample listings only.");
+      showToast("Could not load live listings. Please refresh and try again.");
     } finally {
       // CART: from now on the cart can safely drop items whose listing no longer exists.
       remoteListingsLoaded = true;
@@ -806,7 +806,7 @@
     }
   }
 
-  /* LOAD DATA: built-in samples load instantly; live listings follow from Supabase. */
+  /* LOAD DATA: the cart loads instantly; live listings follow from Supabase. */
   function loadData() {
     listings = [...DEMO_LISTINGS];
     const savedCart = loadStorage(STORAGE.cart, []);
@@ -829,7 +829,7 @@
   }
 
   function signOut() {
-    try { localStorage.removeItem(STORAGE.user); } catch (error) { console.warn("Could not clear the demo session", error); }
+    try { localStorage.removeItem(STORAGE.user); } catch (error) { console.warn("Could not clear the saved session", error); }
     const client = getDb();
     if (client) client.auth.signOut().catch(error => console.warn("Supabase sign-out failed", error));
     renderUser();
@@ -1037,7 +1037,7 @@
     });
   }
 
-  // Returns null when there is no market data, so the old demo guide can take over.
+  // Returns null when there is no market data, so the fallback guide can take over.
   function mtClassify(name, unit, price) {
     const value = Number(price);
     const range = mtRange(name, unit);
@@ -1246,7 +1246,7 @@
   }
 
   function getFairPrice(item) {
-    // MARKET TRENDS: use live market prices first; fall back to the demo guide below.
+    // MARKET TRENDS: use live market prices first; fall back to the small guide below.
     const live = mtClassify(item.name, item.unit, item.price);
     if (live) return live;
 
@@ -1321,7 +1321,8 @@
     fallback.style.fontWeight = "700";
     image.replaceWith(fallback);
   }
-    function renderListings() {
+
+  function renderListings() {
     const grid = $("#listingGrid");
     if (!grid) return;
 
@@ -1343,7 +1344,7 @@
       image.loading = "lazy";
       image.decoding = "async";
       image.fetchPriority = "low";
-           // Photo order: your own file images/<listing id>.jpg (demo listings), then the listing's photo, then the category photo.
+      // Photo order: your own file images/<listing id>.jpg (sample listings), then the listing's photo, then the category photo.
       const photoChoices = [
         item.demo ? "images/" + item.id + ".jpg" : "",
         typeof item.image === "string" ? item.image.trim() : "",
@@ -1390,14 +1391,15 @@
         ? "Sample seller profile · not independently verified"
         : "Seller-provided profile · confirm details before agreeing";
 
+      // Delivery notes saved on this device (only shown when there are some).
       const reviewSummary = document.createElement("p");
       reviewSummary.className = "seller-review-summary";
       const localReviews = getLocalArray(STORAGE.demoReviews).filter(review => review.productId === item.id);
       if (localReviews.length) {
         const average = localReviews.reduce((sum, review) => sum + Number(review.rating || 0), 0) / localReviews.length;
-        reviewSummary.textContent = `⭐ ${average.toFixed(1)}/5 · ${localReviews.length} local demo review${localReviews.length === 1 ? "" : "s"} (not verified)`;
+        reviewSummary.textContent = `⭐ ${average.toFixed(1)}/5 · ${localReviews.length} delivery note${localReviews.length === 1 ? "" : "s"} saved on this device`;
       } else {
-        reviewSummary.textContent = "No local demo reviews yet";
+        reviewSummary.hidden = true;
       }
 
       const price = document.createElement("div");
@@ -1465,7 +1467,7 @@
       reviewButton.className = "small mb-action-button";
       reviewButton.dataset.mbAction = "review";
       reviewButton.dataset.listingId = item.id;
-      reviewButton.textContent = "Delivery review (demo)";
+      reviewButton.textContent = "Delivery note";
 
       const callLink = document.createElement("a");
       callLink.className = "small call-link";
@@ -1665,7 +1667,8 @@
       reader.readAsDataURL(file);
     });
   }
-        async function handleListingSubmit(event) {
+
+  async function handleListingSubmit(event) {
     event.preventDefault();
     if (isPublishing) return;
     clearListingError();
@@ -2122,11 +2125,13 @@
     renderCategories();
     renderListings();
   }
-    /* =========================================================
-     MAVUNOBRIDGE UNIQUE DEMO FEATURES
+
+  /* =========================================================
+     MAVUNOBRIDGE PLUS FEATURES
      Mavuno Pool, HarvestLink, FreshRoute, FarmProof, GrowCircles,
-     Planting Watch and Mavuno Learn. These store local demo entries;
-     they do not claim live bookings, delivery ETAs, SMS or payments.
+     Planting Watch and Mavuno Learn. These save entries on the
+     visitor's device; they do not make live bookings, delivery
+     ETAs, SMS or payments.
   ========================================================= */
 
   let mavunoFeatureModal = null;
@@ -2199,7 +2204,7 @@
       <div class="mb-innovation-header">
         <span class="eyebrow">BUILT FOR KENYAN FARMERS</span>
         <h2>MavunoBridge Plus</h2>
-        <p>More than a soko: pool orders, plan harvest sales, request logistics and learn locally. These are interactive demo workflows, not live bookings or payments.</p>
+        <p>More than a soko: pool orders, plan harvest sales, request logistics and learn locally. These tools save your requests on this device; they do not make live bookings or payments.</p>
       </div>
 
       <div class="mb-innovation-grid">
@@ -2233,9 +2238,9 @@
 
         <article class="mb-innovation-card">
           <span class="mb-innovation-icon">🧾</span>
-          <h3>FarmProof reviews</h3>
-          <p>Record a demo delivery confirmation before submitting a local review. This is not independent verification.</p>
-          <button type="button" class="outline-btn" data-mavuno-feature="review">Review a listing</button>
+          <h3>FarmProof notes</h3>
+          <p>Keep a private delivery note and rating on this device. For public seller ratings, review a completed order.</p>
+          <button type="button" class="outline-btn" data-mavuno-feature="review">Add a delivery note</button>
         </article>
 
         <article class="mb-innovation-card">
@@ -2248,7 +2253,7 @@
         <article class="mb-innovation-card">
           <span class="mb-innovation-icon">🌦️</span>
           <h3>Planting Watch</h3>
-          <p>Save county and crop alert preferences. This demo does not send live SMS or WhatsApp alerts.</p>
+          <p>Save county and crop alert preferences. Live SMS or WhatsApp alerts are not connected yet.</p>
           <button type="button" class="outline-btn" data-mavuno-feature="alerts">Set alert preferences</button>
         </article>
 
@@ -2262,14 +2267,14 @@
         <article class="mb-innovation-card">
           <span class="mb-innovation-icon">🧑🏽‍🌾</span>
           <h3>Ask an agronomy question</h3>
-          <p>Use the Smart Assist demo to organise a crop question before consulting a local extension officer.</p>
+          <p>Use Smart Assist to organise a crop or livestock question before consulting a local extension officer.</p>
           <a class="outline-btn" href="smart-assist.html">Open Smart Assist</a>
         </article>
 
         <article class="mb-innovation-card">
           <span class="mb-innovation-icon">🧪</span>
           <h3>Soil-test match</h3>
-          <p>Find the sample soil-testing service listing and ask the provider what its test covers.</p>
+          <p>Find soil-testing service listings and ask the provider what the test covers.</p>
           <button type="button" class="outline-btn" data-mavuno-feature="soil-test">Find soil testing</button>
         </article>
       </div>
@@ -2298,7 +2303,7 @@
         <form class="mb-feature-form" id="mbFeatureForm"></form>
         <div class="mb-feature-modal-actions">
           <button type="button" class="outline-btn" id="mbFeatureCancel">Cancel</button>
-          <button type="submit" form="mbFeatureForm" class="primary-btn" id="mbFeatureSubmit">Save demo entry</button>
+          <button type="submit" form="mbFeatureForm" class="primary-btn" id="mbFeatureSubmit">Save</button>
         </div>
       </div>
     `;
@@ -2406,14 +2411,14 @@
       });
 
       showToast(
-        "Showing the sample input bundle. Confirm the actual contents with the supplier."
+        "Showing input bundles. Confirm the actual contents with the supplier."
       );
       return;
     }
 
     if (type === "soil-test") {
       const search = $("#searchInput");
-      if (search) search.value = "Farm Soil Testing Service";
+      if (search) search.value = "soil";
 
       activeCategory = "Farmer Services";
       visibleListingLimit = 12;
@@ -2454,7 +2459,7 @@
         : "Mavuno Pool · Group buying";
 
       description.textContent =
-        "Register local interest in pooling an order with other farmers or buyers. This demo does not place an order or guarantee a bulk discount.";
+        "Register interest in pooling an order with other farmers or buyers. This does not place an order or guarantee a bulk discount.";
 
       if (item) {
         const product = document.createElement("input");
@@ -2490,7 +2495,7 @@
       addFeatureField(form, "Target date (optional)", "targetDate", "", "date", false);
 
       demoNote.textContent =
-        "Saved on this device only. No buyer group, price negotiation or payment is actually created.";
+        "Saved on this device only. No buyer group, price negotiation or payment is created.";
 
       form.appendChild(demoNote);
       submit.textContent = "Save group-buy interest";
@@ -2530,7 +2535,7 @@
       addFeatureField(form, "County", "county", item?.county || "e.g. Meru");
 
       demoNote.textContent =
-        "This is a local pre-order interest, not a contract, stock reservation or confirmed price.";
+        "This is a pre-order interest saved on this device, not a contract, stock reservation or confirmed price.";
 
       form.appendChild(demoNote);
       submit.textContent = "Save pre-order interest";
@@ -2580,18 +2585,18 @@
       );
 
       demoNote.textContent =
-        "Saved locally for demonstration only. No transport provider is contacted.";
+        "Saved on this device only. No transport provider is contacted yet.";
 
       form.appendChild(demoNote);
       submit.textContent = "Save quote request";
 
     } else if (type === "review") {
       title.textContent = item
-        ? `FarmProof review: ${name}`
-        : "FarmProof · Delivery review";
+        ? `FarmProof note: ${name}`
+        : "FarmProof · Delivery note";
 
       description.textContent =
-        "Record a local demo delivery confirmation and review. This is not an independently verified transaction.";
+        "Keep a private delivery note and rating on this device. To leave a public rating for a seller, review a completed order on the Orders page.";
 
       if (item) {
         const product = document.createElement("input");
@@ -2617,7 +2622,7 @@
       proofLabel.append(
         proof,
         document.createTextNode(
-          " I confirm this is a demo record of a delivery I received. *"
+          " I confirm I received this delivery. *"
         )
       );
 
@@ -2640,7 +2645,7 @@
 
       addFeatureField(
         form,
-        "Review note (optional)",
+        "Note (optional)",
         "note",
         "What went well or needs improvement?",
         "textarea",
@@ -2648,10 +2653,10 @@
       );
 
       demoNote.textContent =
-        "Reviews remain in this browser and are labelled demo reviews; they do not establish real seller reputation.";
+        "Notes stay in this browser only. They are not public seller ratings.";
 
       form.appendChild(demoNote);
-      submit.textContent = "Save demo review";
+      submit.textContent = "Save note";
 
     } else if (type === "circle") {
       title.textContent = "County Grower Circles";
@@ -2678,7 +2683,7 @@
       );
 
       demoNote.textContent =
-        "This records your interest on this device only. It does not create a public group or expose your details to others.";
+        "This records your interest on this device only. It does not create a public group or share your details with others.";
 
       form.appendChild(demoNote);
       submit.textContent = "Save circle preference";
@@ -2687,7 +2692,7 @@
       title.textContent = "Planting Watch";
 
       description.textContent =
-        "Save the crop and county you would like alerts for. Actual weather and pest alerts are not connected in this demo.";
+        "Save the crop and county you would like alerts for. Weather and pest alerts are not connected yet.";
 
       addFeatureCountySelect(form);
       addFeatureField(form, "Crop of interest", "crop", "e.g. maize or beans");
@@ -2705,7 +2710,7 @@
       form.appendChild(channelLabel);
 
       demoNote.textContent =
-        "Preference only. No SMS, WhatsApp, weather service or notification will be sent.";
+        "Preference only. No SMS, WhatsApp, weather service or notification will be sent yet.";
 
       form.appendChild(demoNote);
       submit.textContent = "Save alert preference";
@@ -2735,7 +2740,7 @@
       form.appendChild(courseLabel);
 
       demoNote.textContent =
-        "Lessons are short text previews. No accredited certification is awarded.";
+        "Lessons are short text notes. No accredited certification is awarded.";
 
       form.appendChild(demoNote);
       submit.textContent = "Open lesson";
@@ -2789,31 +2794,31 @@
       : {};
 
     let key = "";
-    let success = "Demo entry saved on this device.";
+    let success = "Saved on this device.";
 
     if (type === "group-buy") {
       key = STORAGE.groupBuys;
       success =
-        "Mavuno Pool interest saved locally. No group order or discount has been confirmed.";
+        "Mavuno Pool interest saved on this device. No group order or discount has been confirmed.";
 
     } else if (type === "preorder") {
       key = STORAGE.preOrders;
       success =
-        "HarvestLink pre-order interest saved locally. Confirm availability and terms directly before making an agreement.";
+        "HarvestLink pre-order interest saved. Confirm availability and terms directly with the seller before agreeing.";
 
     } else if (type === "delivery") {
       key = STORAGE.deliveryRequests;
       success =
-        "FreshRoute quote request saved locally. No driver, fee or ETA has been booked.";
+        "FreshRoute quote request saved on this device. No driver, fee or ETA has been booked.";
 
     } else if (type === "review") {
       if (!data.received) {
-        showToast("Confirm the demo delivery checkbox before submitting a review.");
+        showToast("Tick the delivery checkbox before saving your note.");
         return;
       }
 
       key = STORAGE.demoReviews;
-      success = "Demo review saved locally. It is not a verified public rating.";
+      success = "Delivery note saved on this device. It is not a public seller rating.";
 
     } else if (type === "circle") {
       key = STORAGE.countyCircles;
@@ -2823,7 +2828,7 @@
     } else if (type === "alerts") {
       key = STORAGE.plantingAlerts;
       success =
-        "Planting Watch preference saved locally. No live alerts will be sent.";
+        "Planting Watch preference saved. Live alerts are not connected yet.";
 
     } else if (type === "learn") {
       key = STORAGE.learningProgress;
@@ -2889,7 +2894,7 @@
     showToast(
       saved
         ? success
-        : "Could not save this demo preference in local browser storage."
+        : "Could not save this in your browser's storage."
     );
   }
 
@@ -2924,7 +2929,7 @@
     [".main-nav a[href=\"messages.html\"]", "Messages", "Ujumbe"],
     ["#authLink", "Sign in", "Ingia"],
     ["#signOutButton", "Sign out", "Toka"],
-    [".hero .eyebrow", "KENYA'S FARM-TO-MARKET DEMO", "ONYESHO LA KENYA LA SHAMBANI HADI SOKONI"],
+    [".hero .eyebrow", "KENYA'S FARM-TO-MARKET PLATFORM", "JUKWAA LA KENYA LA SHAMBANI HADI SOKONI"],
     [".hero h1", "Good harvests deserve <span>better markets.</span>", "Mavuno mazuri yanastahili <span>masoko bora.</span>", "html"],
     [".hero-description", "Connect directly with farmers, compare produce, discover opportunities and grow your business. Everything in one place.", "Wasiliana moja kwa moja na wakulima, linganisha mazao, gundua fursa na ukuze biashara yako. Yote mahali pamoja."],
     ["#heroSellButton", "+ Sell your produce", "+ Uza mazao yako"],
@@ -3168,7 +3173,7 @@
     if (year) year.textContent = String(new Date().getFullYear());
 
     console.info(
-      `MavunoBridge ready: ${listings.length} listings loaded (${DEMO_LISTINGS.length} built-in demo samples).`
+      `MavunoBridge ready: ${listings.length} listings loaded.`
     );
   }
 
