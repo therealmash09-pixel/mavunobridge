@@ -6135,3 +6135,35 @@ body:has(.sa-main) .topbar .main-nav a::after {
   font-size: 0.8rem;
   opacity: 0.85;
 }
+/* ===== Google sign-in ===== */
+.google-btn {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1px solid #dadce0;
+  border-radius: 10px;
+  background: #fff;
+  color: #3c4043;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.google-btn:hover { background: #f7f8f7; }
+.google-btn:disabled { opacity: 0.6; cursor: wait; }
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0;
+  color: #6b7a6b;
+  font-size: 0.85rem;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: rgba(0, 0, 0, 0.1);
+}
