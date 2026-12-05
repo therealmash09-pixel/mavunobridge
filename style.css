@@ -6111,27 +6111,3 @@ body:has(.sa-main) .topbar .main-nav a::after {
   -webkit-backdrop-filter: none !important;
 }
 #mtTrends { display: none !important; }
-/* ===== Footer ===== */
-.site-footer {
-  padding: 28px 16px;
-  text-align: center;
-  border-top: 1px solid rgba(0, 0, 0, 0.08);
-  color: #6b7a6b;
-  font-size: 0.9rem;
-  line-height: 1.6;
-}
-
-.site-footer p {
-  margin: 4px auto;
-  max-width: 760px;
-}
-
-.footer-rights {
-  font-weight: 600;
-  color: #4a5a4a;
-}
-
-.footer-legal {
-  font-size: 0.8rem;
-  opacity: 0.85;
-}
