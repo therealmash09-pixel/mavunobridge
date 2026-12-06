@@ -1777,7 +1777,8 @@
         sale_type: sale,
         condition: dbCondition,
         description: description || null,
-        image_url: imageUrl
+           image_url: imageUrl,
+        ...(imageHash ? { image_hash: imageHash } : {})
       }).select("id,created_at").single();
       if (insertError) {
         if (insertError.code === "23514") {
