@@ -1741,6 +1741,15 @@
       const countyId = countyIdByKey[countyKey(county)];
       if (!categoryId) throw new Error("That category isn't set up in the database yet.");
       if (!countyId) throw new Error("That county isn't set up in the database yet.");
+            // 0. Stop re-used / fake photos and listings that don't fit the category.
+      let imageHash = null;
+      if (window.MBListingGuard) {
+        if (publishButton) publishButton.textContent = "Checking your listing...";
+        const guard = await window.MBListingGuard.check({ client, userId, name, category, description, file });
+        if (!guard.ok) { showListingError(guard.message); return; }
+        imageHash = guard.hash;
+        if (publishButton) publishButton.textContent = t("publishing");
+      }
 
       // 1. Upload the photo (if any) into this user's own folder.
       let imageUrl = null;
