@@ -158,7 +158,7 @@
     });
     t = t.replace(/https?:\/\/\S+/g, 'link')
          .replace(/[*_#`>~|]+/g, ' ')
-         .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu, '')
+         .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}️]/gu, '')
          .replace(/\bKSh\.?\s?/gi, 'Kenya shillings ');
     return t.split(/\n+/)
             .map(s => s.replace(/\s{2,}/g, ' ').trim())

@@ -6167,3 +6167,30 @@ body:has(.sa-main) .topbar .main-nav a::after {
   height: 1px;
   background: rgba(0, 0, 0, 0.1);
 }
+
+/* ---------- Report link on listing cards ---------- */
+.card-actions .report-link {
+  color: #8a3b30;
+  font-size: 0.8rem;
+  text-decoration: underline;
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+.card-actions .report-link:hover { color: #c0392b; }
+
+/* =========================================================
+   GUIDES HIDDEN (Smart Assist chatbot replaces them).
+   To bring the guides back, delete this whole block.
+========================================================= */
+#openGuideButton,
+#openGuideFromFeatures,
+[data-open-guide],
+#mb-guide-compass,
+#mb-guide-widget,
+#mb-guide-pin,
+#mb-guide-nudge,
+.mb-guide-launcher,
+.mb-guide-panel {
+  display: none !important;
+}

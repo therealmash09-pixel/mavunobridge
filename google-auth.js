@@ -355,6 +355,18 @@
 
     buttons.forEach(button => {
       button.addEventListener("click", () => {
+        // Must agree to the Terms and Privacy Policy before continuing with Google.
+        const agree = document.getElementById("termsAgree");
+
+        if (agree && !agree.checked) {
+          const wrap = agree.closest(".terms-agree");
+          wrap?.classList.remove("needs-agree");
+          void wrap?.offsetWidth;
+          wrap?.classList.add("needs-agree");
+          wrap?.scrollIntoView({ behavior: "smooth", block: "center" });
+          return;
+        }
+
         startGoogle(button);
       });
     });

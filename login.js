@@ -8,6 +8,37 @@ const VERIFY_REDIRECT =
 
 const loginEl = (selector) => document.querySelector(selector);
 
+const TERMS_KEY = "mavunobridge_terms_accepted_v1";
+const TERMS_VERSION = "2026-12-06";
+const termsBox = loginEl("#termsAgree");
+
+// Remember that this device already agreed, so returning users are not asked again.
+try {
+  if (termsBox && localStorage.getItem(TERMS_KEY) === TERMS_VERSION) {
+    termsBox.checked = true;
+  }
+} catch (e) { /* storage blocked: the box simply starts unticked */ }
+
+if (termsBox) {
+  termsBox.addEventListener("change", () => {
+    termsBox.closest(".terms-agree")?.classList.remove("needs-agree");
+    try {
+      if (termsBox.checked) localStorage.setItem(TERMS_KEY, TERMS_VERSION);
+      else localStorage.removeItem(TERMS_KEY);
+    } catch (e) { /* ignore */ }
+  });
+}
+
+function termsAccepted() {
+  if (!termsBox || termsBox.checked) return true;
+  const wrap = termsBox.closest(".terms-agree");
+  wrap?.classList.remove("needs-agree");
+  void wrap?.offsetWidth;
+  wrap?.classList.add("needs-agree");
+  wrap?.scrollIntoView({ behavior: "smooth", block: "center" });
+  return false;
+}
+
 const form = loginEl("#supabaseAuthForm");
 const nameInput = loginEl("#loginName");
 const emailInput = loginEl("#loginEmail");
@@ -230,6 +261,11 @@ async function handleAuthentication(event) {
   const email = emailInput.value.trim().toLowerCase();
   const password = passwordInput.value;
 
+  if (isSignUp && !termsAccepted()) {
+    showNotice("Please tick the box to agree to the Terms and Conditions and Privacy Policy before creating your account.");
+    return;
+  }
+
   if (!authClient) {
     showNotice(
       "Supabase is still loading. Please refresh and try again."
@@ -256,7 +292,9 @@ async function handleAuthentication(event) {
           emailRedirectTo: VERIFY_REDIRECT,
           data: {
             full_name: name,
-            role: role
+            role: role,
+            terms_accepted_at: new Date().toISOString(),
+            terms_version: TERMS_VERSION
           }
         }
       });

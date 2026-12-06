@@ -794,14 +794,16 @@
       listings = [...DEMO_LISTINGS, ...remoteListings];
       renderListings();
 
+      // CART: only a successful, complete load (under the 120-row cap) may be used to
+      // decide that an item is gone. A failed or partial load must never empty the cart.
+      if (rows.length < 120) remoteListingsLoaded = true;
+
       try { localStorage.setItem(LIVE_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), listings: remoteListings })); }
       catch (_) { /* storage full or blocked: fine */ }
     } catch (error) {
       console.error("MavunoBridge: could not load live listings", error);
       showToast("Could not load live listings. Please refresh and try again.");
     } finally {
-      // CART: from now on the cart can safely drop items whose listing no longer exists.
-      remoteListingsLoaded = true;
       refreshCartIfOpen();
     }
   }
@@ -1483,6 +1485,22 @@
         });
       }
 
+      const reportLink = document.createElement("a");
+      reportLink.className = "small report-link";
+      reportLink.textContent = "Report";
+      reportLink.title = "Report a scam or problem with this listing";
+      reportLink.rel = "noopener";
+      reportLink.href =
+        "mailto:mavunobridge@gmail.com?subject=" +
+        encodeURIComponent("Report listing: " + String(item.name || item.title || "listing").slice(0, 80)) +
+        "&body=" +
+        encodeURIComponent(
+          "Listing: " + String(item.name || item.title || "") +
+          "\nSeller: " + String(item.seller || item.sellerName || "") +
+          "\nListing ID: " + String(item.id || "") +
+          "\n\nWhat is the problem? (scam, fake listing, wrong price, abuse...)\n\n"
+        );
+
       actions.append(
         addButton,
         chatButton,
@@ -1490,7 +1508,8 @@
         preorderButton,
         deliveryButton,
         reviewButton,
-        callLink
+        callLink,
+        reportLink
       );
 
       if (item.remote && item.ownerId && item.ownerId !== currentUserId) {
@@ -1853,6 +1872,22 @@
     if (!count) return;
     count.textContent = String(cart.length);
   }
+
+  // CART: re-read the saved cart so a tab never works from an old copy.
+  function syncCartFromStorage() {
+    const saved = loadStorage(STORAGE.cart, null);
+    if (!Array.isArray(saved)) return;
+    if (JSON.stringify(saved) === JSON.stringify(cart)) return;
+    cart = saved;
+    refreshCartIfOpen();
+  }
+  window.addEventListener("storage", event => {
+    if (event.key === STORAGE.cart) syncCartFromStorage();
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") syncCartFromStorage();
+  });
+  window.addEventListener("pageshow", syncCartFromStorage);
 
   // CART: redraw the cart if it is open (used after live listings finish loading).
   function refreshCartIfOpen() {
