@@ -1501,6 +1501,26 @@
           "\n\nWhat is the problem? (scam, fake listing, wrong price, abuse...)\n\n"
         );
 
+      // WhatsApp: opens a chat with the seller with a message already written.
+      let waLink = null;
+      if (item.phone && !(currentUserId && item.ownerId === currentUserId)) {
+        let wa = normalizePhone(item.phone).replace(/^\+/, "");
+        if (/^0[17]\d{8}$/.test(wa)) wa = "254" + wa.slice(1);
+        else if (/^[17]\d{8}$/.test(wa)) wa = "254" + wa;
+        if (/^254[17]\d{8}$/.test(wa)) {
+          waLink = document.createElement("a");
+          waLink.className = "small whatsapp-link";
+          waLink.textContent = "WhatsApp";
+          waLink.title = "Chat with the seller on WhatsApp";
+          waLink.target = "_blank";
+          waLink.rel = "noopener noreferrer";
+          waLink.href = "https://wa.me/" + wa + "?text=" + encodeURIComponent(
+            'Hello, I saw "' + String(item.name || "your listing").slice(0, 80) +
+            '" on MavunoBridge. Is it still available?'
+          );
+        }
+      }
+
       actions.append(
         addButton,
         chatButton,
@@ -1509,6 +1529,7 @@
         deliveryButton,
         reviewButton,
         callLink,
+        ...(waLink ? [waLink] : []),
         reportLink
       );
 

@@ -6194,3 +6194,15 @@ body:has(.sa-main) .topbar .main-nav a::after {
 .mb-guide-panel {
   display: none !important;
 }
+
+/* ---------- WhatsApp button on listing cards ---------- */
+.card-actions .whatsapp-link {
+  color: #1a7f3c;
+  font-weight: 700;
+  text-decoration: none;
+  border: 1px solid #25d366;
+  background: #effcf3;
+  border-radius: 999px;
+  padding: 6px 12px;
+}
+.card-actions .whatsapp-link:hover { background: #25d366; color: #fff; }

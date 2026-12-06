@@ -11,6 +11,7 @@
 
   const $ = (s, r = document) => r.querySelector(s);
   const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const safeUrl = u => { const s = String(u ?? "").trim(); return /^(https?:|blob:|data:image\/)/i.test(s) || (!/^[a-z][a-z0-9+.-]*:/i.test(s) && !s.startsWith("//")) ? s : ""; };
   const money = v => "KSh " + Number(v || 0).toLocaleString("en-KE", { maximumFractionDigits: 2 });
   const load = (k, f) => { try { const s = localStorage.getItem(k); return s ? JSON.parse(s) : f; } catch { return f; } };
   const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* ignore */ } };
@@ -137,7 +138,7 @@
     ].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join("");
     const why = (c.why && c.why.length) ? `<ul class="ma-why">${c.why.map(w => `<li>${esc(w)}</li>`).join("")}</ul>` : "";
     return `<article class="ma-card" data-id="${esc(c.id)}">
-      <div class="ma-img">🌿${c.image ? `<img src="${esc(c.image)}" alt="${esc(c.name)}" loading="lazy" onerror="this.remove()">` : ""}</div>
+      <div class="ma-img">🌿${c.image ? `<img src="${esc(safeUrl(c.image))}" alt="${esc(c.name)}" loading="lazy" onerror="this.remove()">` : ""}</div>
       <div class="ma-cb">
         <h4>${esc(c.name)}</h4>
         <div class="ma-price">${money(c.price)} <span>/ ${esc(c.unit || "unit")}</span></div>
@@ -179,14 +180,14 @@
       ${row("Location", c => esc([c.town, c.county].filter(Boolean).join(", ") || "-"))}
       ${row("Condition", c => esc(c.condition || "-"))}
       ${row("Sale type", c => esc(c.sale_type || "-"))}
-      ${row("Posted", c => ago(c.postedDays))}
+      ${row("Posted", c => esc(ago(c.postedDays)))}
       ${row("Seller", c => esc(c.seller))}
       </tbody></table>${sameUnit ? "" : '<div class="ma-note">Units differ, so prices are not directly comparable.</div>'}`;
   }
 
   function pricesHtml(p) {
     if (!p) return "";
-    const live = (p.live || []).map(r => `<tr><td>${esc(r.unit || "-")}</td><td>${r.listings}</td><td>${money(r.min)}</td><td><strong>${money(r.median)}</strong></td><td>${money(r.max)}</td></tr>`).join("");
+    const live = (p.live || []).map(r => `<tr><td>${esc(r.unit || "-")}</td><td>${esc(r.listings)}</td><td>${money(r.min)}</td><td><strong>${money(r.median)}</strong></td><td>${money(r.max)}</td></tr>`).join("");
     const guide = (p.guide || []).map(g => `<li>${esc(g.product)}: ${money(g.low)}–${money(g.high)} / ${esc(g.price_unit)}</li>`).join("");
     return `<div class="ma-box"><h4>Price insight: ${esc(p.product)}${p.county ? " · " + esc(p.county) : ""}</h4>
       ${live ? `<table class="ma-table"><thead><tr><th>Unit</th><th>Listings</th><th>Low</th><th>Median</th><th>High</th></tr></thead><tbody>${live}</tbody></table>` : '<div class="ma-note">No active listings to compare yet.</div>'}
@@ -215,7 +216,7 @@
     }
     const u = m.ui || {};
     let html = "";
-    (u.links || []).forEach(l => { html += `<a class="ma-btn pri" href="${esc(l.url)}">${esc(l.label)} →</a>`; });
+    (u.links || []).forEach(l => { html += `<a class="ma-btn pri" href="${esc(safeUrl(l.url))}">${esc(l.label)} →</a>`; });
     if (u.prices) html += pricesHtml(u.prices);
     if (u.listings && u.listings.length) html += u.listings.map(c => cardHtml(c)).join("");
     if (u.compare) html += compareHtml(u.compare);
