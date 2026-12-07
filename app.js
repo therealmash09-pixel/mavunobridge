@@ -798,7 +798,7 @@
       // decide that an item is gone. A failed or partial load must never empty the cart.
       if (rows.length < 120) remoteListingsLoaded = true;
 
-      try { localStorage.setItem(LIVE_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), listings: remoteListings })); }
+      try { localStorage.setItem(LIVE_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), listings: remoteListings.map(l => ({ ...l, phone: "" })) })); }
       catch (_) { /* storage full or blocked: fine */ }
     } catch (error) {
       console.error("MavunoBridge: could not load live listings", error);
