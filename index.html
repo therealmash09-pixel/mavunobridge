@@ -99,6 +99,9 @@
   <script src="assistant.js?v=2" defer></script>
   <script src="listing-guard.js?v=1" defer></script>
   <script src="pwa.js?v=1" defer></script>
+
+  <!-- NEW: seller search + clickable seller profiles -->
+  <script src="seller-profiles.js?v=1" defer></script>
 </head>
 
 <body>
@@ -296,6 +299,25 @@
             + Create listing
           </button>
         </div>
+      </div>
+
+      <!-- NEW: FIND A FARMER OR SELLER BY NAME -->
+      <div class="seller-search" id="sellerSearch">
+        <label class="search-box">
+          <span class="search-icon" aria-hidden="true">👤</span>
+          <input
+            type="search"
+            id="sellerSearchInput"
+            placeholder="Find a farmer or seller by name..."
+            aria-label="Search sellers by name"
+            autocomplete="off"
+          >
+        </label>
+        <div
+          id="sellerSearchResults"
+          class="seller-search-results hidden"
+          aria-live="polite"
+        ></div>
       </div>
 
       <!-- SEARCH AND FILTERS -->
