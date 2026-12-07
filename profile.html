@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#244b30">
+  <title>Seller profile | MavunoBridge</title>
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="192x192" href="images/icon-192.png">
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  >
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <style>
+    :root { --green:#2f6b3d; --green-d:#244b30; --bg:#f4f8f1; --card:#fff; --text:#1f2a1f; --muted:#6b7a6b; --line:#e2eadf; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "DM Sans", system-ui, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+    header { display: flex; align-items: center; gap: 14px; padding: 14px 22px; background: var(--green-d); color: #fff; }
+    header a { color: #fff; text-decoration: none; font-weight: 700; }
+    main { max-width: 980px; margin: 26px auto; padding: 0 16px 70px; }
+    .card { margin-bottom: 22px; padding: 24px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); }
+    .top { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; }
+    .avatar { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 96px; height: 96px; border-radius: 50%; background: var(--green); color: #fff; font-size: 38px; font-weight: 800; }
+    h1 { margin: 0 0 4px; font-size: 1.6rem; }
+    h2 { margin: 0 0 16px; font-size: 1.15rem; color: var(--green-d); }
+    .muted { color: var(--muted); font-size: .9rem; }
+    .stats { display: flex; gap: 30px; margin-top: 14px; }
+    .stats b { display: block; font-size: 1.3rem; }
+    .stars { color: #f5a623; letter-spacing: 2px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; }
+    .listing { overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+    .listing img { display: block; width: 100%; height: 140px; object-fit: cover; background: #e8efe5; }
+    .listing .body { padding: 12px; }
+    .listing .name { margin-bottom: 4px; font-weight: 700; }
+    .listing .price { color: var(--green-d); font-weight: 800; }
+    .review { padding: 14px 0; border-top: 1px solid var(--line); }
+    .review:first-child { border-top: 0; padding-top: 0; }
+    .who { font-weight: 700; }
+    .starpick { display: flex; gap: 4px; margin-bottom: 10px; font-size: 32px; color: #c9d3c6; cursor: pointer; user-select: none; }
+    .starpick span.on { color: #f5a623; }
+    textarea { width: 100%; min-height: 84px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; resize: vertical; }
+    button { margin-top: 10px; padding: 10px 22px; border: 0; border-radius: 10px; background: var(--green); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+    button:hover { background: var(--green-d); }
+    button.link { margin: 0 0 0 10px; padding: 0; background: none; color: #b3261e; font-size: .8rem; font-weight: 600; }
+    .note { padding: 12px 14px; border-radius: 10px; background: #fff8e1; font-size: .9rem; }
+    .note a { color: var(--green-d); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="index.html">← MavunoBridge</a>
+  </header>
+
+  <main id="app"><p class="muted">Loading profile...</p></main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const app = document.getElementById("app");
+      const sellerId = new URLSearchParams(location.search).get("id");
+
+      const escapeHTML = value => String(value ?? "")
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+      const money = value => "KSh " + Number(value || 0).toLocaleString("en-KE", { maximumFractionDigits: 2 });
+      const stars = n => "★".repeat(Math.round(n)) + "☆".repeat(5 - Math.round(n));
+      const day = value => new Date(value).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+
+      let db = null;
+      let me = null;
+      let myRating = 0;
+
+      function getDb() {
+        if (db) return db;
+        if (!window.supabase || !window.MAVUNO_SUPABASE_URL || !window.MAVUNO_SUPABASE_ANON_KEY) return null;
+        db = window.supabase.createClient(window.MAVUNO_SUPABASE_URL, window.MAVUNO_SUPABASE_ANON_KEY, {
+          auth: { persistSession: true, autoRefreshToken: true }
+        });
+        return db;
+      }
+
+      async function load() {
+        const client = getDb();
+        if (!client) { app.innerHTML = '<div class="card">Could not reach the database. Please refresh.</div>'; return; }
+        if (!sellerId) { app.innerHTML = '<div class="card">No seller selected.</div>'; return; }
+
+        const { data: session } = await client.auth.getSession();
+        me = session?.session?.user || null;
+
+        const { data: profile, error } = await client
+          .from("profiles").select("*").eq("id", sellerId).single();
+        if (error || !profile) { app.innerHTML = '<div class="card">Seller not found.</div>'; return; }
+
+        const [listingRes, reviewRes] = await Promise.all([
+          client.from("listings")
+            .select("id,product_name,price,price_unit,quantity_available,town,image_url,created_at")
+            .eq("user_id", sellerId).eq("status", "active")
+            .order("created_at", { ascending: false }),
+          client.from("seller_reviews")
+            .select("*").eq("seller_id", sellerId)
+            .order("created_at", { ascending: false })
+        ]);
+
+        const listings = listingRes.data || [];
+        const reviews = reviewRes.data || [];
+
+        const names = {};
+        const reviewerIds = [...new Set(reviews.map(row => row.reviewer_id))];
+        if (reviewerIds.length) {
+          const { data: people } = await client.from("profiles").select("id,display_name").in("id", reviewerIds);
+          (people || []).forEach(person => { names[person.id] = person.display_name; });
+        }
+
+        render(profile, listings, reviews, names);
+      }
+
+      function render(profile, listings, reviews, names) {
+        const name = profile.display_name || "MavunoBridge seller";
+        document.title = name + " | MavunoBridge";
+
+        const average = reviews.length ? reviews.reduce((sum, row) => sum + row.rating, 0) / reviews.length : 0;
+        const isOwn = Boolean(me && me.id === sellerId);
+        const mine = me ? reviews.find(row => row.reviewer_id === me.id) : null;
+        myRating = mine ? mine.rating : 0;
+
+        const listingHtml = listings.length
+          ? listings.map(item => `
+              <div class="listing">
+                ${item.image_url ? `<img src="${escapeHTML(item.image_url)}" alt="" loading="lazy">` : '<img alt="">'}
+                <div class="body">
+                  <div class="name">${escapeHTML(item.product_name)}</div>
+                  <div class="price">${money(item.price)} / ${escapeHTML(item.price_unit || "unit")}</div>
+                  <div class="muted">${escapeHTML([item.quantity_available, item.town].filter(Boolean).join(" · "))}</div>
+                </div>
+              </div>`).join("")
+          : '<p class="muted">No active listings right now.</p>';
+
+        const reviewHtml = reviews.length
+          ? reviews.map(row => `
+              <div class="review">
+                <div>
+                  <span class="who">${escapeHTML(names[row.reviewer_id] || "Buyer")}</span>
+                  <span class="stars">${stars(row.rating)}</span>
+                  <span class="muted"> · ${day(row.created_at)}</span>
+                  ${me && me.id === row.reviewer_id ? `<button type="button" class="link" data-delete="${escapeHTML(row.id)}">Delete</button>` : ""}
+                </div>
+                ${row.comment ? `<div style="margin-top:6px">${escapeHTML(row.comment)}</div>` : ""}
+              </div>`).join("")
+          : '<p class="muted">No reviews yet. Be the first to leave one.</p>';
+
+        let form;
+        if (isOwn) {
+          form = '<div class="note">This is your public profile. Other users can rate you and comment here.</div>';
+        } else if (!me) {
+          form = '<div class="note">Please <a href="login.html">sign in</a> to rate this seller and leave a comment.</div>';
+        } else {
+          form = `
+            <div class="starpick" id="starPick" aria-label="Choose a rating">
+              ${[1, 2, 3, 4, 5].map(n => `<span data-star="${n}" class="${n <= myRating ? "on" : ""}">★</span>`).join("")}
+            </div>
+            <textarea id="reviewComment" maxlength="500" placeholder="Share your experience with this seller...">${escapeHTML(mine?.comment || "")}</textarea>
+            <button type="button" id="submitReview">${mine ? "Update my review" : "Post review"}</button>
+            <p class="muted" id="reviewMessage" role="status"></p>`;
+        }
+
+        app.innerHTML = `
+          <div class="card top">
+            <div class="avatar">${escapeHTML(name.charAt(0).toUpperCase())}</div>
+            <div>
+              <h1>${escapeHTML(name)}</h1>
+              <div class="stats">
+                <div><b>${listings.length}</b><span class="muted">Listings</span></div>
+                <div><b>${average ? average.toFixed(1) : "–"}</b><span class="muted">Rating</span></div>
+                <div><b>${reviews.length}</b><span class="muted">Reviews</span></div>
+              </div>
+              ${average ? `<div class="stars" style="margin-top:8px">${stars(average)}</div>` : ""}
+            </div>
+          </div>
+          <div class="card"><h2>Listings</h2><div class="grid">${listingHtml}</div></div>
+          <div class="card"><h2>Rate and comment</h2>${form}</div>
+          <div class="card"><h2>Reviews</h2>${reviewHtml}</div>`;
+
+        const picker = document.getElementById("starPick");
+        if (picker) {
+          picker.addEventListener("click", event => {
+            const value = Number(event.target.dataset.star);
+            if (!value) return;
+            myRating = value;
+            [...picker.children].forEach((star, index) => star.classList.toggle("on", index < value));
+          });
+        }
+
+        document.getElementById("submitReview")?.addEventListener("click", submitReview);
+        app.querySelectorAll("[data-delete]").forEach(button => {
+          button.addEventListener("click", () => deleteReview(button.dataset.delete));
+        });
+      }
+
+      async function submitReview() {
+        const message = document.getElementById("reviewMessage");
+        if (!myRating) { if (message) message.textContent = "Please choose a star rating first."; return; }
+        const comment = document.getElementById("reviewComment").value.trim();
+
+        const { error } = await getDb().from("seller_reviews").upsert(
+          { seller_id: sellerId, reviewer_id: me.id, rating: myRating, comment: comment || null },
+          { onConflict: "seller_id,reviewer_id" }
+        );
+        if (error) { if (message) message.textContent = "Could not save your review: " + error.message; return; }
+        load();
+      }
+
+      async function deleteReview(id) {
+        if (!window.confirm("Delete your review?")) return;
+        const { error } = await getDb().from("seller_reviews").delete().eq("id", id);
+        if (error) { window.alert("Could not delete: " + error.message); return; }
+        load();
+      }
+
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", load, { once: true });
+      else load();
+    })();
+  </script>
+</body>
+</html>
