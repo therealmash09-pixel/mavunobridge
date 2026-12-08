@@ -4860,39 +4860,18 @@ img { height: auto; }
 }
 .category-card {
   aspect-ratio: 4 / 3; border: 0; border-radius: 20px;
-  background: linear-gradient(135deg, #e4efdb, #c3d8b6);
+  background: #dfe9d5;
   box-shadow: var(--shadow-sm); cursor: pointer;
   order: 50; /* any category not listed below goes to the end */
 }
 .category-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-md); }
 .category-card.selected { box-shadow: 0 0 0 3px var(--green-600), var(--shadow-md); }
 
-/* Photo layer. Transparent so the emoji underneath shows if a file is missing. */
+/* Photo layer. */
 .cat-image { background-color: transparent; background-position: center; background-repeat: no-repeat; background-size: cover; }
 
-/* Fallback emoji sits BEHIND the photo. It only shows if the image is missing. */
-.category-card::before {
-  content: "🌿"; position: absolute; z-index: -3; inset: 0 0 44px 0;
-  display: grid; place-items: center; font-size: 2.6rem; opacity: 0.6;
-}
-.category-card[data-category="All"]::before { content: "🧺"; }
-.category-card[data-category="Fruits"]::before { content: "🥭"; }
-.category-card[data-category="Vegetables"]::before { content: "🥬"; }
-.category-card[data-category="Nuts"]::before { content: "🥜"; }
-.category-card[data-category="Starchy Foods"]::before { content: "🥔"; }
-.category-card[data-category="Grains"]::before { content: "🌽"; }
-.category-card[data-category="Cereals"]::before { content: "🌾"; }
-.category-card[data-category="Legumes"]::before { content: "🫘"; }
-.category-card[data-category="Spices"]::before { content: "🌶️"; }
-.category-card[data-category="Herbal Products"]::before { content: "🌿"; }
-.category-card[data-category="Livestock"]::before { content: "🐄"; }
-.category-card[data-category="Livestock Produce"]::before { content: "🥛"; }
-.category-card[data-category="Agricultural Inputs"]::before { content: "🌱"; }
-.category-card[data-category="Farm Tools & Equipment"]::before { content: "🛠️"; }
-.category-card[data-category="Farmer Services"]::before { content: "🤝"; }
-
 /* Pictures. Put the files in the images/ folder. Both filename styles work,
-   and a missing file simply falls back to the emoji above. */
+   and a missing file simply shows a plain soft green tile. */
 .category-card[data-category="All"] .cat-image { background-image: url("images/category-all.jpg") !important; }
 .category-card[data-category="Fruits"] .cat-image { background-image: url("images/category-fruits.jpg") !important; }
 .category-card[data-category="Vegetables"] .cat-image { background-image: url("images/category-vegetables.jpg") !important; }

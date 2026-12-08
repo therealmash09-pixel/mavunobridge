@@ -603,7 +603,7 @@
       button.innerHTML = `<span class="cat-image"></span><span class="cat-shade"></span><span class="cat-name">${escapeHTML(label)}</span>`;
 
       const imageEl = button.querySelector(".cat-image");
-      imageEl.style.backgroundImage = "linear-gradient(135deg, #edf4e7, #cfe0c3)";
+      imageEl.style.backgroundColor = "#dfe9d5";
 
       if (canObserve) {
         imageEl.dataset.categoryImage = image;
