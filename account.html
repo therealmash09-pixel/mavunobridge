@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#244b30">
+  <meta name="robots" content="noindex">
+  <title>Account and privacy | MavunoBridge</title>
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="192x192" href="images/icon-192.png">
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=31">
+  <style>
+    .acct { max-width: 680px; margin: 0 auto; padding: 40px 16px 60px; line-height: 1.65; }
+    .acct h2 { margin-top: 28px; font-size: 1.2rem; }
+    .acct .box { border: 1px solid #e2eadf; border-radius: 16px; padding: 18px; background: #fff; margin-top: 12px; }
+    .acct .danger { border-color: #e7b9b3; background: #fff8f7; }
+    .acct label { display: block; font-weight: 600; margin-top: 12px; }
+    .acct input[type=text] { width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid #c9d3cb; border-radius: 10px; font: inherit; margin-top: 6px; }
+    .acct button { margin-top: 14px; padding: 12px 20px; border-radius: 999px; border: 0; font: inherit; font-weight: 700; cursor: pointer; }
+    .acct button.del { background: #b3261e; color: #fff; }
+    .acct button:disabled { opacity: .5; cursor: not-allowed; }
+    .acct .msg { margin-top: 12px; min-height: 1.3em; font-weight: 600; }
+    .acct .msg.err { color: #b3261e; }
+    .acct .msg.ok { color: #1f7a3d; }
+    .acct ul { padding-left: 20px; }
+  </style>
+</head>
+<body>
+  <header class="topbar" id="top">
+    <a href="index.html" class="brand" aria-label="MavunoBridge home">
+      <span class="brand-mark" aria-hidden="true">M</span>
+      <span class="brand-name">Mavuno<span class="brand-green">Bridge</span></span>
+    </a>
+  </header>
+
+  <main class="acct">
+    <h1>Account and privacy</h1>
+    <p id="acctWho" class="muted">Checking your account...</p>
+
+    <div id="acctSignedOut" hidden class="box">
+      <p>Please sign in to manage or delete your account.</p>
+      <p><a href="login.html">Sign in</a></p>
+    </div>
+
+    <section id="acctSignedIn" hidden>
+      <h2>Delete my account</h2>
+      <div class="box danger">
+        <p><strong>This permanently deletes:</strong></p>
+        <ul>
+          <li>your profile, name and phone number</li>
+          <li>all your listings and their photos</li>
+          <li>your messages, orders, reviews, requests and notifications</li>
+          <li>your sign-in (email and Google link)</li>
+        </ul>
+        <p>It <strong>cannot be undone</strong>. Orders and messages that belong to your listings are removed for the other person too. No money is involved: MavunoBridge holds no payments and has no subscription to cancel.</p>
+        <p>If you are in a SACCO group, the page will ask you to email us first so the group's records stay correct.</p>
+        <label for="acctConfirm">Type <b>DELETE</b> to confirm</label>
+        <input id="acctConfirm" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        <button id="acctDelete" class="del" type="button" disabled>Delete my account and data</button>
+        <div id="acctMsg" class="msg" role="status" aria-live="polite"></div>
+      </div>
+      <p><a href="privacy.html">Read the Privacy Policy</a></p>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="mb-db.js?v=25"></script>
+  <script src="account.js?v=1"></script>
+</body>
+</html>

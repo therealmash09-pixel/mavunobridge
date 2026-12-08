@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="robots" content="noindex, nofollow">
+  <title>MavunoBridge Admin</title>
+  <link rel="icon" href="favicon.ico">
+  <link rel="stylesheet" href="admin.css?v=1">
+</head>
+<body>
+  <header class="ad-top">
+    <strong>MavunoBridge Admin</strong>
+    <a href="index.html">← Back to site</a>
+  </header>
+  <main class="ad-main">
+    <p id="adStatus" class="ad-status">Checking your account...</p>
+
+    <section id="adApp" hidden>
+      <div class="ad-counts" id="adCounts"></div>
+
+      <nav class="ad-tabs">
+        <button data-tab="open" class="on">Open reports</button>
+        <button data-tab="resolved">Resolved</button>
+        <button data-tab="dismissed">Dismissed</button>
+        <button data-tab="users">Find a seller</button>
+      </nav>
+
+      <div id="adReports"></div>
+
+      <div id="adUsers" hidden>
+        <form id="adSearch" class="ad-search">
+          <input id="adQuery" type="text" placeholder="Seller name or phone (2+ letters)" autocomplete="off">
+          <button type="submit">Search</button>
+        </form>
+        <div id="adUserList"></div>
+      </div>
+    </section>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="mb-db.js?v=25"></script>
+  <script src="admin.js?v=1"></script>
+</body>
+</html>
