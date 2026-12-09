@@ -84,6 +84,8 @@ function setMode(signUp) {
 
   nameField.hidden = !signUp;
   roleField.hidden = !signUp;
+  const forgotBtn = document.getElementById("forgotPassword");
+  if (forgotBtn) forgotBtn.hidden = signUp;
 
   nameInput.required = signUp;
   roleInput.required = signUp;
@@ -390,3 +392,33 @@ try {
 }
 
 initializeAuthentication();
+
+
+/* Forgot password: email a reset link (Supabase). */
+document.getElementById("forgotPassword")?.addEventListener("click", async () => {
+  const email = (emailInput && emailInput.value || "").trim();
+  if (!authClient) {
+    showNotice("Sign-in is not ready. Please refresh the page.");
+    return;
+  }
+  if (!email) {
+    showNotice("Type your email in the box above, then tap Forgot password again.");
+    emailInput && emailInput.focus();
+    return;
+  }
+  const btn = document.getElementById("forgotPassword");
+  btn.disabled = true;
+  try {
+    const redirectTo = new URL("reset-password.html", window.location.href).href;
+    const { error } = await authClient.auth.resetPasswordForEmail(email, { redirectTo });
+    if (error) {
+      showNotice(error.message || "Could not send the email. Please try again in a minute.");
+    } else {
+      showNotice("If that email has an account, we sent a link to reset your password. Check your inbox and spam folder.");
+    }
+  } catch (e) {
+    showNotice("Network problem. Please try again.");
+  } finally {
+    setTimeout(() => { btn.disabled = false; }, 30000); // gentle limit against repeat taps
+  }
+});
