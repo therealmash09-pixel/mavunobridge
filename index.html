@@ -2,6 +2,19 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <script>
+    /* Installed app: play the intro once each time the app is opened. (Add ?intro=1 to the address to preview it in a browser.) */
+    (function () {
+      try {
+        var app = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true || /[?&]intro=1/.test(location.search);
+        if (app && !sessionStorage.getItem("mavunobridge_intro_seen")) {
+          sessionStorage.setItem("mavunobridge_intro_seen", "1");
+          location.replace("intro.html?next=index.html");
+        }
+      } catch (e) { /* ignore */ }
+    })();
+  </script>
+
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#244b30">
   <meta name="color-scheme" content="light">
@@ -69,7 +82,7 @@
   >
 
   <!-- Stylesheet (version bumped so browsers load the new footer styles) -->
-  <link rel="stylesheet" href="style.css?v=31">
+  <link rel="stylesheet" href="style.css?v=32">
 
   <!-- Homepage banner: our own photo -->
   <style>
@@ -100,7 +113,7 @@
   <script src="listing-guard.js?v=1" defer></script>
   <script src="report.js?v=1" defer></script>
   <script src="form-draft.js?v=1" defer></script>
-  <script src="pwa.js?v=1" defer></script>
+  <script src="pwa.js?v=2" defer></script>
 
   <!-- NEW: seller search + clickable seller profiles -->
   <script src="seller-profiles.js?v=1" defer></script>
@@ -810,7 +823,7 @@
   <footer class="site-footer">
     <p class="footer-safety">For your safety, confirm the seller and inspect the goods before you pay. MavunoBridge does not handle payments.</p>
     <p class="footer-rights">© 2026 MavunoBridge. All rights reserved. · Made for Kenyan agriculture.</p>
-    <p class="footer-legal">The MavunoBridge name, logo, design and code may not be copied or reused without written permission. · <a href="terms.html">Terms and Conditions</a> · <a href="privacy.html">Privacy Policy</a> · <a href="rules.html">Marketplace and listing rules</a> · <a href="cookies.html">Cookie notice</a> · <a href="account.html">Delete account</a></p>
+    <p class="footer-legal">The MavunoBridge name, logo, design and code may not be copied or reused without written permission. · <a href="terms.html">Terms and Conditions</a> · <a href="privacy.html">Privacy Policy</a> · <a href="rules.html">Marketplace and listing rules</a> · <a href="cookies.html">Cookie notice</a> · <a href="account.html">Delete account</a> · <a href="#" data-mb-install>Install app</a></p>
   </footer>
 
   <script>

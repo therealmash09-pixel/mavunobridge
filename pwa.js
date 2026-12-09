@@ -3,7 +3,7 @@
   "use strict";
 
   const DISMISS_KEY = "mavunobridge_install_dismissed_at";
-  const DISMISS_DAYS = 14;
+  const DISMISS_DAYS = 1; // "Not now" hides it for a day; the footer "Install app" link brings it back any time
 
   const standalone =
     window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
@@ -15,7 +15,10 @@
     });
   }
 
-  if (standalone) return; // already installed
+  if (standalone) {
+    document.querySelectorAll("[data-mb-install]").forEach(el => { el.hidden = true; });
+    return; // already installed
+  }
 
   function recentlyDismissed() {
     try {
@@ -46,8 +49,10 @@
 
   function hide() { if (bar) { bar.remove(); bar = null; } }
 
-  function show(text, buttonLabel, onYes) {
-    if (bar || recentlyDismissed()) return;
+  function show(text, buttonLabel, onYes, force) {
+    if (bar || (!force && recentlyDismissed())) return;
+    // Never sit on top of the cookie question: wait until the visitor has answered it.
+    if (!force && document.getElementById("mbConsent")) { setTimeout(() => show(text, buttonLabel, onYes, force), 2500); return; }
     bar = document.createElement("div");
     bar.className = "mb-install";
     bar.setAttribute("role", "dialog");
@@ -91,9 +96,32 @@
     }, 5000);
   }
 
+  function openInstall() {
+    if (deferred) {
+      show("Add it to your home screen. Opens like an app and loads faster.", "Install", async () => {
+        if (!deferred) return;
+        deferred.prompt();
+        try { await deferred.userChoice; } catch (e) {}
+        deferred = null;
+        hide();
+      }, true);
+    } else if (isIos && isSafari) {
+      show("Tap the Share button, then “Add to Home Screen”.", "Got it", () => { remember(); hide(); }, true);
+    } else {
+      show("Open your browser menu (the three dots) and choose “Install app” or “Add to Home screen”.", "Got it", () => { hide(); }, true);
+    }
+  }
+
   // Any "Install app" link or button can use this.
   window.MBInstall = {
     prompt() { return deferred ? deferred.prompt() : null; },
-    available() { return !!deferred; }
+    available() { return !!deferred; },
+    open: openInstall
   };
+  document.addEventListener("click", event => {
+    const link = event.target.closest && event.target.closest("[data-mb-install]");
+    if (!link) return;
+    event.preventDefault();
+    openInstall();
+  });
 })();

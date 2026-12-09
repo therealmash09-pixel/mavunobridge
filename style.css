@@ -6198,3 +6198,14 @@ body:has(.sa-main) .topbar .main-nav a::after {
   font-weight: 700;
   white-space: nowrap;
 }
+
+
+/* ---------- Scrollbar in MavunoBridge green ---------- */
+html {
+  scrollbar-color: #568553 #eaf2e5; /* thumb, then track */
+  scrollbar-width: auto;
+}
+html::-webkit-scrollbar { width: 12px; height: 12px; }
+html::-webkit-scrollbar-track { background: #eaf2e5; }
+html::-webkit-scrollbar-thumb { background: #568553; border-radius: 999px; border: 3px solid #eaf2e5; }
+html::-webkit-scrollbar-thumb:hover { background: #426d45; }
