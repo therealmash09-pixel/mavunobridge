@@ -1126,6 +1126,15 @@
         badge.title = "MavunoBridge has checked this seller";
         quantity.append(" ", badge);
       }
+      if (item.createdAt && !item.demo) {
+        const days = Math.floor((Date.now() - item.createdAt) / 86400000);
+        const ago = document.createElement("span");
+        ago.className = "posted-ago" + (days > 30 ? " stale" : "");
+        ago.textContent = days < 1 ? "Posted today" : days === 1 ? "Posted yesterday"
+          : days < 14 ? "Posted " + days + " days ago" : days < 60 ? "Posted " + Math.floor(days / 7) + " weeks ago"
+          : "Posted " + Math.floor(days / 30) + " months ago";
+        quantity.append(" ", ago);
+      }
 
       const description = document.createElement("p");
       description.className = "product-description";
@@ -1212,12 +1221,8 @@
 
       // WhatsApp: opens a chat with the seller with a message already written.
       let waLink = null;
-   revoke select on public.profiles from authenticated, anon;
-grant select (id, display_name, role, county_id, county, town, created_at, updated_at)
-  on public.profiles to authenticated;
-
--- Undo, if something breaks:
--- grant select on public.profiles to authenticated;
+      if ((item.whatsapp || item.phone) && !(currentUserId && item.ownerId === currentUserId)) {
+        let wa = normalizePhone(item.whatsapp || item.phone).replace(/^\+/, "");
         if (/^0[17]\d{8}$/.test(wa)) wa = "254" + wa.slice(1);
         else if (/^[17]\d{8}$/.test(wa)) wa = "254" + wa;
         if (/^254[17]\d{8}$/.test(wa)) {
@@ -1245,6 +1250,21 @@ grant select (id, display_name, role, county_id, county, town, created_at, updat
         ...(waLink ? [waLink] : []),
         reportLink
       );
+      if (!item.demo) {
+        const shareButton = document.createElement("button");
+        shareButton.type = "button";
+        shareButton.className = "small";
+        shareButton.textContent = "Share";
+        shareButton.addEventListener("click", async () => {
+          const text = (item.name || "Produce") + " on MavunoBridge";
+          const url = location.origin + location.pathname;
+          try {
+            if (navigator.share) { await navigator.share({ title: text, text: text, url: url }); return; }
+          } catch (e) { return; }
+          window.open("https://wa.me/?text=" + encodeURIComponent(text + " " + url), "_blank", "noopener");
+        });
+        actions.append(shareButton);
+      }
 
       if (item.remote && item.ownerId && item.ownerId !== currentUserId) {
         const orderButton = document.createElement("button");

@@ -22,7 +22,7 @@ body.auth-page {
   padding: 64px clamp(28px, 6vw, 90px);
   background:
     linear-gradient(160deg, rgba(23, 53, 35, 0.9), rgba(44, 91, 59, 0.74)),
-    url("https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1400&q=80") center / cover,
+    url("images/hero.jpg") center / cover,
     var(--green-900);
   color: white;
 }

@@ -3,7 +3,7 @@
   "use strict";
   var db = window.mavunoDb;
   var $ = function (id) { return document.getElementById(id); };
-  var REASON = { scam: "Looks like a scam", fake_photo: "Fake photo", wrong_category: "Wrong category", fake_price: "Fake price", abuse: "Abusive seller", other: "Other" };
+  var REASON = { scam: "Looks like a scam", fake_photo: "Fake photo", wrong_category: "Wrong category", fake_price: "Fake price", abuse: "Abusive seller", other: "Other", dispute: "Order dispute" };
   var tab = "open";
 
   function el(tag, cls, text) {
@@ -93,7 +93,7 @@
       act1("Dismiss (not a problem)", "dismiss", "", null, true);
       act1("Warn only (resolved)", "warn", "", null, true);
       if (x.listing_id && x.listing_exists) act1("Remove listing", "remove_listing", "", "Remove this listing for good?", true);
-      if (x.reported_user_id && !x.seller_suspended) act1("Suspend seller", "suspend_seller", "danger", "Suspend this seller? Their listings are hidden and they cannot post.", true);
+      if (x.reported_user_id && !x.seller_suspended) act1("Suspend user", "suspend_seller", "danger", "Suspend this seller? Their listings are hidden and they cannot post.", true);
       b.appendChild(act);
     }
     c.appendChild(b);

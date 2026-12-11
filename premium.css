@@ -215,3 +215,13 @@ html.pm-lite .product-card, html.pm-lite .hero-content > *, html.pm-lite .hero-v
 }
 .pm-offline.show { transform: translate3d(-50%, 0, 0); }
 .pm-offline.ok { background: #2b5636; }
+
+/* posted-ago label */
+.posted-ago { display: inline-block; margin-left: 6px; font-size: 0.78rem; color: #5b6b5e; }
+.posted-ago.stale { color: #9a6a00; }
+
+/* gooey cursor */
+#pmGoo { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 30; opacity: 0.35; mix-blend-mode: multiply; filter: url(#pmGooFilter); }
+html.pm-lite #pmGoo, html.pm-lowdata #pmGoo { display: none; }
+html.pm-lowdata .pm-orb { animation: none; }
+html.pm-lowdata #pmParticles { display: none; }

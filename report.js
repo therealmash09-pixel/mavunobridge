@@ -9,6 +9,7 @@
     ["abuse", "Rude or abusive seller"],
     ["other", "Something else"]
   ];
+  var DISPUTE = ["dispute", "Problem with my order (not delivered, wrong goods, payment issue)"];
 
   var css = [
     ".mbr-back{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100000;display:flex;align-items:center;justify-content:center;padding:16px}",
@@ -58,12 +59,12 @@
     box.setAttribute("aria-modal", "true");
 
     var h = document.createElement("h3");
-    h.textContent = "Report a problem";
+    h.textContent = opts.order ? "Report a problem with this order" : "Report a problem";
     var p = document.createElement("p");
-    p.textContent = "Listing: " + String(opts.name || "this listing").slice(0, 80) + ". Our team will check it.";
+    p.textContent = (opts.order ? "Order: " : "Listing: ") + String(opts.name || "this listing").slice(0, 80) + ". Our team will check it.";
     box.append(h, p);
 
-    REASONS.forEach(function (r, i) {
+    (opts.order ? [DISPUTE].concat(REASONS) : REASONS).forEach(function (r, i) {
       var l = document.createElement("label");
       var inp = document.createElement("input");
       inp.type = "radio"; inp.name = "mbr-reason"; inp.value = r[0];
@@ -108,7 +109,7 @@
         p_listing: opts.listingId || null,
         p_user: opts.userId || null,
         p_reason: picked ? picked.value : "other",
-        p_details: ta.value || null
+        p_details: ((opts.order ? "[Order " + opts.order + " - " + String(opts.name || "").slice(0, 60) + "] " : "") + (ta.value || "")).trim() || null
       }).then(function (res) {
         if (res.error) {
           msg.textContent = res.error.message || "Could not send. Please try again.";

@@ -181,6 +181,21 @@
     return href;
   }
 
+  // Simple progress line: Requested > Accepted > Completed (or Declined / Cancelled)
+  function buildSteps(row) {
+    const ol = el("ol", "od-steps");
+    ol.setAttribute("aria-label", "Order progress");
+    const step = (text, cls) => { const li = el("li", cls || "", text); ol.append(li); };
+    step("Requested", "done");
+    if (row.status === "declined" || row.status === "cancelled") {
+      step(row.status === "declined" ? "Declined" : "Cancelled", "bad");
+    } else {
+      step("Accepted", row.status === "accepted" || row.status === "completed" ? "done" : "");
+      step("Completed", row.status === "completed" ? "done" : "");
+    }
+    return ol;
+  }
+
   function buildCard(row, asSeller) {
     const card = el("article", "od-card");
     const otherId = asSeller ? row.buyer_id : row.seller_id;
@@ -188,6 +203,7 @@
 
     card.append(
       el("span", "od-badge " + row.status, STATUS_LABEL[row.status] || row.status),
+      buildSteps(row),
       el("h3", "", row.product_name),
       el("p", "od-meta", `${asSeller ? "From" : "To"} ${otherName} · ${new Date(row.created_at).toLocaleDateString("en-KE")}`),
       el("p", "od-meta", `${Number(row.quantity)} × ${money(row.unit_price)} / ${row.price_unit || "unit"}`),
@@ -220,6 +236,12 @@
         if (window.confirm("Cancel this order request?")) changeStatus(row, "cancelled");
       }));
     }
+
+    const problem = button("Report a problem", "small", () => {
+      if (window.MBReport) window.MBReport.open({ userId: otherId, order: row.id, name: row.product_name });
+      else window.location.href = "help.html";
+    });
+    actions.append(problem);
 
     const chat = el("a", "small", asSeller ? "Message buyer" : "Message seller");
     chat.href = chatHref(row, otherId);
