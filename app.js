@@ -380,7 +380,7 @@
       description: row.description || "",
       image: row.image_url || "",
       seller: (profile && profile.display_name) || "MavunoBridge seller",
-      phone: (profile && profile.phone) || "",
+      phone: (profile && profile.phone) || "",       whatsapp: (profile && profile.whatsapp) || "",
       createdAt: Number.isFinite(created) ? created : Date.now()
     };
   }
