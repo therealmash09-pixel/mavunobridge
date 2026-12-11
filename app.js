@@ -405,9 +405,20 @@
     const ids = [...new Set(rows.map(row => row.user_id))];
     const profiles = {};
     if (client && ids.length) {
-      let res = await client.from("profiles").select("id,display_name,phone").in("id", ids);
-      if (res.error) res = await client.from("profiles").select("id,display_name").in("id", ids);
+      const res = await client.from("profiles").select("id,display_name").in("id", ids);
       (res.data || []).forEach(profile => { profiles[profile.id] = profile; });
+
+      // Contact details come from a database function that checks each seller's privacy settings.
+      try {
+        const contacts = await client.rpc("get_seller_contacts", { p_ids: ids });
+        if (!contacts.error) {
+          (contacts.data || []).forEach(contact => {
+            if (!profiles[contact.user_id]) return;
+            profiles[contact.user_id].phone = contact.phone || "";
+            profiles[contact.user_id].whatsapp = contact.whatsapp || "";
+          });
+        }
+      } catch (_) { /* no contact buttons if this fails */ }
     }
     // Verified sellers (best effort: if this fails, no badges, nothing breaks).
     let verifiedIds = new Set();
@@ -1201,8 +1212,12 @@
 
       // WhatsApp: opens a chat with the seller with a message already written.
       let waLink = null;
-      if (item.phone && !(currentUserId && item.ownerId === currentUserId)) {
-        let wa = normalizePhone(item.phone).replace(/^\+/, "");
+   revoke select on public.profiles from authenticated, anon;
+grant select (id, display_name, role, county_id, county, town, created_at, updated_at)
+  on public.profiles to authenticated;
+
+-- Undo, if something breaks:
+-- grant select on public.profiles to authenticated;
         if (/^0[17]\d{8}$/.test(wa)) wa = "254" + wa.slice(1);
         else if (/^[17]\d{8}$/.test(wa)) wa = "254" + wa;
         if (/^254[17]\d{8}$/.test(wa)) {
