@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#244b30">
+  <title>Top Sellers | MavunoBridge</title>
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="192x192" href="images/icon-192.png">
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=32">
+  <link rel="stylesheet" href="premium.css?v=1">
+  <link rel="stylesheet" href="compact.css?v=1">
+  <link rel="stylesheet" href="extras.css?v=1">
+  <script src="theme.js"></script>
+</head>
+<body>
+  <header class="topbar" id="top">
+    <a href="index.html" class="brand" aria-label="MavunoBridge home">
+      <span class="brand-mark" aria-hidden="true">M</span>
+      <span class="brand-name">Mavuno<span class="brand-green">Bridge</span></span>
+    </a>
+    <button id="menuButton" class="menu-button" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="mainNav"><span aria-hidden="true">☰</span></button>
+    <nav class="main-nav" id="mainNav" aria-label="Main navigation">
+      <a href="index.html#marketplace">Marketplace</a>
+      <a href="my-listings.html">My Listings</a>
+      <a href="orders.html">Orders</a>
+      <a href="top-sellers.html" aria-current="page">Top Sellers</a>
+      <a href="smart-assist.html">Smart Assist</a>
+      <a href="sacco.html">SACCO Hub</a>
+      <a href="buyer-requests.html">Buyer Requests</a>
+      <a href="messages.html">Messages</a>
+      <a href="settings.html">Settings</a>
+    </nav>
+  </header>
+
+  <main class="ex-wrap">
+    <span class="eyebrow">TRUSTED BY BUYERS</span>
+    <h1>Top sellers</h1>
+    <p class="ex-lead">Ranked by buyer ratings. A seller needs a few reviews to climb, so one lucky 5-star can't jump the queue. Open a seller's profile to rate them.</p>
+
+    <div class="ts-mine" id="tsMine" hidden></div>
+
+    <div class="ts-chips" id="tsChips" role="tablist" aria-label="Choose a category"></div>
+    <div class="ts-list" id="tsList" aria-live="polite"><p class="ex-sub">Loading sellers...</p></div>
+
+    <section class="ex-card" style="margin-top:28px">
+      <h2>Best in every category</h2>
+      <p class="ex-sub">The top three sellers in each category.</p>
+      <div class="ts-leaders" id="tsLeaders"></div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="mb-db.js?v=25"></script>
+  <script src="site-nav.js"></script>
+  <script src="top-sellers.js?v=1"></script>
+</body>
+</html>
