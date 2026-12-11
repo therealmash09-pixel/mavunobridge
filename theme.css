@@ -1,0 +1,128 @@
+/* MAVUNOBRIDGE dark theme. Only applies when <html data-theme="dark">. */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --green-950: #e8f1e4;
+  --green-900: #d3e5cd;
+  --green-850: #bcd6b4;
+  --green-800: #3f7a4a;
+  --green-700: #8fc07e;
+  --green-600: #6fa65f;
+  --green-500: #5f9654;
+  --green-200: #2d4333;
+  --green-100: #223226;
+  --green-50: #1a271e;
+  --ink: #e6eee3;
+  --ink-soft: #b5c4b2;
+  --muted: #93a592;
+  --line: #2a3a2e;
+  --line-strong: #38503e;
+  --surface: #151f18;
+  --surface-soft: #1a261e;
+  --surface-green: #1b2b20;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,.35), 0 6px 18px rgba(0,0,0,.25);
+  --shadow-md: 0 2px 4px rgba(0,0,0,.4), 0 16px 38px rgba(0,0,0,.35);
+  --shadow-lg: 0 20px 55px rgba(0,0,0,.55);
+  --sa-ink: #e6eee3; --sa-text: #b5c4b2; --sa-muted: #93a592;
+  --sa-border: #2a3a2e; --sa-border-strong: #38503e;
+  --sa-50: #1a271e; --sa-100: #223226; --sa-200: #2d4333;
+  --sa-700: #8fc07e; --sa-800: #3f7a4a; --sa-900: #d3e5cd; --sa-950: #e8f1e4;
+}
+
+html[data-theme="dark"] body,
+html[data-theme="dark"] body:has(.sa-main) { background: #0e1510; color: var(--ink); }
+
+/* header and menus */
+html[data-theme="dark"] .topbar,
+html[data-theme="dark"] body:has(.sa-main) .topbar { background: #121b15 !important; border-color: var(--line); }
+html[data-theme="dark"] .main-nav,
+html[data-theme="dark"] .topbar .main-nav { background: var(--surface) !important; border-color: var(--line); }
+html[data-theme="dark"] .main-nav a { color: var(--ink-soft); }
+html[data-theme="dark"] .menu-button,
+html[data-theme="dark"] .outline-btn,
+html[data-theme="dark"] .user-chip,
+html[data-theme="dark"] #languageSelect { background: var(--surface) !important; border-color: var(--line-strong); color: var(--ink); }
+html[data-theme="dark"] .brand,
+html[data-theme="dark"] .brand-name { color: var(--ink); }
+html[data-theme="dark"] .brand-mark { filter: brightness(1.5) saturate(.85); }
+
+/* buttons */
+html[data-theme="dark"] .primary-btn,
+html[data-theme="dark"] .sa-button-primary,
+html[data-theme="dark"] .button-green,
+html[data-theme="dark"] .card-actions > .primary { background: #3f7a4a !important; border-color: #3f7a4a !important; color: #fff !important; }
+html[data-theme="dark"] .primary-btn:hover,
+html[data-theme="dark"] .card-actions > .primary:hover { background: #4f8f58 !important; }
+html[data-theme="dark"] .outline-btn:hover { background: var(--green-100) !important; }
+
+/* hero and sections */
+html[data-theme="dark"] .hero { background: radial-gradient(ellipse at 0 0, #1f3326, transparent 50%), linear-gradient(120deg, #101a13, #14201a 60%, #182a1f); }
+html[data-theme="dark"] .hero h1,
+html[data-theme="dark"] .section-heading h2 { color: var(--ink); }
+html[data-theme="dark"] .hero-description,
+html[data-theme="dark"] .section-heading p { color: var(--ink-soft); }
+html[data-theme="dark"] .site-footer { background: #0b120d; border-color: var(--line); color: var(--muted); }
+
+/* cards, panels, modals, forms */
+html[data-theme="dark"] .product-card,
+html[data-theme="dark"] .filters,
+html[data-theme="dark"] .fair-guide,
+html[data-theme="dark"] .destination-card,
+html[data-theme="dark"] .empty-state,
+html[data-theme="dark"] .modal-card,
+html[data-theme="dark"] .cart-item,
+html[data-theme="dark"] .cart-total,
+html[data-theme="dark"] .mt-panel,
+html[data-theme="dark"] .mt-card,
+html[data-theme="dark"] .mb-innovation-card,
+html[data-theme="dark"] .mb-feature-dialog,
+html[data-theme="dark"] .seller-search-results,
+html[data-theme="dark"] .ml-card,
+html[data-theme="dark"] .panel,
+html[data-theme="dark"] .auth-card,
+html[data-theme="dark"] .sa-section,
+html[data-theme="dark"] .sa-chat-panel,
+html[data-theme="dark"] .sa-crop-card,
+html[data-theme="dark"] .sa-reference-card,
+html[data-theme="dark"] .sa-report-card,
+html[data-theme="dark"] .sa-report-block { background: var(--surface) !important; border-color: var(--line) !important; color: var(--ink); }
+html[data-theme="dark"] .search-box,
+html[data-theme="dark"] .filter-control select,
+html[data-theme="dark"] .form-grid input,
+html[data-theme="dark"] .form-grid select,
+html[data-theme="dark"] .form-grid textarea,
+html[data-theme="dark"] .sa-field input,
+html[data-theme="dark"] .sa-field select,
+html[data-theme="dark"] .sa-field textarea,
+html[data-theme="dark"] #saQuestionInput,
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea { background: var(--surface-soft); border-color: var(--line-strong); color: var(--ink); }
+html[data-theme="dark"] .search-box input { background: transparent; }
+html[data-theme="dark"] ::placeholder { color: #6f8270; }
+
+/* listing card buttons (app.js injects !important colours, so we match that) */
+html[data-theme="dark"] .card-actions > button,
+html[data-theme="dark"] .card-actions > a { background: var(--surface-soft); border-color: var(--line-strong); color: var(--ink); }
+html[data-theme="dark"] .mb-action-button { background: #1f2f24 !important; border-color: #33503a !important; color: #bfe0b5 !important; }
+html[data-theme="dark"] .card-actions .whatsapp-link { background: #12301d; color: #5fd48b; }
+html[data-theme="dark"] .fair-within { background: #1d3a26; color: #8fd9a0; }
+html[data-theme="dark"] .fair-below { background: #1b3340; color: #8cc8e0; }
+html[data-theme="dark"] .fair-above { background: #402c18; color: #e8b27a; }
+html[data-theme="dark"] .fair-no-guide { background: #232d25; color: #a9b9a8; }
+html[data-theme="dark"] .sale-badge { background: rgba(21,31,24,.92); color: var(--ink); }
+html[data-theme="dark"] .verified-badge { background: #1d3a26; color: #8fd9a0; }
+
+/* modals and toasts */
+html[data-theme="dark"] .modal { background: rgba(0,0,0,.65); }
+html[data-theme="dark"] .modal-close { background: var(--surface-soft); color: var(--ink); border-color: var(--line); }
+html[data-theme="dark"] .toast { background: #e8f1e4; color: #10201a; }
+
+/* messages and chat */
+html[data-theme="dark"] .message-bubble { background: var(--surface-soft); color: var(--ink); }
+html[data-theme="dark"] .message-row.mine .message-bubble { background: #2e5f38; color: #fff; }
+html[data-theme="dark"] .conversation-item { background: var(--surface); color: var(--ink); border-color: var(--line); }
+html[data-theme="dark"] .conversation-item.active { background: var(--green-100); }
+html[data-theme="dark"] .sa-chat-bot { background: var(--surface-soft); color: var(--ink-soft); }
+
+/* pages added later (settings, top sellers) use vars, so only photos need a tweak */
+html[data-theme="dark"] img:not(.no-dim) { filter: brightness(.92); }
