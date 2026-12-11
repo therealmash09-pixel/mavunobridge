@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#17331f">
+  <meta name="robots" content="noindex">
+  <title>Welcome tour | MavunoBridge</title>
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="stylesheet" href="tour.css?v=1">
+</head>
+<body>
+  <div class="tr-bg" aria-hidden="true"></div>
+  <header class="tr-top">
+    <span class="tr-brand">Mavuno<b>Bridge</b></span>
+    <button class="tr-skip" id="trSkip" type="button">Skip tour</button>
+  </header>
+  <main class="tr-stage" id="trStage" aria-label="MavunoBridge website tour"></main>
+  <div class="tr-cap" id="trCap" aria-live="polite">
+    <p class="tr-kicker" id="trKicker"></p>
+    <p class="tr-line" id="trLine"></p>
+  </div>
+  <div class="tr-progress" id="trProg" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+  <noscript><p style="color:#fff;padding:24px">The tour needs JavaScript. <a href="index.html" style="color:#cfe3c4">Go to the marketplace</a></p></noscript>
+  <script src="tour.js?v=1"></script>
+</body>
+</html>

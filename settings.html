@@ -118,6 +118,12 @@
       </section>
 
       <section class="ex-card">
+        <h2>Website tour</h2>
+        <p class="ex-sub">Watch the short cinematic tour of MavunoBridge again.</p>
+        <button class="outline-btn" type="button" id="stReplayTour">Replay the tour</button>
+      </section>
+
+      <section class="ex-card">
         <h2>Legal</h2>
         <p class="ex-sub"><a href="terms.html">Terms and Conditions</a> · <a href="privacy.html">Privacy Policy</a> · <a href="cookies.html">Cookie notice</a> · <a href="rules.html">Marketplace and listing rules</a></p>
       </section>
@@ -135,5 +141,13 @@
   <script src="mb-db.js?v=25"></script>
   <script src="site-nav.js"></script>
   <script src="settings.js?v=1"></script>
+  <script>
+    document.addEventListener("click", function (e) {
+      if (e.target && e.target.id === "stReplayTour") {
+        try { localStorage.removeItem("mavunobridge_tour_done_v1"); } catch (x) {}
+        location.href = "tour.html";
+      }
+    });
+  </script>
 </body>
 </html>
