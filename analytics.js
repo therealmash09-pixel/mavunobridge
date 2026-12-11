@@ -61,27 +61,56 @@
     });
   }
 
-  function banner() {
-    if (document.getElementById("mbConsent")) return;
-    var css = document.createElement("style");
-    css.textContent = "#mbConsent{position:fixed;left:12px;right:12px;bottom:12px;z-index:99990;max-width:560px;margin:0 auto;background:#fff;color:#1b2b1f;border:1px solid #cfdccf;border-radius:16px;padding:14px 16px;box-shadow:0 10px 40px rgba(0,0,0,.25);font:14px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}#mbConsent p{margin:0 0 10px}#mbConsent a{color:#244b30;font-weight:700}#mbConsent .r{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}#mbConsent button{padding:10px 18px;border-radius:999px;border:1px solid #244b30;background:#fff;color:#244b30;font:inherit;font-weight:700;cursor:pointer}#mbConsent button.y{background:#244b30;color:#fff}";
-    document.head.appendChild(css);
+  var PREFS = "mavunobridge_cookie_prefs_v1";
+  function savePrefs(analytics) {
+    try { localStorage.setItem(PREFS, JSON.stringify({ essential: true, analytics: !!analytics, marketing: false, savedAt: new Date().toISOString() })); } catch (e) { /* ignore */ }
+  }
+
+  function banner(openCustom) {
+    var old = document.getElementById("mbConsent");
+    if (old) old.remove();
+    if (!document.getElementById("mbConsentCss")) {
+      var css = document.createElement("style");
+      css.id = "mbConsentCss";
+      css.textContent = "#mbConsent{position:fixed;left:12px;right:12px;bottom:12px;z-index:99990;max-width:600px;margin:0 auto;background:#fff;color:#1b2b1f;border:1px solid #cfdccf;border-radius:18px;padding:16px 18px;box-shadow:0 14px 44px rgba(0,0,0,.26);font:14px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-height:85vh;overflow:auto}#mbConsent h2{margin:0 0 6px;font-size:16px}#mbConsent p{margin:0 0 10px}#mbConsent a{color:#244b30;font-weight:700}#mbConsent .r{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}#mbConsent button{padding:10px 16px;border-radius:999px;border:1px solid #244b30;background:#fff;color:#244b30;font:inherit;font-weight:700;cursor:pointer}#mbConsent button.y{background:#244b30;color:#fff}#mbConsent .row{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:10px 0;border-top:1px solid #e3eadf}#mbConsent .row b{display:block}#mbConsent .row span{font-size:13px;color:#4a5a4e}#mbConsent .sw{flex:none;width:22px;height:22px;margin-top:2px;accent-color:#244b30}";
+      document.head.appendChild(css);
+    }
     var d = document.createElement("div");
-    d.id = "mbConsent"; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "Analytics choice");
-    d.innerHTML = '<p>Can we use Google Analytics to count visits so we can improve MavunoBridge? It is off unless you say yes, and it never sees your messages or personal details. <a href="cookies.html">Cookie notice</a></p><div class="r"><button type="button" class="n">No thanks</button><button type="button" class="y">Accept</button></div>';
+    d.id = "mbConsent"; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "Cookie choices");
+    var prefs = {}; try { prefs = JSON.parse(localStorage.getItem(PREFS) || "{}") || {}; } catch (e) { /* ignore */ }
+
+    function choose(yes) {
+      set(yes ? "yes" : "no"); savePrefs(yes); d.remove();
+      if (yes) loadGA(); else removeCookies();
+    }
+
+    if (!openCustom) {
+      d.innerHTML = '<h2>Your cookie choices</h2><p>We always use essential storage so the site works (sign-in, cart, language). Can we also use Google Analytics to count visits so we can improve MavunoBridge? It is off unless you say yes, and it never sees your messages or personal details. We do not use advertising cookies. <a href="cookies.html">Cookie policy</a></p><div class="r"><button type="button" class="c">Customize</button><button type="button" class="n">Reject optional</button><button type="button" class="y">Accept all</button></div>';
+      d.querySelector(".y").onclick = function () { choose(true); };
+      d.querySelector(".n").onclick = function () { choose(false); };
+      d.querySelector(".c").onclick = function () { banner(true); };
+    } else {
+      d.innerHTML = '<h2>Customize cookies</h2>' +
+        '<div class="row"><div><b>Essential</b><span>Needed for sign-in, your cart, language and security. Always on.</span></div><input class="sw" type="checkbox" checked disabled aria-label="Essential cookies, always on"></div>' +
+        '<div class="row"><div><b>Analytics</b><span>Google Analytics (through Google Tag Manager) counts pages and category taps. No names, messages or personal details.</span></div><input class="sw an" type="checkbox" aria-label="Analytics cookies"></div>' +
+        '<div class="row"><div><b>Marketing</b><span>Not used. We show no ads and use no advertising trackers.</span></div><input class="sw" type="checkbox" disabled aria-label="Marketing cookies, not used"></div>' +
+        '<div class="r" style="margin-top:8px"><button type="button" class="n">Reject optional</button><button type="button" class="y">Save preferences</button></div>';
+      var cb = d.querySelector(".an"); cb.checked = (get() === "yes") || prefs.analytics === true;
+      d.querySelector(".y").onclick = function () { choose(cb.checked); };
+      d.querySelector(".n").onclick = function () { choose(false); };
+    }
     document.body.appendChild(d);
-    d.querySelector(".y").onclick = function () { set("yes"); d.remove(); loadGA(); };
-    d.querySelector(".n").onclick = function () { set("no"); d.remove(); removeCookies(); };
   }
 
   window.MBConsent = {
-    reset: function () { drop(); removeCookies(); banner(); }
+    reset: function () { drop(); removeCookies(); banner(); },
+    open: function () { banner(true); }
   };
 
   function init() {
     var c = get();
     var btn = document.getElementById("mbCookieSettings");
-    if (btn) btn.addEventListener("click", function () { window.MBConsent.reset(); });
+    if (btn) btn.addEventListener("click", function () { window.MBConsent.open(); });
     if (!configured) return;
     if (c === "yes") loadGA();
     else if (c !== "no") banner();

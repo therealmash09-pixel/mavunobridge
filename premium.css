@@ -1,0 +1,217 @@
+/* =====================================================================
+   MavunoBridge premium layer
+   Loads AFTER the other stylesheets. It only adds polish: it does not
+   rename or remove anything. Delete the premium.css <link> to go back.
+   ===================================================================== */
+
+:root {
+  --pm-forest: #173421;
+  --pm-olive: #696c36;
+  --pm-leaf: #568553;
+  --pm-cream: #f6f8f1;
+  --pm-glass: rgba(255, 255, 255, 0.74);
+  --pm-glass-line: rgba(255, 255, 255, 0.7);
+  --pm-ease: cubic-bezier(0.22, 0.7, 0.2, 1);
+  --pm-lift: 0 18px 44px rgba(23, 52, 33, 0.16);
+}
+
+html { background: var(--pm-cream); }
+body { background: transparent; }
+
+/* ---------- 1. Live ambient background (behind everything, never clickable) ---------- */
+.pm-ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(1200px 700px at 8% -10%, rgba(214, 232, 202, 0.75), transparent 60%),
+    radial-gradient(900px 600px at 100% 10%, rgba(226, 232, 190, 0.55), transparent 62%),
+    linear-gradient(180deg, #f7f9f2 0%, #f1f6ec 55%, #f6f8f1 100%);
+}
+.pm-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.5;
+  will-change: transform;
+}
+.pm-orb.o1 { width: 46vmax; height: 46vmax; left: -14vmax; top: -12vmax; background: radial-gradient(circle, rgba(86, 133, 83, 0.40), transparent 68%); animation: pm-drift-a 46s ease-in-out infinite alternate; }
+.pm-orb.o2 { width: 38vmax; height: 38vmax; right: -12vmax; top: 18vh; background: radial-gradient(circle, rgba(139, 140, 77, 0.30), transparent 68%); animation: pm-drift-b 58s ease-in-out infinite alternate; }
+.pm-orb.o3 { width: 34vmax; height: 34vmax; left: 25vw; bottom: -16vmax; background: radial-gradient(circle, rgba(33, 67, 45, 0.22), transparent 70%); animation: pm-drift-c 64s ease-in-out infinite alternate; }
+@keyframes pm-drift-a { to { transform: translate3d(9vw, 7vh, 0) scale(1.08); } }
+@keyframes pm-drift-b { to { transform: translate3d(-8vw, 9vh, 0) scale(1.12); } }
+@keyframes pm-drift-c { to { transform: translate3d(7vw, -8vh, 0) scale(1.06); } }
+#pmParticles { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* ---------- 2. Header and navigation ---------- */
+.topbar,
+body:has(.sa-main) .topbar {
+  background: rgba(255, 255, 255, 0.97);
+  border-bottom: 1px solid rgba(205, 217, 201, 0.7);
+  box-shadow: 0 6px 24px rgba(23, 52, 33, 0.05);
+}
+.topbar .main-nav a { transition: color 160ms ease, background-color 160ms ease; }
+.topbar .main-nav a[aria-current="page"],
+.topbar .main-nav a.active { color: var(--pm-forest); font-weight: 700; }
+.menu-button, .outline-btn, .primary-btn, select, input, textarea { transition: transform 160ms var(--pm-ease), box-shadow 160ms ease, border-color 160ms ease, background-color 160ms ease, color 160ms ease; }
+
+/* ---------- 3. Buttons ---------- */
+.primary-btn {
+  background: linear-gradient(180deg, #3b6c45 0%, #2b5636 100%);
+  border-color: #2b5636;
+  box-shadow: 0 6px 16px rgba(33, 67, 45, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+.primary-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(33, 67, 45, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.18); }
+.primary-btn:active { transform: translateY(0); }
+.outline-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(23, 52, 33, 0.10); }
+
+/* ---------- 4. Hero ---------- */
+.hero {
+  background:
+    radial-gradient(ellipse at 0% 0%, rgba(232, 242, 224, 0.7), transparent 50%),
+    linear-gradient(120deg, rgba(248, 250, 245, 0.55) 0%, rgba(240, 245, 233, 0.45) 60%, rgba(230, 239, 223, 0.6) 100%);
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  width: 560px; height: 560px;
+  right: -140px; top: -120px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(139, 140, 77, 0.22), transparent 66%);
+  filter: blur(30px);
+  pointer-events: none;
+  animation: pm-glow 12s ease-in-out infinite alternate;
+}
+@keyframes pm-glow { to { transform: translate3d(-40px, 30px, 0) scale(1.08); opacity: 0.8; } }
+.hero-content, .hero-visual { position: relative; z-index: 1; }
+.hero h1 { font-weight: 800; }
+.hero-visual { box-shadow: 0 30px 70px rgba(23, 52, 33, 0.28); transition: transform 600ms var(--pm-ease); }
+.hero-visual:hover { transform: translateY(-4px); }
+.hero-content > * { animation: pm-rise 700ms var(--pm-ease) both; }
+.hero-content > *:nth-child(1) { animation-delay: 40ms; }
+.hero-content > *:nth-child(2) { animation-delay: 120ms; }
+.hero-content > *:nth-child(3) { animation-delay: 200ms; }
+.hero-content > *:nth-child(4) { animation-delay: 280ms; }
+.hero-content > *:nth-child(5) { animation-delay: 360ms; }
+.hero-visual { animation: pm-rise 900ms var(--pm-ease) 160ms both; }
+.hero-stats { background: var(--pm-glass); border: 1px solid var(--pm-glass-line); border-radius: 18px; padding-left: 22px; padding-right: 22px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+@keyframes pm-rise { from { opacity: 0; transform: translate3d(0, 18px, 0); } to { opacity: 1; transform: none; } }
+
+/* ---------- 5. Category tiles and product cards ---------- */
+.category-card { transition: transform 260ms var(--pm-ease), box-shadow 260ms ease; }
+.category-card:hover { transform: translateY(-5px); box-shadow: var(--pm-lift); }
+.product-card {
+  border-color: rgba(205, 217, 201, 0.8);
+  background: rgba(255, 255, 255, 0.96);
+  transition: transform 260ms var(--pm-ease), box-shadow 260ms ease, border-color 200ms ease;
+  animation: pm-rise 520ms var(--pm-ease) both;
+}
+.product-card:nth-child(2) { animation-delay: 60ms; }
+.product-card:nth-child(3) { animation-delay: 120ms; }
+.product-card:nth-child(4) { animation-delay: 180ms; }
+.product-card:nth-child(n+5) { animation-delay: 220ms; }
+.product-card:hover { transform: translateY(-5px); box-shadow: var(--pm-lift); border-color: var(--green-200); }
+.product-image { transition: transform 700ms var(--pm-ease); }
+.product-card:hover .product-image { transform: scale(1.05); }
+.product-body h3, .product-card h3 { letter-spacing: -0.02em; }
+.verified-badge { box-shadow: inset 0 0 0 1px rgba(31, 122, 61, 0.18); }
+
+/* ---------- 6. Glass (used sparingly) ---------- */
+.user-chip, .ma-fab, .mb-install, #mbConsent {
+  background: var(--pm-glass);
+  border: 1px solid var(--pm-glass-line);
+  backdrop-filter: blur(14px) saturate(1.3);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+}
+.ma-fab { color: #fff; background: linear-gradient(135deg, rgba(86, 99, 44, 0.94), rgba(49, 89, 58, 0.94)); }
+.search-box, .marketplace-tools, .filters, .filter-bar, .listing-toolbar {
+  background: var(--pm-glass);
+  border: 1px solid var(--pm-glass-line);
+  border-radius: 18px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 8px 26px rgba(23, 52, 33, 0.07);
+}
+
+/* ---------- 7. Forms, modals, toasts ---------- */
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--pm-leaf);
+  box-shadow: 0 0 0 4px rgba(86, 133, 83, 0.18);
+}
+.modal:not(.hidden) { animation: pm-fade 220ms ease both; }
+.modal:not(.hidden) > * { animation: pm-pop 280ms var(--pm-ease) both; }
+@keyframes pm-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pm-pop { from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.985); } to { opacity: 1; transform: none; } }
+.toast, .toast-message, #toast { animation: pm-rise 300ms var(--pm-ease) both; border-radius: 14px; backdrop-filter: blur(10px); }
+
+/* ---------- 8. Section entrance (added by premium.js only when it is safe) ---------- */
+.pm-reveal { opacity: 0; transform: translate3d(0, 22px, 0); transition: opacity 600ms var(--pm-ease), transform 600ms var(--pm-ease); }
+.pm-reveal.pm-in { opacity: 1; transform: none; }
+
+/* ---------- 9. Smart Assist ---------- */
+.sa-hero { box-shadow: 0 24px 60px rgba(23, 52, 33, 0.14); }
+.sa-hero-art::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(circle at 70% 30%, rgba(255, 233, 160, 0.28), transparent 55%);
+  animation: pm-glow 14s ease-in-out infinite alternate;
+}
+.sa-planner-card, .sa-section > div, .sa-saved-report-card, .sa-crop-card { transition: box-shadow 240ms ease, transform 240ms var(--pm-ease); }
+.sa-crop-card:hover, .sa-saved-report-card:hover { transform: translateY(-3px); box-shadow: var(--pm-lift); }
+.sa-chat-messages { scroll-behavior: smooth; }
+.sa-chat-message { font-size: 13px; line-height: 1.7; padding: 12px 15px; border-radius: 18px; box-shadow: 0 4px 14px rgba(23, 52, 33, 0.06); animation: pm-rise 320ms var(--pm-ease) both; }
+.sa-chat-bot { border-top-left-radius: 5px; background: rgba(255, 255, 255, 0.96); }
+.sa-chat-user { border-top-right-radius: 5px; background: linear-gradient(180deg, #3b6c45, #2b5636); border-color: #2b5636; }
+.mb-typing span { background: var(--pm-leaf); }
+
+/* ---------- 10. Sign in / register ---------- */
+.auth-form-panel, .auth-card, .login-card { box-shadow: 0 24px 60px rgba(23, 52, 33, 0.10); }
+
+/* ---------- 11. Phones and weaker devices: less motion, no heavy blur ---------- */
+@media (max-width: 700px) {
+  .pm-orb { filter: blur(48px); }
+  .pm-orb.o3 { display: none; }
+  .hero-stats { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(255, 255, 255, 0.88); }
+  .product-card:hover, .category-card:hover { transform: none; box-shadow: var(--shadow-sm); }
+  .product-card:hover .product-image { transform: none; }
+}
+html.pm-lite .pm-orb { animation: none; filter: blur(40px); }
+html.pm-lite .pm-orb.o2, html.pm-lite .pm-orb.o3 { display: none; }
+html.pm-lite #pmParticles { display: none; }
+html.pm-lite .hero::before, html.pm-lite .sa-hero-art::after { animation: none; }
+html.pm-lite .user-chip, html.pm-lite .ma-fab, html.pm-lite .mb-install, html.pm-lite #mbConsent, html.pm-lite .hero-stats {
+  backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(255, 255, 255, 0.96);
+}
+html.pm-lite .ma-fab { background: #3d5a2e; }
+html.pm-lite .product-card, html.pm-lite .hero-content > *, html.pm-lite .hero-visual { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .pm-orb, .hero::before, .sa-hero-art::after { animation: none !important; }
+  .hero-content > *, .hero-visual, .product-card, .sa-chat-message, .toast { animation: none !important; }
+  .pm-reveal { opacity: 1; transform: none; transition: none; }
+  .product-card, .category-card, .primary-btn, .hero-visual { transition: none; }
+  #pmParticles { display: none; }
+}
+
+/* ---------- Help Centre and legal pages ---------- */
+.policy details { margin: 10px 0; border: 1px solid var(--line); border-radius: 14px; background: rgba(255, 255, 255, 0.92); transition: box-shadow 200ms ease; }
+.policy details[open] { box-shadow: 0 10px 26px rgba(23, 52, 33, 0.08); }
+.policy summary { cursor: pointer; padding: 14px 18px; font-weight: 700; color: var(--pm-forest); list-style: none; }
+.policy summary::-webkit-details-marker { display: none; }
+.policy summary::after { content: "+"; float: right; font-weight: 800; color: var(--pm-leaf); transition: transform 200ms ease; }
+.policy details[open] summary::after { content: "–"; }
+.policy details p { margin: 0; padding: 0 18px 16px; }
+
+/* ---------- Footer links added by premium.js, and offline pill ---------- */
+.pm-footer-links { margin-top: 10px; font-size: 0.85rem; line-height: 2; text-align: center; }
+.pm-footer-links a { color: inherit; opacity: 0.85; margin: 0 6px; white-space: nowrap; }
+.pm-offline {
+  position: fixed; z-index: 9999; left: 50%; top: 12px; transform: translate3d(-50%, -90px, 0);
+  padding: 10px 18px; border-radius: 999px; background: #1f2a21; color: #fff;
+  font: 600 13px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); transition: transform 300ms var(--pm-ease);
+}
+.pm-offline.show { transform: translate3d(-50%, 0, 0); }
+.pm-offline.ok { background: #2b5636; }

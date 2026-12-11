@@ -29,6 +29,7 @@
     .acct .msg.ok { color: #1f7a3d; }
     .acct ul { padding-left: 20px; }
   </style>
+  <link rel="stylesheet" href="premium.css?v=1">
 </head>
 <body>
   <header class="topbar" id="top">
@@ -48,6 +49,38 @@
     </div>
 
     <section id="acctSignedIn" hidden>
+      <h2>Your information</h2>
+      <div class="box" id="acctInfo"><p class="muted">Loading your details...</p></div>
+
+      <h2>Correct your details</h2>
+      <form class="box" id="acctEdit">
+        <label for="acctName">Name</label>
+        <input id="acctName" type="text" maxlength="80" autocomplete="name">
+        <label for="acctPhone">Phone number (shown to signed-in people so buyers can reach you)</label>
+        <input id="acctPhone" type="text" maxlength="20" inputmode="tel" autocomplete="tel">
+        <button type="submit" id="acctSave" class="primary-btn">Save changes</button>
+        <div id="acctEditMsg" class="msg" role="status" aria-live="polite"></div>
+      </form>
+
+      <h2>Download a copy of your data</h2>
+      <div class="box">
+        <p>Get a file with your profile, listings, requests, orders, messages, reviews and notifications that you can see on MavunoBridge.</p>
+        <button type="button" id="acctExport" class="primary-btn">Download my data</button>
+        <div id="acctExportMsg" class="msg" role="status" aria-live="polite"></div>
+      </div>
+
+      <h2>Messages from us</h2>
+      <div class="box">
+        <p>We do not send marketing emails or text messages. The only emails you get are ones you ask for, such as sign-in confirmation and password reset, so there is nothing to switch off.</p>
+      </div>
+
+      <h2>Privacy choices</h2>
+      <div class="box">
+        <p>Analytics is off unless you allow it.</p>
+        <button type="button" id="acctCookies" class="primary-btn">Open cookie settings</button>
+        <p style="margin-top:12px"><a href="privacy.html">Privacy Policy</a> · <a href="cookies.html">Cookie policy</a> · <a href="help.html">Help Centre</a></p>
+      </div>
+
       <h2>Delete my account</h2>
       <div class="box danger">
         <p><strong>This permanently deletes:</strong></p>
@@ -71,6 +104,8 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
   <script src="mb-db.js?v=25"></script>
-  <script src="account.js?v=1"></script>
+  <script src="analytics.js?v=1" defer></script>
+  <script src="account.js?v=2"></script>
+  <script src="premium.js?v=1" defer></script>
 </body>
 </html>
