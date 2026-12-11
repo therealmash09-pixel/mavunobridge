@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#244b30">
+  <meta name="robots" content="noindex">
+  <title>Settings | MavunoBridge</title>
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="192x192" href="images/icon-192.png">
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=32">
+  <link rel="stylesheet" href="premium.css?v=1">
+  <link rel="stylesheet" href="compact.css?v=1">
+  <link rel="stylesheet" href="extras.css?v=1">
+  <script src="theme.js"></script>
+</head>
+<body>
+  <header class="topbar" id="top">
+    <a href="index.html" class="brand" aria-label="MavunoBridge home">
+      <span class="brand-mark" aria-hidden="true">M</span>
+      <span class="brand-name">Mavuno<span class="brand-green">Bridge</span></span>
+    </a>
+    <button id="menuButton" class="menu-button" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="mainNav"><span aria-hidden="true">☰</span></button>
+    <nav class="main-nav" id="mainNav" aria-label="Main navigation">
+      <a href="index.html#marketplace">Marketplace</a>
+      <a href="my-listings.html">My Listings</a>
+      <a href="orders.html">Orders</a>
+      <a href="top-sellers.html">Top Sellers</a>
+      <a href="smart-assist.html">Smart Assist</a>
+      <a href="sacco.html">SACCO Hub</a>
+      <a href="buyer-requests.html">Buyer Requests</a>
+      <a href="messages.html">Messages</a>
+      <a href="settings.html" aria-current="page">Settings</a>
+    </nav>
+  </header>
+
+  <main class="ex-wrap">
+    <span class="eyebrow">YOUR ACCOUNT</span>
+    <h1>Settings</h1>
+    <p class="ex-lead">Manage your details, who can see your contact information, and how MavunoBridge looks.</p>
+
+    <section class="ex-card" id="stSignedOut" hidden>
+      <h2>Please sign in</h2>
+      <p class="ex-sub">Sign in to manage your account and privacy.</p>
+      <a class="primary-btn" href="login.html">Sign in</a>
+    </section>
+
+    <div id="stSignedIn" hidden>
+      <section class="ex-card">
+        <h2>Account information</h2>
+        <p class="ex-sub">Only you can see your email. Your role is set when you register and can't be changed here.</p>
+        <div id="stInfo"></div>
+      </section>
+
+      <section class="ex-card">
+        <h2>Edit profile</h2>
+        <form class="ex-form" id="stProfileForm">
+          <label>Name or farm name
+            <input id="stName" maxlength="80" autocomplete="name" required>
+          </label>
+          <label>Phone number
+            <input id="stPhone" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="0712345678">
+            <small>Used for the Contact and WhatsApp buttons, if you allow them below.</small>
+          </label>
+          <label>Town or area
+            <input id="stTown" maxlength="80" autocomplete="address-level2">
+          </label>
+          <div class="ex-actions"><button class="primary-btn" type="submit">Save changes</button></div>
+          <p class="ex-msg" id="stProfileMsg" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section class="ex-card">
+        <h2>Privacy: who can reach you</h2>
+        <p class="ex-sub">These are enforced by the database, not just hidden on the page. When off, other people's browsers are never sent your number.</p>
+        <div class="ex-toggle">
+          <div><strong>Show a "Contact seller" (call) button</strong><small>Signed-in users can see your phone number and call you.</small></div>
+          <input type="checkbox" class="ex-switch" id="stShowPhone" role="switch" aria-label="Show my phone number">
+        </div>
+        <div class="ex-toggle">
+          <div><strong>Show a WhatsApp button</strong><small>Signed-in users can start a WhatsApp chat with this number.</small></div>
+          <input type="checkbox" class="ex-switch" id="stShowWa" role="switch" aria-label="Show my WhatsApp contact">
+        </div>
+        <div class="ex-preview" id="stPreview"></div>
+        <p class="ex-msg" id="stPrivacyMsg" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="ex-card">
+        <h2>Appearance and language</h2>
+        <p class="ex-sub">Dark mode switches the site to a dark colour scheme on this device.</p>
+        <div class="ex-radios" role="radiogroup" aria-label="Theme">
+          <label><input type="radio" name="theme" value="light"><span>Light</span></label>
+          <label><input type="radio" name="theme" value="dark"><span>Dark</span></label>
+          <label><input type="radio" name="theme" value="system"><span>Match my phone</span></label>
+        </div>
+        <form class="ex-form" onsubmit="return false">
+          <label>Language
+            <select id="stLang">
+              <option value="mix">Sheng + English</option>
+              <option value="en">English</option>
+              <option value="sw">Kiswahili</option>
+            </select>
+          </label>
+        </form>
+      </section>
+
+      <section class="ex-card">
+        <h2>Security</h2>
+        <div id="stPasswordBox"></div>
+        <div class="ex-actions" style="margin-top:14px">
+          <button class="outline-btn" type="button" id="stSignOut">Sign out</button>
+        </div>
+      </section>
+
+      <section class="ex-card">
+        <h2>Legal</h2>
+        <p class="ex-sub"><a href="terms.html">Terms and Conditions</a> · <a href="privacy.html">Privacy Policy</a> · <a href="cookies.html">Cookie notice</a> · <a href="rules.html">Marketplace and listing rules</a></p>
+      </section>
+
+      <section class="ex-card ex-danger">
+        <h2>Download or delete my data</h2>
+        <p class="ex-sub">Delete your account and all your data, or download a copy first. This can't be undone.</p>
+        <a class="outline-btn" href="account.html">Open data and delete options</a>
+      </section>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="mb-db.js?v=25"></script>
+  <script src="site-nav.js"></script>
+  <script src="settings.js?v=1"></script>
+</body>
+</html>
