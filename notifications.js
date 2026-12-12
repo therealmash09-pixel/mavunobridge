@@ -44,12 +44,42 @@
     document.head.append(style);
   }
 
+  // ---- Language: the bell follows the site language (English / Sheng+English / Kiswahili) ----
+  var SW = {
+    "Notifications": "Arifa", "Mark all read": "Weka zote kama zimesomwa", "No notifications yet.": "Hakuna arifa bado.",
+    "just now": "sasa hivi"
+  };
+  function lang() {
+    // The home page saves it as JSON ("sw"), the other pages as plain text (sw). Accept both.
+    try { var raw = localStorage.getItem("mavunobridge_language_v2") || ""; return raw.replace(/"/g, "") === "sw" ? "sw" : "en"; } catch (e) { return "en"; }
+  }
+  function tr(text) { return lang() === "sw" && SW[text] ? SW[text] : text; }
+  function trItem(title, body) {
+    if (lang() !== "sw") return [title, body];
+    var m = /^A buyer is looking for (.+)$/.exec(title || "");
+    if (m) title = "Mnunuzi anatafuta " + m[1];
+    if (body) body = body.replace(/ - open the request to see details$/, " - fungua ombi uone maelezo").replace(/^Amount not stated/, "Kiasi hakijatajwa");
+    return [title, body];
+  }
+
+  function relabel() {
+    if (!bell) return;
+    bell.setAttribute("aria-label", tr("Notifications"));
+    document.querySelectorAll(".mb-panel [data-mb-t]").forEach(function (n) { n.textContent = tr(n.getAttribute("data-mb-t")); });
+    renderList();
+  }
+  document.addEventListener("change", function (e) {
+    if (e.target && /language/i.test(e.target.id || "")) setTimeout(relabel, 60);
+  });
+  window.addEventListener("storage", function (e) { if (e.key === "mavunobridge_language_v2") relabel(); });
+
   function ago(iso) {
     const seconds = Math.max(0, (Date.now() - Date.parse(iso)) / 1000);
-    if (seconds < 60) return "just now";
-    if (seconds < 3600) return Math.floor(seconds / 60) + " min ago";
-    if (seconds < 86400) return Math.floor(seconds / 3600) + " h ago";
-    return new Date(iso).toLocaleDateString("en-KE");
+    var sw = lang() === "sw";
+    if (seconds < 60) return tr("just now");
+    if (seconds < 3600) return sw ? "dakika " + Math.floor(seconds / 60) + " zilizopita" : Math.floor(seconds / 60) + " min ago";
+    if (seconds < 86400) return sw ? "saa " + Math.floor(seconds / 3600) + " zilizopita" : Math.floor(seconds / 3600) + " h ago";
+    return new Date(iso).toLocaleDateString(sw ? "sw-KE" : "en-KE");
   }
 
   function buildBell() {
@@ -61,7 +91,7 @@
     bell = document.createElement("button");
     bell.type = "button";
     bell.className = "mb-bell";
-    bell.setAttribute("aria-label", "Notifications");
+    bell.setAttribute("aria-label", tr("Notifications"));
     bell.setAttribute("aria-haspopup", "true");
     bell.textContent = "🔔";
 
@@ -77,10 +107,10 @@
     const head = document.createElement("div");
     head.className = "mb-panel-head";
     const title = document.createElement("span");
-    title.textContent = "Notifications";
+    title.textContent = tr("Notifications"); title.setAttribute("data-mb-t", "Notifications");
     const markAll = document.createElement("button");
     markAll.type = "button";
-    markAll.textContent = "Mark all read";
+    markAll.textContent = tr("Mark all read"); markAll.setAttribute("data-mb-t", "Mark all read");
     markAll.addEventListener("click", markAllRead);
     head.append(title, markAll);
 
@@ -140,7 +170,7 @@
     if (!items.length) {
       const empty = document.createElement("div");
       empty.className = "mb-empty";
-      empty.textContent = "No notifications yet.";
+      empty.textContent = tr("No notifications yet.");
       listEl.append(empty);
       return;
     }
@@ -149,9 +179,10 @@
       row.type = "button";
       row.className = "mb-item" + (item.read_at ? "" : " unread");
       const title = document.createElement("strong");
-      title.textContent = item.title;
+      const tb = trItem(item.title, item.body || "");
+      title.textContent = tb[0];
       const body = document.createElement("span");
-      body.textContent = item.body || "";
+      body.textContent = tb[1];
       const time = document.createElement("small");
       time.textContent = ago(item.created_at);
       row.append(title, body, time);
@@ -195,9 +226,10 @@
     const toast = document.createElement("div");
     toast.className = "mb-toast";
     const title = document.createElement("strong");
-    title.textContent = item.title;
+    const tb2 = trItem(item.title, item.body || "");
+    title.textContent = tb2[0];
     const body = document.createElement("span");
-    body.textContent = item.body || "";
+    body.textContent = tb2[1];
     toast.append(title, body);
     toast.addEventListener("click", () => openItem(item));
     document.body.append(toast);
