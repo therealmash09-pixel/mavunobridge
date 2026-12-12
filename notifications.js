@@ -23,8 +23,8 @@
     style.id = "mbBellStyles";
     style.textContent = `
       .mb-bell-wrap { position: relative; display: inline-flex; }
-      .mb-bell { position: relative; background: #fff; border: 1px solid #c9d8c0; border-radius: 999px; width: 40px; height: 40px; cursor: pointer; font-size: 1.1rem; line-height: 1; }
-      .mb-bell:hover { background: #f1f7ec; }
+      .mb-bell { position: relative; display: inline-flex; align-items: center; justify-content: center; background: #fff; color: #2f5d34; border: 1px solid #c9d8c0; border-radius: 999px; width: 38px; height: 38px; padding: 0; cursor: pointer; line-height: 1; transition: background .15s, color .15s; }
+      .mb-bell:hover, .mb-bell:focus-visible { background: #2f5d34; color: #fff; outline: none; }
       .mb-badge { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #c0392b; color: #fff; font-size: .7rem; font-weight: 800; display: flex; align-items: center; justify-content: center; }
       .mb-badge[hidden] { display: none; }
       .mb-panel { position: absolute; right: 0; top: 48px; width: min(360px, 92vw); max-height: 70vh; overflow: auto; background: #fff; border: 1px solid #dce8d3; border-radius: 14px; box-shadow: 0 12px 32px rgba(0,0,0,.18); z-index: 2000; }
@@ -93,7 +93,8 @@
     bell.className = "mb-bell";
     bell.setAttribute("aria-label", tr("Notifications"));
     bell.setAttribute("aria-haspopup", "true");
-    bell.textContent = "🔔";
+    // A plain green outline bell (no emoji), drawn as SVG so it matches the site.
+    bell.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>';
 
     badge = document.createElement("span");
     badge.className = "mb-badge";
