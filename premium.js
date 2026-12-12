@@ -2,18 +2,6 @@
    Small on purpose. If anything here fails, the site works exactly as before. */
 (function () {
   "use strict";
-  // ---- First visit: play the cinematic tour once (never for search bots, never inside the tour itself) ----
-  try {
-    var path = location.pathname.replace(/\/+$/, "");
-    var last = path.split("/").pop();
-    var isHome = last === "index.html" || last === "" || last === "mavunobridge";
-    var isBot = /bot|crawl|spider|slurp|lighthouse|preview/i.test(navigator.userAgent || "");
-    if (isHome && window.top === window && !isBot && !/[?&]notour=1/.test(location.search) && !/[?&]intro=1/.test(location.search)) {
-      var seen = false;
-      try { seen = localStorage.getItem("mavunobridge_tour_done_v1") === "1"; } catch (eT) { seen = true; }
-      if (!seen) location.replace("tour.html");
-    }
-  } catch (eG) { /* ignore */ }
 
   try {
     var root = document.documentElement;

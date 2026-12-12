@@ -2877,6 +2877,13 @@
       openModal("cartModal");
     });
 
+    // Arriving from another page's Cart button (index.html?cart=1) opens the cart straight away.
+    if (/[?&]cart=1(&|$)/.test(location.search)) {
+      renderCart();
+      openModal("cartModal");
+      try { history.replaceState(null, "", location.pathname + location.hash); } catch (error) { /* ignore */ }
+    }
+
     $("#cartItems")?.addEventListener("click", event => {
       const qtyButton = event.target.closest("[data-cart-qty]");
       if (qtyButton) {
