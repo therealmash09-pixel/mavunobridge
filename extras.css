@@ -56,3 +56,18 @@
   .ts-row { grid-template-columns: 36px minmax(0, 1fr); }
   .ts-row .ts-cta { grid-column: 1 / -1; }
 }
+
+/* ---- Podium: the top three sellers ---- */
+.ts-podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: clamp(8px, 2vw, 18px); margin: 6px auto 18px; max-width: 640px; }
+.ts-pod { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; min-width: 0; }
+.ts-pod-avatar { display: grid; place-items: center; width: clamp(46px, 9vw, 64px); height: clamp(46px, 9vw, 64px); border-radius: 50%; background: #fff; color: #2f5d34; font: 800 1.05rem Manrope, sans-serif; border: 3px solid #78976b; box-shadow: 0 6px 16px rgba(47,93,52,.18); }
+.ts-pod-1 .ts-pod-avatar { width: clamp(56px, 11vw, 78px); height: clamp(56px, 11vw, 78px); border-color: #2f5d34; }
+.ts-pod-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 800; color: #17331f; }
+.ts-pod-meta { font-size: .78rem; color: #5b6b5c; }
+.ts-pod-block { width: 100%; display: grid; place-items: start center; padding-top: 10px; border-radius: 14px 14px 0 0; color: #fff; font: 800 1.7rem Manrope, sans-serif; background: linear-gradient(180deg, #78976b, #568553); }
+.ts-pod-1 .ts-pod-block { height: 130px; background: linear-gradient(180deg, #3f7a45, #2f5d34); }
+.ts-pod-2 .ts-pod-block { height: 96px; }
+.ts-pod-3 .ts-pod-block { height: 72px; background: linear-gradient(180deg, #8fab82, #6d9166); }
+.ts-pod.mine .ts-pod-avatar { box-shadow: 0 0 0 3px rgba(86,133,83,.35); }
+@media (prefers-reduced-motion: no-preference) { .ts-pod-block { animation: ts-rise .7s cubic-bezier(.2,.7,.3,1) both; } .ts-pod-1 .ts-pod-block { animation-delay: .25s; } .ts-pod-3 .ts-pod-block { animation-delay: .1s; } }
+@keyframes ts-rise { from { transform: scaleY(.2); transform-origin: bottom; opacity: 0; } to { transform: scaleY(1); transform-origin: bottom; opacity: 1; } }

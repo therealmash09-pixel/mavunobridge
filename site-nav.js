@@ -11,6 +11,7 @@
     ["my-listings.html", "My Listings", "Matangazo Yangu", "my-listings"],
     ["orders.html", "Orders", "Oda", "orders"],
     ["top-sellers.html", "Top Sellers", "Wauzaji Bora", "top-sellers"],
+    ["recap.html", "Weekly Recap", "Muhtasari", "recap"],
     ["smart-assist.html", "Smart Assist", "Msaidizi Mahiri", "smart-assist"],
     ["sacco.html", "SACCO Hub", "Kituo cha SACCO", "sacco"],
     ["buyer-requests.html", "Buyer Requests", "Maombi ya Wanunuzi", "buyer-requests"],

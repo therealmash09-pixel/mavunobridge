@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#244b30">
+  <title>Marketplace Recap | MavunoBridge</title>
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="192x192" href="images/icon-192.png">
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=32">
+  <link rel="stylesheet" href="premium.css?v=1">
+  <link rel="stylesheet" href="compact.css?v=1">
+  <link rel="stylesheet" href="extras.css?v=1">
+  <link rel="stylesheet" href="recap.css?v=1">
+  <script src="theme.js"></script>
+</head>
+<body>
+  <header class="topbar" id="top">
+    <a href="index.html" class="brand" aria-label="MavunoBridge home"><span class="brand-mark" aria-hidden="true">M</span><span class="brand-name">Mavuno<span class="brand-green">Bridge</span></span></a>
+  </header>
+  <script src="site-nav.js?v=1"></script>
+
+  <main class="rc-wrap">
+    <div class="rc-tabs" id="rcTabs" role="tablist" aria-label="Choose a period">
+      <button type="button" role="tab" data-p="week" aria-selected="true">Week</button>
+      <button type="button" role="tab" data-p="month" aria-selected="false">Month</button>
+      <button type="button" role="tab" data-p="year" aria-selected="false">Year</button>
+    </div>
+
+    <section class="rc-story" id="rcStory" aria-label="Marketplace recap" aria-live="polite">
+      <div class="rc-bars" id="rcBars" aria-hidden="true"></div>
+      <div class="rc-slide" id="rcSlide"></div>
+      <button type="button" class="rc-zone rc-prev" id="rcPrev" aria-label="Previous"></button>
+      <button type="button" class="rc-zone rc-next" id="rcNext" aria-label="Next"></button>
+    </section>
+    <p class="rc-hint" id="rcHint">Tap the right side to go on, the left to go back. Hold to pause.</p>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="mb-db.js?v=25"></script>
+  <script src="recap.js?v=1"></script>
+</body>
+</html>

@@ -220,7 +220,9 @@
 
   async function openItem(item) {
     if (!item.read_at) await markRead([item.id]);
-    if (item.link) window.location.href = item.link;
+    // Only follow links that stay on this website (never javascript: or other sites).
+    var link = String(item.link || "").trim();
+    if (link && /^[\w][\w./-]*(\?[\w=&%.-]*)?(#[\w-]*)?$/.test(link) && !/^[a-z][a-z0-9+.-]*:/i.test(link)) window.location.href = link;
   }
 
   function showToast(item) {

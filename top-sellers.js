@@ -44,6 +44,29 @@
     return found ? found.name : "overall";
   }
 
+  function initials(name) {
+    return String(name || "?").trim().split(/\s+/).slice(0, 2).map(w => w.charAt(0).toUpperCase()).join("") || "?";
+  }
+
+  // The top three stand on a green podium: 2nd on the left, 1st in the middle, 3rd on the right.
+  function renderPodium(rows) {
+    const wrap = el("div", "ts-podium");
+    wrap.setAttribute("aria-label", "Top three sellers");
+    [1, 0, 2].forEach(i => {
+      const r = rows[i];
+      if (!r) return;
+      const col = el("div", "ts-pod ts-pod-" + (i + 1) + (r.seller_id === me ? " mine" : ""));
+      const avatar = el("div", "ts-pod-avatar", initials(r.display_name));
+      col.append(avatar);
+      col.append(profileLink(r.seller_id, r.display_name, "ts-pod-name"));
+      col.append(el("div", "ts-pod-meta", Number(r.avg_rating).toFixed(1) + " \u2605 \u00b7 " + r.review_count + " review" + (Number(r.review_count) === 1 ? "" : "s")));
+      if (r.is_verified) col.append(el("span", "ts-verified", "Verified"));
+      col.append(el("div", "ts-pod-block", String(i + 1)));
+      wrap.append(col);
+    });
+    return wrap;
+  }
+
   function renderList(rows) {
     const list = $("#tsList");
     const mine = $("#tsMine");
@@ -55,7 +78,15 @@
       return;
     }
 
+    list.append(renderPodium(rows));
+    let podiumMine = rows.slice(0, 3).findIndex(r => r.seller_id === me);
+    if (podiumMine > -1) {
+      mine.textContent = "You are ranked #" + (podiumMine + 1) + (selected === "all" ? " overall." : " in " + categoryName() + ".");
+      mine.hidden = false;
+    }
+
     rows.forEach((r, i) => {
+      if (i < 3) return;
       const row = el("article", "ts-row" + (r.seller_id === me ? " mine" : ""));
       row.append(el("div", "ts-place", String(i + 1)));
 
