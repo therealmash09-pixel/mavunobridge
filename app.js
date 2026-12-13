@@ -379,6 +379,7 @@
       condition: row.condition || "",
       description: row.description || "",
       image: row.image_url || "",
+      images: (Array.isArray(row.image_urls) && row.image_urls.length ? row.image_urls : (row.image_url ? [row.image_url] : [])).filter(u => typeof u === "string" && /^https:\/\//.test(u)).slice(0, 6),
       seller: (profile && profile.display_name) || "MavunoBridge seller",
       phone: (profile && profile.phone) || "",       whatsapp: (profile && profile.whatsapp) || "",
       createdAt: Number.isFinite(created) ? created : Date.now()
@@ -389,12 +390,10 @@
   async function fetchListingRows() {
     const client = getDb();
     if (!client) return [];
-    const { data, error } = await client
-      .from("listings")
-      .select("id,user_id,category_id,county_id,product_name,town,price,price_unit,quantity_available,sale_type,condition,description,image_url,created_at")
-      .eq("status", "active")
-      .order("created_at", { ascending: false })
-      .limit(120);
+    const cols = "id,user_id,category_id,county_id,product_name,town,price,price_unit,quantity_available,sale_type,condition,description,image_url,created_at";
+    const run = list => client.from("listings").select(list).eq("status", "active").order("created_at", { ascending: false }).limit(120);
+    let { data, error } = await run(cols + ",image_urls");
+    if (error) ({ data, error } = await run(cols)); // photos column not added yet: still show listings
     if (error) throw error;
     return data || [];
   }
@@ -1057,6 +1056,7 @@
       if (photoChoices.length) image.src = photoChoices[0];
       imageWrap.appendChild(image);
       if (!photoChoices.length) setImageFallback(image, item);
+      else if (window.MBGallery) window.MBGallery.enhance(imageWrap, image, Array.isArray(item.images) && item.images.length > 1 ? item.images : []);
 
       const saleBadge = document.createElement("span");
       saleBadge.className = "sale-badge";
@@ -1465,7 +1465,8 @@
     const condition = $("#productCondition")?.value || "";
     const description = $("#productDescription")?.value.trim() || "";
     const harvestDate = $("#productHarvestDate")?.value || "";
-    const file = $("#productImage")?.files?.[0] || null;
+    const files = Array.from($("#productImage")?.files || []).slice(0, 6);
+    const file = files[0] || null;
 
     if (!name || !category || !county || !qty || !seller || !phone) { showListingError(t("fillAll")); return; }
     if (!CATEGORY_NAMES.includes(category)) { showListingError(t("badCategory")); return; }
@@ -1502,24 +1503,30 @@
         const guard = await window.MBListingGuard.check({ client, userId, name, category, description, file });
         if (!guard.ok) { showListingError(guard.message); return; }
         imageHash = guard.hash;
+        for (const extra of files.slice(1)) { // every extra photo gets the same re-used/fake photo check
+          const g2 = await window.MBListingGuard.check({ client, userId, name, category, description, file: extra });
+          if (!g2.ok) { showListingError(g2.message); return; }
+        }
         if (publishButton) publishButton.textContent = t("publishing");
       }
 
       // 1. Upload the photo (if any) into this user's own folder.
-      let imageUrl = null;
-      const blob = await resizeImageToBlob(file);
-      if (blob) {
+      const imageUrls = [];
+      for (const f of files) {
+        const blob = await resizeImageToBlob(f);
+        if (!blob) continue;
         const path = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
         const upload = await client.storage.from("listing-images").upload(path, blob, {
           contentType: "image/jpeg", cacheControl: "31536000"
         });
         if (upload.error) throw new Error("Photo upload failed: " + upload.error.message);
-        imageUrl = client.storage.from("listing-images").getPublicUrl(path).data.publicUrl;
+        imageUrls.push(client.storage.from("listing-images").getPublicUrl(path).data.publicUrl);
       }
+      const imageUrl = imageUrls[0] || null;
 
       // 2. Save the listing.
       const dbCondition = condition === "Fresh / good condition" ? "Fresh" : (condition || "Fresh");
-      const { data: saved, error: insertError } = await client.from("listings").insert({
+      const listingRow = {
         user_id: userId,
         category_id: categoryId,
         county_id: countyId,
@@ -1533,7 +1540,12 @@
         description: description || null,
            image_url: imageUrl,
         ...(imageHash ? { image_hash: imageHash } : {})
-      }).select("id,created_at").single();
+      };
+      let { data: saved, error: insertError } = await client.from("listings")
+        .insert(imageUrls.length > 1 ? { ...listingRow, image_urls: imageUrls } : listingRow).select("id,created_at").single();
+      if (insertError && imageUrls.length > 1) { // the photos column is not added yet: save with the cover photo only
+        ({ data: saved, error: insertError } = await client.from("listings").insert(listingRow).select("id,created_at").single());
+      }
       if (insertError) {
         if (insertError.code === "23514") {
           throw new Error("The database rejected one of the values (" + insertError.message + "). Please tell the site admin.");
@@ -1548,7 +1560,7 @@
       const newListing = {
         id: saved.id, demo: false, remote: true, ownerId: userId,
         name, category, county, town, price, unit, qty, sale, seller, phone,
-        condition: dbCondition, description, image: imageUrl || "",
+        condition: dbCondition, description, image: imageUrl || "", images: imageUrls,
         createdAt: Date.parse(saved.created_at) || Date.now()
       };
       remoteListings = [newListing, ...remoteListings];

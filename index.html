@@ -102,7 +102,8 @@
   <script src="supabase-config.js" defer></script>
   <script src="mb-db.js?v=25" defer></script>
   <script src="notifications.js?v=25" defer></script>
-  <script src="app.js?v=34" defer></script>
+  <script src="gallery.js?v=1" defer></script>
+  <script src="app.js?v=35" defer></script>
   <script src="ratings.js?v=25" defer></script>
   <script src="buyer-guide.js?v=25" defer></script>
 
@@ -710,16 +711,18 @@
           </label>
 
           <label class="wide">
-            Product photo (optional)
+            Product photos (optional, up to 6)
             <input
               id="productImage"
               name="productImage"
               type="file"
               accept="image/jpeg,image/png,image/webp"
+              multiple
             >
             <small>
-              Choose a clear photo of the actual item. It is resized
-              before uploading.
+              Choose clear photos of the actual item. The first one is
+              the cover. Hold Ctrl (or tap several) to pick more than one.
+              They are resized before uploading.
             </small>
           </label>
 
