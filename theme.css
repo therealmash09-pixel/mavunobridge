@@ -240,3 +240,11 @@ html[data-theme="dark"] .listing-grid .card-actions > .mb-action-button {
 html[data-theme="dark"] .listing-grid .card-actions > .mb-action-button:hover {
   background:rgba(94,196,214,.20) !important; border-color:#5ec4d6 !important; color:#d4f3f8 !important;
 }
+
+/* v6: switches - off = grey, on = teal (both modes) */
+.ex-switch { background:#b9c2bb; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
+.ex-switch:checked { background:#14b8a6; box-shadow:none; }
+html[data-theme="dark"] .ex-switch { background:#4a554d; box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
+html[data-theme="dark"] .ex-switch:checked { background:#2dd4bf; box-shadow:0 0 10px rgba(45,212,191,.45); }
+html[data-theme="dark"] .ex-switch:checked::after { background:#06332e; }
+.ex-switch:focus-visible { outline:2px solid #14b8a6; outline-offset:2px; }
