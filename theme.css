@@ -201,3 +201,16 @@ html[data-theme="dark"] .od-status, html[data-theme="dark"] .ml-status { color: 
 /* let the live background show through in dark mode too */
 html[data-theme="dark"] { background: #0e1510; }
 html[data-theme="dark"] body, html[data-theme="dark"] body:has(.sa-main) { background: transparent !important; }
+
+/* v3: listing buttons + cookie banner in dark */
+html[data-theme="dark"] .listing-grid .card-actions > .call-link,
+html[data-theme="dark"] .card-actions .call-link { background:#1f2f24 !important; border-color:#33503a !important; color:#bfe0b5 !important; }
+html[data-theme="dark"] .listing-grid .card-actions > .whatsapp-link { background:#12301d !important; color:#8fd0a0 !important; }
+html[data-theme="dark"] .listing-grid .card-actions > .report-link { background:transparent !important; color:#d99a90 !important; }
+html[data-theme="dark"] .cookie-banner, html[data-theme="dark"] #mbCookieBanner, html[data-theme="dark"] [class*="consent"][role="dialog"] { background:#18241c !important; color:#e6eee3 !important; border-color:#33503a !important; }
+html[data-theme="dark"] .cookie-banner a, html[data-theme="dark"] #mbCookieBanner a { color:#8fc07e !important; }
+html[data-theme="dark"] #mbConsent { background:#18241c !important; color:#e6eee3 !important; border-color:#33503a !important; }
+html[data-theme="dark"] #mbConsent a { color:#8fc07e !important; }
+html[data-theme="dark"] #mbConsent .c, html[data-theme="dark"] #mbConsent .n { background:#1f2f24 !important; color:#e6eee3 !important; border-color:#33503a !important; }
+html[data-theme="dark"] #mbConsent .y { background:#3f7a4a !important; color:#fff !important; border-color:#3f7a4a !important; }
+html[data-theme="dark"] #mbConsent span { color:#b9c9b6 !important; }
