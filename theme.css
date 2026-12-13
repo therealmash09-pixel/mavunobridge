@@ -295,9 +295,3 @@ html[data-theme="dark"] .cart-button svg{color:#8fc07e}
 .sa-hero-art .sa-art-card strong{color:#fff !important}
 .sa-hero-art .sa-art-card small{color:rgba(255,255,255,.82) !important}
 .sa-art-symbol{display:grid;place-items:center;color:#8fd0a0 !important}
-
-/* v10: Smart Assist question box: one wide row, label hidden */
-.sa-sr-only{position:absolute !important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-.sa-chat-form{display:flex !important;flex-direction:row !important;align-items:center !important;gap:10px}
-.sa-chat-form #saQuestionInput{flex:1 1 auto !important;width:auto !important;min-width:0 !important;min-height:46px !important;height:46px;max-height:140px;resize:none;padding:12px 14px;line-height:1.35}
-.sa-chat-form .sa-button{flex:0 0 auto !important;align-self:center;min-height:46px;padding:0 22px}
