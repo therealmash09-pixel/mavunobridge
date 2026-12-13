@@ -303,7 +303,7 @@ html[data-theme="dark"] .cart-button svg{color:#8fc07e}
 .sa-chat-form .sa-button{flex:0 0 auto !important;align-self:center;min-height:46px;padding:0 22px}
 
 /* v11: Account page boxes and form in dark */
-html[data-theme="dark"] .box{background:#18241c !important;border-color:#2b4733 !important;color:#e6eee3 !important}
+html[data-theme="dark"] .box{background:#12261a !important;border-color:#2f5238 !important;color:#e6eee3 !important}
 html[data-theme="dark"] .box .muted,html[data-theme="dark"] .box small{color:#9bb09a !important}
 html[data-theme="dark"] .box label{color:#cfe0cb !important}
 html[data-theme="dark"] .box input,html[data-theme="dark"] .box textarea,html[data-theme="dark"] .box select{background:#0e1510 !important;border:1px solid #33503a !important;color:#e6eee3 !important;border-radius:12px;padding:10px 12px;font:inherit}
