@@ -248,3 +248,35 @@ html[data-theme="dark"] .ex-switch { background:#4a554d; box-shadow: inset 0 0 0
 html[data-theme="dark"] .ex-switch:checked { background:#2dd4bf; box-shadow:0 0 10px rgba(45,212,191,.45); }
 html[data-theme="dark"] .ex-switch:checked::after { background:#06332e; }
 .ex-switch:focus-visible { outline:2px solid #14b8a6; outline-offset:2px; }
+
+/* v7: Mavuno AI chat (dark) */
+html[data-theme="dark"] .ma-fab{background:linear-gradient(135deg,#3f7a4a,#245234);box-shadow:0 8px 24px rgba(0,0,0,.5)}
+html[data-theme="dark"] .ma-panel{background:#101a14;border-color:#2b4733;box-shadow:0 18px 50px rgba(0,0,0,.65);color:#e6eee3}
+html[data-theme="dark"] .ma-head{background:linear-gradient(135deg,#245234,#173823)}
+html[data-theme="dark"] .ma-msgs,html[data-theme="dark"] .ma-chips{background:#0e1510}
+html[data-theme="dark"] .ma-bot .ma-bubble,html[data-theme="dark"] .ma-typing{background:#1a261e;border-color:#2b4733;color:#e6eee3}
+html[data-theme="dark"] .ma-user .ma-bubble{background:#3f7a4a;color:#fff}
+html[data-theme="dark"] .ma-copy{background:#1f2f24;border-color:#33503a;color:#bfe0b5}
+html[data-theme="dark"] .ma-typing i{background:#6fb27c}
+html[data-theme="dark"] .ma-chip,html[data-theme="dark"] .ma-btn{background:#1f2f24;border-color:#33503a;color:#bfe0b5}
+html[data-theme="dark"] .ma-chip:hover,html[data-theme="dark"] .ma-btn:hover{background:#2a4132}
+html[data-theme="dark"] .ma-btn.pri{background:#3f7a4a;border-color:#3f7a4a;color:#fff}
+html[data-theme="dark"] .ma-btn.on{background:#2a4132;border-color:#6fb27c}
+html[data-theme="dark"] .ma-cmpbar{background:#18241c;border-color:#2b4733;color:#e6eee3}
+html[data-theme="dark"] .ma-form,html[data-theme="dark"] .ma-preview,html[data-theme="dark"] .ma-foot{background:#101a14;border-color:#2b4733;color:#9bb09a}
+html[data-theme="dark"] .ma-form textarea,html[data-theme="dark"] .ma-box input{background:#0e1510;border-color:#33503a;color:#e6eee3}
+html[data-theme="dark"] .ma-form textarea:focus{border-color:#6fb27c}
+html[data-theme="dark"] .ma-send{background:#3f7a4a;color:#fff}
+html[data-theme="dark"] .ma-attach{background:#1f2f24;color:#bfe0b5}
+html[data-theme="dark"] .ma-card,html[data-theme="dark"] .ma-box,html[data-theme="dark"] .ma-table{background:#1a261e;border-color:#2b4733;color:#e6eee3}
+html[data-theme="dark"] .ma-img{background:linear-gradient(135deg,#1f2f24,#2a4132)}
+html[data-theme="dark"] .ma-cb h4,html[data-theme="dark"] .ma-box h4{color:#e6eee3}
+html[data-theme="dark"] .ma-price{color:#8fd0a0}
+html[data-theme="dark"] .ma-price span,html[data-theme="dark"] .ma-note{color:#9bb09a}
+html[data-theme="dark"] .ma-meta span{background:#1f2f24;color:#bfe0b5}
+html[data-theme="dark"] .ma-why{background:#14201a;color:#b9c9b6}
+html[data-theme="dark"] .ma-why li:before{color:#6fb27c}
+html[data-theme="dark"] .ma-table th{background:#1f2f24;color:#bfe0b5}
+html[data-theme="dark"] .ma-table th,html[data-theme="dark"] .ma-table td{border-color:#2b4733}
+html[data-theme="dark"] .ma-ok{color:#7fd28f}
+html[data-theme="dark"] .ma-err{color:#ff9a90}
