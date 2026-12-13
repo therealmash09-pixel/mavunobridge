@@ -46,7 +46,7 @@
     '<select id="languageSelect" aria-label="Choose language"><option value="mix">Sheng + English</option><option value="en">English</option><option value="sw">Kiswahili</option></select></div>' +
     '<a href="login.html" id="authLink" class="outline-btn" data-w="signin">Sign in</a>' +
     '<div id="userChip" class="user-chip hidden"><span id="userGreeting"></span><button type="button" id="signOutButton" class="text-btn" data-w="signout">Sign out</button></div>' +
-    '<button type="button" id="cartButton" class="cart-button outline-btn"><span aria-hidden="true">🛒</span><span data-w="cart">Cart</span><span id="cartCount" class="cart-count">0</span></button>' +
+    '<button type="button" id="cartButton" class="cart-button outline-btn"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><path d="M3 4h2.4l2.2 10.2a1 1 0 0 0 1 .8h8.6a1 1 0 0 0 1-.76L20 8H6.2"/><circle cx="9.5" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/></svg></span><span data-w="cart">Cart</span><span id="cartCount" class="cart-count">0</span></button>' +
     "</div>";
   old.replaceWith(h);
 

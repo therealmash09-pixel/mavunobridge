@@ -115,6 +115,8 @@
 
   /* ---------- tiny markdown ---------- */
   function md(t) {
+    t = String(t).replace(/\$\$([\s\S]+?)\$\$/g, "$1").replace(/\$([^$\n]*[=+\-×÷^\\][^$\n]*)\$/g, "$1")
+      .replace(/\\times/g, "×").replace(/\\div/g, "÷").replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, "$1/$2");
     let h = esc(t).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
     let out = "", inList = false;
     for (const l of h.split("\n")) {
@@ -432,7 +434,7 @@
       <div class="ma-cmpbar" id="maCmp"><span id="maCmpText"></span><span><button class="ma-btn pri" data-act="cmp-go">Compare</button> <button class="ma-btn" data-act="cmp-clear">Clear</button></span></div>
       <div class="ma-preview" id="maPreview"><img alt=""><span>Photo attached</span><button class="ma-btn" data-act="img-remove">Remove</button></div>
       <form class="ma-form" id="maForm">
-        <button type="button" class="ma-attach" data-act="attach" title="Attach a crop photo" aria-label="Attach photo">📷</button>
+        <button type="button" class="ma-attach" data-act="attach" title="Attach a crop photo" aria-label="Attach photo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.2h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg></button>
         <input type="file" accept="image/*" id="maFile" hidden>
         <textarea id="maInput" rows="1" placeholder="Ask in English, Kiswahili or Sheng..." aria-label="Message"></textarea>
         <button class="ma-send" id="maSend" type="submit" aria-label="Send">➤</button>

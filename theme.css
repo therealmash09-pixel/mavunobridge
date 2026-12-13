@@ -280,3 +280,10 @@ html[data-theme="dark"] .ma-table th{background:#1f2f24;color:#bfe0b5}
 html[data-theme="dark"] .ma-table th,html[data-theme="dark"] .ma-table td{border-color:#2b4733}
 html[data-theme="dark"] .ma-ok{color:#7fd28f}
 html[data-theme="dark"] .ma-err{color:#ff9a90}
+
+/* v8: camera + cart icons follow the mode */
+.ma-attach{color:#315b36}
+.ma-attach svg{display:block;margin:auto}
+html[data-theme="dark"] .ma-attach{color:#8fc07e}
+.cart-button svg{color:#315b36}
+html[data-theme="dark"] .cart-button svg{color:#8fc07e}
