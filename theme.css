@@ -126,3 +126,78 @@ html[data-theme="dark"] .sa-chat-bot { background: var(--surface-soft); color: v
 
 /* pages added later (settings, top sellers) use vars, so only photos need a tweak */
 html[data-theme="dark"] img:not(.no-dim) { filter: brightness(.92); }
+
+/* ===== Dark mode for every page (v2) =====
+   Many inner pages used fixed white colours instead of the shared colour variables.
+   These rules put them on the dark surfaces and make text readable. */
+/* Live background, dark version: soft green glows drifting on a deep green-black base */
+html[data-theme="dark"] .pm-ambient { background: radial-gradient(120% 80% at 50% 0%, #14241a 0%, #0e1510 60%, #0a100c 100%); }
+html[data-theme="dark"] .pm-orb { mix-blend-mode: screen; }
+html[data-theme="dark"] .pm-orb.o1 { background: radial-gradient(circle, rgba(86, 160, 100, 0.34), transparent 68%); }
+html[data-theme="dark"] .pm-orb.o2 { background: radial-gradient(circle, rgba(140, 170, 80, 0.20), transparent 68%); }
+html[data-theme="dark"] .pm-orb.o3 { background: radial-gradient(circle, rgba(60, 130, 90, 0.26), transparent 70%); }
+html[data-theme="dark"] .sa-crop-group { color: #a9bba6 !important; }
+html[data-theme="dark"] .error-page p, html[data-theme="dark"] body > p { color: var(--ink-soft); }
+html[data-theme="dark"] .skip-link, html[data-theme="dark"] .sa-skip, html[data-theme="dark"] .mb-back-top { background: var(--surface) !important; color: var(--ink) !important; border-color: var(--line-strong) !important; }
+
+/* page banners and hero blocks */
+html[data-theme="dark"] .page-hero,
+html[data-theme="dark"] .sa-hero { background: linear-gradient(160deg, #162419, #0e1510) !important; }
+html[data-theme="dark"] .page-hero h1, html[data-theme="dark"] .page-hero h2, html[data-theme="dark"] .sa-hero h1, html[data-theme="dark"] .sa-hero h2 { color: var(--ink) !important; }
+html[data-theme="dark"] .page-hero p, html[data-theme="dark"] .sa-hero p, html[data-theme="dark"] .sa-hero li, html[data-theme="dark"] .sa-hero span { color: var(--ink-soft) !important; }
+html[data-theme="dark"] .page-hero .eyebrow, html[data-theme="dark"] .sa-hero .sa-eyebrow { color: #8fc07e !important; }
+html[data-theme="dark"] .demo-label { background: var(--surface-soft) !important; color: var(--ink-soft) !important; border-color: var(--line-strong) !important; }
+
+/* cards, boxes, panels */
+html[data-theme="dark"] .hero-stats,
+html[data-theme="dark"] .card,
+html[data-theme="dark"] details,
+html[data-theme="dark"] .key-box,
+html[data-theme="dark"] .warn-box,
+html[data-theme="dark"] .messenger,
+html[data-theme="dark"] .conversation-header,
+html[data-theme="dark"] .message-list,
+html[data-theme="dark"] .message-compose,
+html[data-theme="dark"] .sa-demo-notice,
+html[data-theme="dark"] .sa-art-card,
+html[data-theme="dark"] .sa-symptom-field,
+html[data-theme="dark"] .sa-empty-report,
+html[data-theme="dark"] .sa-assistant-reminder,
+html[data-theme="dark"] .sa-bottom-cta,
+html[data-theme="dark"] .terms-agree,
+html[data-theme="dark"] .category-card { background: var(--surface) !important; border-color: var(--line) !important; color: var(--ink) !important; }
+html[data-theme="dark"] .key-box { border-left-color: #6fa65f !important; }
+html[data-theme="dark"] .warn-box { background: #2a2314 !important; border-color: #5a4a1e !important; }
+html[data-theme="dark"] .hero-stats strong, html[data-theme="dark"] .hero-stats span,
+html[data-theme="dark"] .key-box *, html[data-theme="dark"] .warn-box *,
+html[data-theme="dark"] .messenger h3, html[data-theme="dark"] .messenger p, html[data-theme="dark"] .messenger strong, html[data-theme="dark"] .messenger span,
+html[data-theme="dark"] .sa-art-card *, html[data-theme="dark"] .sa-demo-notice, html[data-theme="dark"] .sa-symptom-field legend,
+html[data-theme="dark"] .sa-symptom-field span, html[data-theme="dark"] .sa-empty-report *, html[data-theme="dark"] .sa-assistant-reminder *,
+html[data-theme="dark"] .sa-bottom-cta h2, html[data-theme="dark"] .sa-bottom-cta p,
+html[data-theme="dark"] details summary, html[data-theme="dark"] details p, html[data-theme="dark"] details li, html[data-theme="dark"] details em,
+html[data-theme="dark"] .card * { color: var(--ink) !important; }
+html[data-theme="dark"] .hero-stats span, html[data-theme="dark"] .messenger .muted, html[data-theme="dark"] .message-empty { color: var(--muted) !important; }
+html[data-theme="dark"] .category-card .cat-name { color: #fff !important; }
+html[data-theme="dark"] .sa-symptom-chip, html[data-theme="dark"] .sa-chip, html[data-theme="dark"] .sa-button-secondary, html[data-theme="dark"] .sa-assistant-avatar,
+html[data-theme="dark"] .button-light, html[data-theme="dark"] .google-btn { background: var(--surface-soft) !important; color: var(--ink) !important; border-color: var(--line-strong) !important; }
+html[data-theme="dark"] .button.primary, html[data-theme="dark"] a.button.primary { background: #3f7a4a !important; color: #fff !important; border-color: #3f7a4a !important; }
+
+/* forms and text inside them */
+html[data-theme="dark"] input, html[data-theme="dark"] textarea, html[data-theme="dark"] select { background: #101a13 !important; color: var(--ink) !important; border-color: var(--line-strong) !important; }
+html[data-theme="dark"] input::placeholder, html[data-theme="dark"] textarea::placeholder { color: var(--muted) !important; }
+html[data-theme="dark"] label, html[data-theme="dark"] .auth-label, html[data-theme="dark"] legend { color: var(--ink-soft) !important; }
+
+/* login / sign-up page */
+html[data-theme="dark"] .auth-card, html[data-theme="dark"] .auth-panel { background: var(--surface) !important; }
+html[data-theme="dark"] .auth-visual h1, html[data-theme="dark"] .auth-visual p, html[data-theme="dark"] .auth-visual span, html[data-theme="dark"] .auth-visual .eyebrow { color: #f1f7ee !important; }
+html[data-theme="dark"] .terms-agree, html[data-theme="dark"] .terms-agree * { color: var(--ink-soft) !important; }
+
+/* long reading pages (terms, privacy, help, rules...) */
+html[data-theme="dark"] main a:not(.button):not(.outline-btn):not(.primary-btn), html[data-theme="dark"] .legal a, html[data-theme="dark"] article a { color: #8fc07e; }
+html[data-theme="dark"] main h1, html[data-theme="dark"] main h2, html[data-theme="dark"] main h3 { color: var(--ink); }
+html[data-theme="dark"] main p, html[data-theme="dark"] main li { color: var(--ink-soft); }
+html[data-theme="dark"] .footer-rights, html[data-theme="dark"] .site-footer * { color: var(--muted); }
+html[data-theme="dark"] .od-status, html[data-theme="dark"] .ml-status { color: #f0a49a; }
+/* let the live background show through in dark mode too */
+html[data-theme="dark"] { background: #0e1510; }
+html[data-theme="dark"] body, html[data-theme="dark"] body:has(.sa-main) { background: transparent !important; }
