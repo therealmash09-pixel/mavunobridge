@@ -53,6 +53,26 @@
     </div>
 
     <section id="acctSignedIn" hidden>
+      <h2 id="profile">Your profile</h2>
+      <form class="box" id="prForm">
+        <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+          <span id="prAvatar"></span>
+          <div>
+            <input id="prFile" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+            <button type="button" id="prPick" class="primary-btn">Change photo</button>
+            <button type="button" id="prRemove" class="primary-btn" style="background:transparent;color:inherit;border:1px solid currentColor">Remove</button>
+            <p class="muted" style="margin:6px 0 0">JPG, PNG or WebP. It is cropped to a square.</p>
+          </div>
+        </div>
+        <label for="prUser">Username</label>
+        <input id="prUser" type="text" maxlength="20" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="e.g. mama_mboga">
+        <p class="muted" id="prUserHint" style="margin:4px 0 0">3 to 20 letters, numbers, _ or . This is how people find and invite you.</p>
+        <label for="prBio">Short bio (optional)</label>
+        <textarea id="prBio" maxlength="150" rows="3" style="width:100%;box-sizing:border-box" placeholder="What you grow or buy, and where."></textarea>
+        <button type="submit" id="prSave" class="primary-btn">Save profile</button>
+        <div id="prMsg" class="msg" role="status" aria-live="polite"></div>
+      </form>
+
       <h2>Your information</h2>
       <div class="box" id="acctInfo"><p class="muted">Loading your details...</p></div>
 
@@ -109,6 +129,8 @@
   <script src="supabase-config.js"></script>
   <script src="mb-db.js?v=25"></script>
   <script src="analytics.js?v=1" defer></script>
+  <script src="avatar.js?v=1" defer></script>
+  <script src="profile-card.js?v=1" defer></script>
   <script src="account.js?v=2"></script>
   <script src="premium.js?v=1" defer></script>
 </body>

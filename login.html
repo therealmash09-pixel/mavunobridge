@@ -63,6 +63,7 @@
   </header>
   <script src="site-nav.js?v=1"></script>
   <script src="roles.js?v=1" defer></script>
+  <script src="avatar.js?v=1" defer></script>
 
   <main class="auth-layout">
 
@@ -153,6 +154,23 @@
               autocomplete="name"
               required
             >
+          </label>
+
+          <label class="auth-label" id="usernameField">
+            Username
+            <input
+              id="loginUsername"
+              type="text"
+              maxlength="20"
+              placeholder="e.g. mama_mboga"
+              autocomplete="username"
+              autocapitalize="none"
+              spellcheck="false"
+              required
+            >
+            <small id="usernameHint" style="display:block;margin-top:4px;opacity:.8">
+              3 to 20 letters, numbers, _ or . People find you by this name.
+            </small>
           </label>
 
           <label class="auth-label">

@@ -45,6 +45,9 @@ const emailInput = loginEl("#loginEmail");
 const passwordInput = loginEl("#loginPassword");
 const roleInput = loginEl("#loginRole");
 const nameField = loginEl("#nameField");
+const usernameInput = loginEl("#loginUsername");
+const usernameField = loginEl("#usernameField");
+const usernameHint = loginEl("#usernameHint");
 const roleField = loginEl("#roleField");
 const heading = loginEl("#authHeading");
 const subtitle = loginEl("#authSubtitle");
@@ -83,6 +86,9 @@ function setMode(signUp) {
     : "Sign in to continue to MavunoBridge.";
 
   nameField.hidden = !signUp;
+  usernameField.hidden = !signUp;
+  usernameInput.required = signUp;
+  usernameInput.disabled = !signUp;
   roleField.hidden = !signUp;
   const forgotBtn = document.getElementById("forgotPassword");
   if (forgotBtn) forgotBtn.hidden = signUp;
@@ -287,6 +293,19 @@ async function handleAuthentication(event) {
         return;
       }
 
+      const username = usernameInput.value.trim().replace(/^@/, "").toLowerCase();
+      if (!/^[a-z0-9_][a-z0-9_.]{1,18}[a-z0-9_]$/.test(username)) {
+        showNotice("Username must be 3 to 20 letters, numbers, _ or . and cannot start or end with a dot.");
+        return;
+      }
+      try {
+        const free = await authClient.rpc("username_available", { p_username: username });
+        if (!free.error && free.data === false) {
+          showNotice("That username is taken or not allowed. Please try another one.");
+          return;
+        }
+      } catch (checkError) { /* the check is skipped if the database step has not been run yet */ }
+
       const { data, error } = await authClient.auth.signUp({
         email,
         password,
@@ -294,6 +313,7 @@ async function handleAuthentication(event) {
           emailRedirectTo: VERIFY_REDIRECT,
           data: {
             full_name: name,
+            username: username,
             role: role,
             terms_accepted_at: new Date().toISOString(),
             terms_version: TERMS_VERSION
