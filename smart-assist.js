@@ -1048,7 +1048,7 @@
     if (!report) {
       output.innerHTML = `
         <div class="sa-empty-report">
-          <span class="sa-empty-icon" aria-hidden="true">📋</span>
+          <span class="sa-empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><rect x="5" y="4.5" width="14" height="16.5" rx="2.5"/><path d="M9 4.5V3.5h6v1M9 11h6M9 15h4"/></svg></span>
           <h3>${escapeHTML(tr("noReport"))}</h3>
           <p>${escapeHTML(tr("noReportHint"))}</p>
         </div>

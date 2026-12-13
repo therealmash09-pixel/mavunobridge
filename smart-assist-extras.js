@@ -235,7 +235,7 @@
     bar.className = 'mb-tts';
     bar.dataset.state = 'idle';
     bar.innerHTML =
-      '<button type="button" class="mb-tts-read">🔊 Read Answer</button>' +
+      '<button type="button" class="mb-tts-read"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg> Read Answer</button>' +
       '<button type="button" class="mb-tts-pause">⏸ Pause</button>' +
       '<button type="button" class="mb-tts-resume">▶ Resume</button>' +
       '<button type="button" class="mb-tts-stop">⏹ Stop</button>';

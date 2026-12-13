@@ -666,10 +666,10 @@
   widget.setAttribute("aria-label", "MavunoBridge tour assistant");
   widget.innerHTML = `
     <header class="mb-guide-header">
-      <div class="mb-guide-brand"><span class="mb-guide-mark" aria-hidden="true">🌱</span><span id="mb-guide-brand-text">MavunoBridge Guide</span></div>
+      <div class="mb-guide-brand"><span class="mb-guide-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><path d="M12 21v-9"/><path d="M12 12c0-4 2.6-6.4 7-6.4 0 4.2-2.6 6.4-7 6.4z"/><path d="M12 14.5c0-3-2-4.9-5.6-4.9 0 3.2 2 4.9 5.6 4.9z"/></svg></span><span id="mb-guide-brand-text">MavunoBridge Guide</span></div>
       <div class="mb-guide-header-actions">
         <button type="button" class="mb-guide-icon-button" id="mb-guide-stop" title="Stop speaking" aria-label="Stop speaking">■</button>
-        <button type="button" class="mb-guide-icon-button" id="mb-guide-settings-toggle" title="Guide settings" aria-label="Guide settings" aria-expanded="false">⚙</button>
+        <button type="button" class="mb-guide-icon-button" id="mb-guide-settings-toggle" title="Guide settings" aria-label="Guide settings" aria-expanded="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></svg></button>
         <button type="button" class="mb-guide-icon-button" id="mb-guide-minimise" title="Minimise guide" aria-label="Minimise guide">–</button>
         <button type="button" class="mb-guide-icon-button" id="mb-guide-close" title="Close guide" aria-label="Close guide">×</button>
       </div>
@@ -804,7 +804,7 @@
       readyBody: "Use the compass button whenever you need help again.",
       readyTip: "Thanks for exploring MavunoBridge.",
       auto: "Auto-play", reset: "Reset demo",
-      nudge: "👋 New here? Take a quick tour of MavunoBridge."
+      nudge: "New here? Take a quick tour of MavunoBridge."
     },
     sw: {
       start: "Anza tour", next: "Endelea", back: "Rudi", finish: "Maliza",
@@ -816,7 +816,7 @@
       readyBody: "Tumia compass hapa chini kufungua guide tena wakati wowote.",
       readyTip: "Asante kwa kutumia MavunoBridge.",
       auto: "Cheza yenyewe", reset: "Rudisha",
-      nudge: "👋 Mgeni hapa? Fanya tour fupi ya MavunoBridge."
+      nudge: "Mgeni hapa? Fanya tour fupi ya MavunoBridge."
     },
     sheng: {
       start: "Anza tour", next: "Next", back: "Back", finish: "Finish",
@@ -828,7 +828,7 @@
       readyBody: "Gonga compass hapo chini kuopen guide tena wakati wowote.",
       readyTip: "Asante kwa ku-explore MavunoBridge.",
       auto: "Auto-play", reset: "Reset",
-      nudge: "👋 Mgeni? Fanya tour fupi ya MavunoBridge."
+      nudge: "Mgeni? Fanya tour fupi ya MavunoBridge."
     }
   };
 
@@ -1078,9 +1078,9 @@
         goTo("messages.html", "Open Messages", "Fungua Messages", "Open Messages")),
 
       S(["#languageSelect", ".header-actions", "#menuButton"],
-        ["Choose your language", "Switch between Sheng + English, English and Kiswahili. Your guide follows the language you pick.", "You can give the guide a different language in its settings (⚙)."],
-        ["Chagua lugha", "Badilisha kati ya Sheng + English, English na Kiswahili. Mwongozo hufuata lugha unayochagua.", "Unaweza kuweka lugha tofauti kwa guide kwenye mipangilio (⚙)."],
-        ["Chagua language", "Badilisha kati ya Sheng + English, English na Kiswahili. Guide inafuata language unayochagua.", "Unaweza kuweka language tofauti kwa guide kwenye settings (⚙)."]),
+        ["Choose your language", "Switch between Sheng + English, English and Kiswahili. Your guide follows the language you pick.", "You can give the guide a different language in its settings."],
+        ["Chagua lugha", "Badilisha kati ya Sheng + English, English na Kiswahili. Mwongozo hufuata lugha unayochagua.", "Unaweza kuweka lugha tofauti kwa guide kwenye mipangilio."],
+        ["Chagua language", "Badilisha kati ya Sheng + English, English na Kiswahili. Guide inafuata language unayochagua.", "Unaweza kuweka language tofauti kwa guide kwenye settings."]),
 
       S([".feature-strip article:nth-child(3)", ".feature-strip"],
         ["Group buying", "Explore ways buyers can coordinate larger produce orders. Find it with Smart Assist and SACCO Hub just above the footer.", "Browse products to get started."],
@@ -1682,13 +1682,13 @@
   function celebrate() {
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     if (typeof Element.prototype.animate !== "function") return;
-    const emojis = ["🌽", "🍅", "🥑", "🥕", "🌱", "🍋"];
+    const emojis = ["●", "●", "●", "●", "●", "●"];
     const origin = compass.getBoundingClientRect();
     for (let i = 0; i < 14; i += 1) {
       const piece = document.createElement("span");
       piece.textContent = emojis[i % emojis.length];
       piece.setAttribute("aria-hidden", "true");
-      piece.style.cssText = "position:fixed;z-index:99981;pointer-events:none;font-size:22px;left:" +
+      piece.style.cssText = "position:fixed;z-index:99981;pointer-events:none;font-size:18px;color:#3f7a4a;left:" +
         (origin.left + origin.width / 2) + "px;top:" + (origin.top + origin.height / 2) + "px;";
       document.body.appendChild(piece);
       const dx = (Math.random() - 0.1) * 240;

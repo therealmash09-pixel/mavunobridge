@@ -21,7 +21,7 @@
       if (!target) return;
       const info = cache[id];
       target.textContent = info
-        ? "⭐ " + info.avg.toFixed(1) + "/5 · " + info.count + " review" + (info.count === 1 ? "" : "s") + " from buyers"
+        ? "★ " + info.avg.toFixed(1) + "/5 · " + info.count + " review" + (info.count === 1 ? "" : "s") + " from buyers"
         : "No reviews yet";
     });
   }

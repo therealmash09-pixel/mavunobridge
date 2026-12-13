@@ -134,13 +134,13 @@
     const saved = load(SAVED, []).includes(c.id);
     const loc = [c.town, c.county].filter(Boolean).join(", ");
     const meta = [
-      c.quantity && "📦 " + c.quantity, loc && "📍 " + loc, c.condition && "🌱 " + c.condition,
+      c.quantity && c.quantity, loc && loc, c.condition && c.condition,
       c.sale_type && c.sale_type, c.harvest ? "Harvested " + c.harvest : (c.postedDays != null ? "Posted " + ago(c.postedDays) : ""),
-      c.seller && "👤 " + c.seller
+      c.seller && c.seller
     ].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join("");
     const why = (c.why && c.why.length) ? `<ul class="ma-why">${c.why.map(w => `<li>${esc(w)}</li>`).join("")}</ul>` : "";
     return `<article class="ma-card" data-id="${esc(c.id)}">
-      <div class="ma-img">🌿${c.image ? `<img src="${esc(safeUrl(c.image))}" alt="${esc(c.name)}" loading="lazy" onerror="this.remove()">` : ""}</div>
+      <div class="ma-img"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><path d="M5 19c0-8 5-14 15-14 0 9-5 14-13 14z"/><path d="M5 19c3-5 6-8 10-10"/></svg>${c.image ? `<img src="${esc(safeUrl(c.image))}" alt="${esc(c.name)}" loading="lazy" onerror="this.remove()">` : ""}</div>
       <div class="ma-cb">
         <h4>${esc(c.name)}</h4>
         <div class="ma-price">${money(c.price)} <span>/ ${esc(c.unit || "unit")}</span></div>
@@ -256,7 +256,7 @@
     if (!text) text = "Please look at this photo and help me.";
     clearImage();
     el.input.value = ""; autosize();
-    addMsg({ role: "user", text: img ? text + " 📷" : text });
+    addMsg({ role: "user", text: img ? text + " (photo)" : text });
     await ask(img);
   }
 
@@ -427,7 +427,7 @@
     panel.className = "ma-panel"; panel.setAttribute("role", "dialog"); panel.setAttribute("aria-label", "Mavuno assistant");
     panel.innerHTML = `
       <header class="ma-head"><div class="ma-logo">${LEAF}</div><div class="ma-grow"><h2>Mavuno</h2><small>Marketplace + farm assistant</small></div>
-        <button class="ma-ibtn" data-act="clear" title="Clear conversation" aria-label="Clear conversation">🗑</button>
+        <button class="ma-ibtn" data-act="clear" title="Clear conversation" aria-label="Clear conversation"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg></button>
         <button class="ma-ibtn" data-act="close" title="Close" aria-label="Close">✕</button></header>
       <div class="ma-msgs" id="maMsgs" aria-live="polite"></div>
       <div class="ma-chips" id="maChips"></div>

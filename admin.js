@@ -53,7 +53,7 @@
     var r = await db.rpc("admin_list_reports", { p_status: tab });
     if (r.error) { box.textContent = r.error.message; return; }
     box.textContent = "";
-    if (!r.data.length) { box.appendChild(el("p", "ad-empty", "Nothing here. 🎉")); return; }
+    if (!r.data.length) { box.appendChild(el("p", "ad-empty", "Nothing here.")); return; }
     r.data.forEach(function (x) { box.appendChild(reportCard(x)); });
   }
 

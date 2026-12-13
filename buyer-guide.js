@@ -372,7 +372,7 @@
   const launcher = document.createElement("button");
   launcher.type = "button";
   launcher.className = "mb-guide-launcher";
-  launcher.textContent = "🌱 Buyer + Farmer Guide";
+  launcher.textContent = "Buyer + Farmer Guide";
   launcher.setAttribute("aria-expanded", "false");
   launcher.setAttribute("aria-controls", "mbGuidePanel");
 

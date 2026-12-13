@@ -265,7 +265,7 @@
     if (g.description) card.append(el("p", "", g.description.length > 140 ? g.description.slice(0, 137) + "..." : g.description));
 
     const facts = [];
-    if (g.county) facts.push("📍 " + g.county);
+    if (g.county) facts.push(g.county);
     if (Number(g.monthly_contribution) > 0) facts.push("Saves " + money(g.monthly_contribution) + " / month");
     facts.push("Loan interest " + Number(g.loan_interest_pct) + "%");
     card.append(el("p", "sc-small", facts.join(" · ")));

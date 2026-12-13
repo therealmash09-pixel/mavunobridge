@@ -10,10 +10,10 @@
   const USER_KEY = "mavunobridge_demo_user_v1";
 
   const ROLES = [
-    ["farmer", "🌾 Farmer: I sell produce"],
-    ["buyer", "🛒 Buyer: I buy produce"],
-    ["both", "🔁 Both: I buy and sell"],
-    ["service_provider", "🚜 Service provider: I offer farm services"]
+    ["farmer", "Farmer: I sell produce"],
+    ["buyer", "Buyer: I buy produce"],
+    ["both", "Both: I buy and sell"],
+    ["service_provider", "Service provider: I offer farm services"]
   ];
 
   let googleInProgress = false;
@@ -171,7 +171,7 @@
       `;
 
       const heading = document.createElement("h2");
-      heading.textContent = "Karibu MavunoBridge! 🌱";
+      heading.textContent = "Karibu MavunoBridge!";
 
       heading.style.cssText = `
         margin:0 0 8px;

@@ -797,7 +797,7 @@
     panel.className = "mt-panel";
     panel.innerHTML = `
       <div class="mt-head">
-        <h3>📈 Live market trends</h3>
+        <h3>Live market trends</h3>
         <p>Typical prices and weekly changes, worked out from real listings on MavunoBridge. Listings priced far above the market are flagged.</p>
       </div>
       <div class="mt-grid" id="mtTrendCards"><p class="mt-empty">Loading market prices...</p></div>
@@ -1081,7 +1081,7 @@
 
       const location = document.createElement("p");
       location.className = "location";
-      location.textContent = `📍 ${[item.town, item.county].filter(Boolean).join(", ")}`;
+      location.textContent = `${[item.town, item.county].filter(Boolean).join(", ")}`;
 
       const profileStatus = document.createElement("p");
       profileStatus.className = "seller-trust-note";
@@ -1095,7 +1095,7 @@
       const localReviews = getLocalArray(STORAGE.demoReviews).filter(review => review.productId === item.id);
       if (localReviews.length) {
         const average = localReviews.reduce((sum, review) => sum + Number(review.rating || 0), 0) / localReviews.length;
-        reviewSummary.textContent = `⭐ ${average.toFixed(1)}/5 · ${localReviews.length} delivery note${localReviews.length === 1 ? "" : "s"} saved on this device`;
+        reviewSummary.textContent = `★ ${average.toFixed(1)}/5 · ${localReviews.length} delivery note${localReviews.length === 1 ? "" : "s"} saved on this device`;
       } else {
         reviewSummary.hidden = true;
       }
@@ -2008,70 +2008,70 @@
 
       <div class="mb-innovation-grid">
         <article class="mb-innovation-card">
-          <span class="mb-innovation-icon">🤝</span>
+          <span class="mb-innovation-icon"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.4 2.7-5.6 6-5.6s6 2.2 6 5.6"/><circle cx="17" cy="9" r="2.6"/><path d="M17 14.4c2.5 0 4.4 1.7 4.4 4.6"/></svg></span>
           <h3>Mavuno Pool</h3>
           <p>Record interest in buying inputs together with nearby farmers to explore bulk pricing.</p>
           <button type="button" class="outline-btn" data-mavuno-feature="group-buy">Start a group-buy</button>
         </article>
 
         <article class="mb-innovation-card">
-          <span class="mb-innovation-icon">🌱</span>
+          <span class="mb-innovation-icon"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><path d="M12 21v-9"/><path d="M12 12c0-4 2.6-6.4 7-6.4 0 4.2-2.6 6.4-7 6.4z"/><path d="M12 14.5c0-3-2-4.9-5.6-4.9 0 3.2 2 4.9 5.6 4.9z"/></svg></span>
           <h3>AgriBundle Builder</h3>
           <p>Find starter bundles and coordinate seed, planting guide and input needs from one listing.</p>
           <button type="button" class="outline-btn" data-mavuno-feature="bundle">Explore input bundles</button>
         </article>
 
         <article class="mb-innovation-card">
-          <span class="mb-innovation-icon">🗓️</span>
+          <span class="mb-innovation-icon"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span>
           <h3>HarvestLink</h3>
           <p>Register a local pre-order interest for a crop, quantity and expected harvest date.</p>
           <button type="button" class="outline-btn" data-mavuno-feature="preorder">Plan a pre-order</button>
         </article>
 
         <article class="mb-innovation-card">
-          <span class="mb-innovation-icon">🚚</span>
+          <span class="mb-innovation-icon"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><path d="M2.5 6.5h11v10h-11zM13.5 10h4l3 3v3.5h-7"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg></span>
           <h3>FreshRoute</h3>
           <p>Capture a delivery-quote request with destination and quantity. No fake ETA or fee is shown.</p>
           <button type="button" class="outline-btn" data-mavuno-feature="delivery">Request a quote</button>
         </article>
 
         <article class="mb-innovation-card">
-          <span class="mb-innovation-icon">🧾</span>
+          <span class="mb-innovation-icon"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><path d="M6 3h12v18l-2.4-1.6L13.2 21 12 20l-1.2 1-2.4-1.6L6 21z"/><path d="M9 8h6M9 12h6"/></svg></span>
           <h3>FarmProof notes</h3>
           <p>Keep a private delivery note and rating on this device. For public seller ratings, review a completed order.</p>
           <button type="button" class="outline-btn" data-mavuno-feature="review">Add a delivery note</button>
         </article>
 
         <article class="mb-innovation-card">
-          <span class="mb-innovation-icon">👩🏽‍🌾</span>
+          <span class="mb-innovation-icon"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c0-4 3.4-6.4 7.5-6.4s7.5 2.4 7.5 6.4"/></svg></span>
           <h3>County Grower Circles</h3>
           <p>Save your county and crop interests to model local groups for crop advice, transport and buyer leads.</p>
           <button type="button" class="outline-btn" data-mavuno-feature="circle">Join a local circle</button>
         </article>
 
         <article class="mb-innovation-card">
-          <span class="mb-innovation-icon">🌦️</span>
+          <span class="mb-innovation-icon"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><path d="M7 18h9.5a3.5 3.5 0 0 0 .4-7 5 5 0 0 0-9.6 1.2A3 3 0 0 0 7 18z"/><path d="M5 7 4 5.5M9 4.5 8.6 3"/></svg></span>
           <h3>Planting Watch</h3>
           <p>Save county and crop alert preferences. Live SMS or WhatsApp alerts are not connected yet.</p>
           <button type="button" class="outline-btn" data-mavuno-feature="alerts">Set alert preferences</button>
         </article>
 
         <article class="mb-innovation-card">
-          <span class="mb-innovation-icon">📚</span>
+          <span class="mb-innovation-icon"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20"/></svg></span>
           <h3>Mavuno Learn</h3>
           <p>Explore bite-sized lessons on nursery preparation, safe pest checks and post-harvest handling.</p>
           <button type="button" class="outline-btn" data-mavuno-feature="learn">Open mini lessons</button>
         </article>
 
         <article class="mb-innovation-card">
-          <span class="mb-innovation-icon">🧑🏽‍🌾</span>
+          <span class="mb-innovation-icon"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c0-4 3.4-6.4 7.5-6.4s7.5 2.4 7.5 6.4"/></svg></span>
           <h3>Ask an agronomy question</h3>
           <p>Use Smart Assist to organise a crop or livestock question before consulting a local extension officer.</p>
           <a class="outline-btn" href="smart-assist.html">Open Smart Assist</a>
         </article>
 
         <article class="mb-innovation-card">
-          <span class="mb-innovation-icon">🧪</span>
+          <span class="mb-innovation-icon"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/></svg></span>
           <h3>Soil-test match</h3>
           <p>Find soil-testing service listings and ask the provider what the test covers.</p>
           <button type="button" class="outline-btn" data-mavuno-feature="soil-test">Find soil testing</button>
