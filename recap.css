@@ -48,3 +48,6 @@
 .rc-btn.alt { background: transparent; color: #cfe6c6; border: 1px solid rgba(207,230,198,.5); margin-left: 8px; text-decoration: none; display: inline-block; }
 .rc-hint { text-align: center; color: #6b7a6c; font-size: .8rem; margin: 10px 0 0; }
 @media (prefers-reduced-motion: reduce) { .rc-slide { animation: none; } .rc-bar i { transition: none; } }
+
+html.rc-embed header.topbar, html.rc-embed .rc-tabs { display: none !important; }
+html.rc-embed .rc-wrap { padding-top: 16px; }

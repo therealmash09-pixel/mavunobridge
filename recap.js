@@ -8,7 +8,11 @@
   const SLIDE_MS = 6000;
   const NAMES = { week: "week", month: "month", year: "year" };
 
-  let period = "week", data = null, slides = [], idx = 0, timer = 0, startAt = 0, elapsed = 0, held = false;
+  const qs = new URLSearchParams(location.search);
+  if (qs.get("embed") === "1") document.documentElement.classList.add("rc-embed");
+  let period = ["week", "month", "year"].includes(qs.get("p")) ? qs.get("p") : "week";
+  if (period !== "week") document.querySelectorAll("#rcTabs button").forEach(x => x.setAttribute("aria-selected", String(x.dataset.p === period)));
+  let data = null, slides = [], idx = 0, timer = 0, startAt = 0, elapsed = 0, held = false;
 
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
   const initials = n => String(n || "?").trim().split(/\s+/).slice(0, 2).map(w => w.charAt(0).toUpperCase()).join("") || "?";
