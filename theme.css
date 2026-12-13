@@ -295,3 +295,20 @@ html[data-theme="dark"] .cart-button svg{color:#8fc07e}
 .sa-hero-art .sa-art-card strong{color:#fff !important}
 .sa-hero-art .sa-art-card small{color:rgba(255,255,255,.82) !important}
 .sa-art-symbol{display:grid;place-items:center;color:#8fd0a0 !important}
+
+/* v10: Smart Assist question box: one wide row, label hidden */
+.sa-sr-only{position:absolute !important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.sa-chat-form{display:flex !important;flex-direction:row !important;align-items:center !important;gap:10px}
+.sa-chat-form #saQuestionInput{flex:1 1 auto !important;width:auto !important;min-width:0 !important;min-height:46px !important;height:46px;max-height:140px;resize:none;padding:12px 14px;line-height:1.35}
+.sa-chat-form .sa-button{flex:0 0 auto !important;align-self:center;min-height:46px;padding:0 22px}
+
+/* v11: Account page boxes and form in dark */
+html[data-theme="dark"] .box{background:#18241c !important;border-color:#2b4733 !important;color:#e6eee3 !important}
+html[data-theme="dark"] .box .muted,html[data-theme="dark"] .box small{color:#9bb09a !important}
+html[data-theme="dark"] .box label{color:#cfe0cb !important}
+html[data-theme="dark"] .box input,html[data-theme="dark"] .box textarea,html[data-theme="dark"] .box select{background:#0e1510 !important;border:1px solid #33503a !important;color:#e6eee3 !important;border-radius:12px;padding:10px 12px;font:inherit}
+html[data-theme="dark"] .box input::placeholder,html[data-theme="dark"] .box textarea::placeholder{color:#7f947f}
+html[data-theme="dark"] .box .primary-btn{background:#3f7a4a;color:#fff;border-color:#3f7a4a}
+html[data-theme="dark"] .box #prRemove{background:transparent !important;color:#cfe0cb !important;border:1px solid #4a6a50 !important}
+html[data-theme="dark"] .box .msg.ok{color:#7fd28f}html[data-theme="dark"] .box .msg.err{color:#ff9a90}
+.box textarea{width:100%;box-sizing:border-box;font:inherit;padding:10px 12px;border-radius:12px}
