@@ -17,11 +17,12 @@
 
   function valid(r) { return NAMES[r] ? r : null; }
   function read() {
-    try { const u = JSON.parse(localStorage.getItem(USER)); if (u && !u.name) return null; } catch (e) { return null; }
-    let r = null;
-    try { r = valid(JSON.parse(localStorage.getItem(USER)).role); } catch (e) { /* ignore */ }
-    if (!r) { try { r = valid(localStorage.getItem(KEY)); } catch (e) { /* ignore */ } }
-    return r;
+    let u = null;
+    try { u = JSON.parse(localStorage.getItem(USER)); } catch (e) { return null; }
+    if (!u || !u.name) return null;
+    let r = null; // the role saved from the real profile wins; the sign-in form's guess is only a fallback
+    try { r = valid(localStorage.getItem(KEY)); } catch (e) { /* ignore */ }
+    return r || valid(u.role);
   }
   let role = read();
 
@@ -87,15 +88,21 @@
     }
   }
 
-  async function refresh() { // learn the real role from the profile once, then remember it on this device
-    const db = window.mavunoDb; if (!db || !db.auth) return;
+  async function refresh(tries) { // learn the real role from the profile, remember it, and fix the guess saved at sign-in
+    const db = window.mavunoDb;
+    if (!db || !db.auth) { if ((tries || 0) < 25) setTimeout(() => refresh((tries || 0) + 1), 400); return; }
     try {
       const { data } = await db.auth.getSession(); const id = data && data.session && data.session.user && data.session.user.id;
       if (!id) return;
       const res = await db.from("profiles").select("role").eq("id", id).maybeSingle();
       const r = valid(res && res.data && res.data.role);
-      if (r && r !== role) { role = r; try { localStorage.setItem(KEY, r); } catch (e) { /* ignore */ } apply(); }
-      else if (r) { try { localStorage.setItem(KEY, r); } catch (e) { /* ignore */ } }
+      if (!r) return;
+      try {
+        localStorage.setItem(KEY, r);
+        const u = JSON.parse(localStorage.getItem(USER));
+        if (u && u.role !== r) { u.role = r; localStorage.setItem(USER, JSON.stringify(u)); }
+      } catch (e) { /* ignore */ }
+      if (r !== role) { role = r; apply(); }
     } catch (e) { /* keep what we have */ }
   }
 
