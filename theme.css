@@ -214,3 +214,29 @@ html[data-theme="dark"] #mbConsent a { color:#8fc07e !important; }
 html[data-theme="dark"] #mbConsent .c, html[data-theme="dark"] #mbConsent .n { background:#1f2f24 !important; color:#e6eee3 !important; border-color:#33503a !important; }
 html[data-theme="dark"] #mbConsent .y { background:#3f7a4a !important; color:#fff !important; border-color:#3f7a4a !important; }
 html[data-theme="dark"] #mbConsent span { color:#b9c9b6 !important; }
+
+/* v4: every secondary listing button looks the same in dark */
+html[data-theme="dark"] .listing-grid .card-actions > button:not(.primary),
+html[data-theme="dark"] .listing-grid .card-actions > a:not(.report-link):not(.whatsapp-link) {
+  background:#1f2f24 !important; border-color:#33503a !important; color:#bfe0b5 !important;
+}
+html[data-theme="dark"] .listing-grid .card-actions > button:not(.primary):hover,
+html[data-theme="dark"] .listing-grid .card-actions > a:not(.report-link):hover {
+  background:#2a4132 !important; border-color:#4f7a58 !important;
+}
+
+/* v5: accent colours for secondary listing buttons (dark) */
+html[data-theme="dark"] .listing-grid .card-actions > button:not(.primary):not(.mb-action-button),
+html[data-theme="dark"] .listing-grid .card-actions > a:not(.report-link):not(.whatsapp-link) {
+  background:rgba(232,176,76,.10) !important; border-color:rgba(232,176,76,.55) !important; color:#f0c987 !important;
+}
+html[data-theme="dark"] .listing-grid .card-actions > button:not(.primary):not(.mb-action-button):hover,
+html[data-theme="dark"] .listing-grid .card-actions > a:not(.report-link):not(.whatsapp-link):hover {
+  background:rgba(232,176,76,.22) !important; border-color:#e8b04c !important; color:#ffe2ad !important;
+}
+html[data-theme="dark"] .listing-grid .card-actions > .mb-action-button {
+  background:rgba(94,196,214,.09) !important; border-color:rgba(94,196,214,.45) !important; color:#9fdbe6 !important;
+}
+html[data-theme="dark"] .listing-grid .card-actions > .mb-action-button:hover {
+  background:rgba(94,196,214,.20) !important; border-color:#5ec4d6 !important; color:#d4f3f8 !important;
+}
