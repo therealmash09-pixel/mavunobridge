@@ -2003,6 +2003,13 @@
     $("#downloadReportButton")?.addEventListener("click", downloadReport);
     $("#printReportButton")?.addEventListener("click", printReport);
 
+    $("#saQuestionInput")?.addEventListener("keydown", event => {
+      if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+        event.preventDefault();
+        $("#saQuestionForm")?.requestSubmit();
+      }
+    });
+
     $("#saQuestionForm")?.addEventListener("submit", event => {
       event.preventDefault();
       askAssistant($("#saQuestionInput")?.value || "");
