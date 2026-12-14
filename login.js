@@ -3,8 +3,8 @@
 
 const LOGIN_USER_KEY = "mavunobridge_demo_user_v1";
 
-const VERIFY_REDIRECT =
-  "https://therealmash09-pixel.github.io/mavunobridge/login.html";
+// Follows whichever address the site is on (GitHub Pages now, Vercel later).
+const VERIFY_REDIRECT = new URL("login.html", window.location.href).href;
 
 const loginEl = (selector) => document.querySelector(selector);
 
