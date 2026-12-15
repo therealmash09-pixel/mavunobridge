@@ -1257,7 +1257,7 @@
         shareButton.textContent = "Share";
         shareButton.addEventListener("click", async () => {
           const text = (item.name || "Produce") + " on MavunoBridge";
-          const url = location.origin + location.pathname;
+          const url = location.origin + location.pathname + "?listing=" + encodeURIComponent(item.id);
           try {
             if (navigator.share) { await navigator.share({ title: text, text: text, url: url }); return; }
           } catch (e) { return; }
