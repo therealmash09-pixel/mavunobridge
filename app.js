@@ -963,6 +963,11 @@
     const saleType = $("#saleFilter")?.value || "All";
     const fairFilter = $("#fairPriceFilter")?.value || "All";
     const sort = $("#sortFilter")?.value || "recommended";
+    const priceMin = parseFloat($("#priceMin")?.value);
+    const priceMax = parseFloat($("#priceMax")?.value);
+    const minQty = parseFloat($("#minQty")?.value);
+    const verifiedOnly = Boolean($("#verifiedFilter")?.checked);
+    const quantityOf = item => { const n = parseFloat(String(item.qty || "").replace(/,/g, "")); return Number.isFinite(n) ? n : null; };
 
     const results = listings.filter(item => {
       const searchText = [item.name, item.category, item.county, item.town, item.seller, item.description, item.condition].join(" ").toLowerCase();
@@ -971,7 +976,10 @@
       const saleMatches = saleType === "All" || item.sale === saleType || item.sale === "Both";
       const fairMatches = fairFilter === "All" || getFairPrice(item).status === fairFilter;
       const searchMatches = !search || searchText.includes(search);
-      return categoryMatches && countyMatches && saleMatches && fairMatches && searchMatches;
+      const priceMatches = (!Number.isFinite(priceMin) || Number(item.price) >= priceMin) && (!Number.isFinite(priceMax) || Number(item.price) <= priceMax);
+      const verifiedMatches = !verifiedOnly || Boolean(item.verified);
+      const qtyMatches = !Number.isFinite(minQty) || (quantityOf(item) !== null && quantityOf(item) >= minQty);
+      return categoryMatches && countyMatches && saleMatches && fairMatches && searchMatches && priceMatches && verifiedMatches && qtyMatches;
     });
 
     if (sort === "newest") results.sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
@@ -1932,9 +1940,12 @@
     if ($("#saleFilter")) $("#saleFilter").value = "All";
     if ($("#fairPriceFilter")) $("#fairPriceFilter").value = "All";
     if ($("#sortFilter")) $("#sortFilter").value = "recommended";
+    ["priceMin", "priceMax", "minQty"].forEach(id => { if ($("#" + id)) $("#" + id).value = ""; });
+    if ($("#verifiedFilter")) $("#verifiedFilter").checked = false;
     updateHint();
     renderCategories();
     renderListings();
+    document.dispatchEvent(new CustomEvent("mb-filters-changed"));
   }
 
   /* =========================================================
@@ -2857,9 +2868,9 @@
       event => selectCategory(event.target.value || "All")
     );
 
-    ["searchInput", "locationFilter", "saleFilter", "fairPriceFilter", "sortFilter"].forEach(id => {
+    ["searchInput", "locationFilter", "saleFilter", "fairPriceFilter", "sortFilter", "priceMin", "priceMax", "minQty", "verifiedFilter"].forEach(id => {
       document.getElementById(id)?.addEventListener(
-        id === "searchInput" ? "input" : "change",
+        ["searchInput", "priceMin", "priceMax", "minQty"].includes(id) ? "input" : "change",
         () => {
           visibleListingLimit = 12;
           renderListings();
@@ -2868,6 +2879,12 @@
     });
 
     $("#clearFiltersButton")?.addEventListener("click", clearFilters);
+    // hooks for filters.js (filter drawer, chips, natural search)
+    window.MBApp = {
+      render() { visibleListingLimit = 12; renderListings(); document.dispatchEvent(new CustomEvent("mb-filters-changed")); },
+      selectCategory(name) { activeCategory = CATEGORY_NAMES.includes(name) ? name : "All"; visibleListingLimit = 12; const f = $("#categoryFilter"); if (f) f.value = activeCategory; renderCategories(); renderListings(); updateHint(); document.dispatchEvent(new CustomEvent("mb-filters-changed")); },
+      clear: clearFilters
+    };
 
     $("#listingGrid")?.addEventListener("click", event => {
       const addButton = event.target.closest("[data-add-cart]");
