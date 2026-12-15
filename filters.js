@@ -57,6 +57,7 @@
     const lo = val("priceMin"), hi = val("priceMax");
     if (lo || hi) out.push({ label: "KSh " + (lo || "0") + (hi ? " – " + hi : "+"), clear() { $("#priceMin").value = ""; $("#priceMax").value = ""; } });
     if (val("minQty")) out.push({ label: "At least " + val("minQty") + " in stock", clear() { $("#minQty").value = ""; } });
+    if (window.MBSaved && window.MBSaved.only()) out.push({ label: "Saved only", clear() { window.MBSaved.setOnly(false); } });
     if ($("#verifiedFilter").checked) out.push({ label: "Verified sellers", clear() { $("#verifiedFilter").checked = false; } });
     return out;
   }

@@ -978,8 +978,9 @@
       const searchMatches = !search || searchText.includes(search);
       const priceMatches = (!Number.isFinite(priceMin) || Number(item.price) >= priceMin) && (!Number.isFinite(priceMax) || Number(item.price) <= priceMax);
       const verifiedMatches = !verifiedOnly || Boolean(item.verified);
+      const savedMatches = !(window.MBSaved && window.MBSaved.only()) || window.MBSaved.has(item.id);
       const qtyMatches = !Number.isFinite(minQty) || (quantityOf(item) !== null && quantityOf(item) >= minQty);
-      return categoryMatches && countyMatches && saleMatches && fairMatches && searchMatches && priceMatches && verifiedMatches && qtyMatches;
+      return categoryMatches && countyMatches && saleMatches && fairMatches && searchMatches && priceMatches && verifiedMatches && qtyMatches && savedMatches;
     });
 
     if (sort === "newest") results.sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
@@ -1309,6 +1310,7 @@
 
     const resultCount = $("#resultCount");
     if (resultCount) resultCount.textContent = t("showing", results.length);
+    document.dispatchEvent(new CustomEvent("mb-listings-rendered", { detail: { total: listings.length } }));
 
     const active = $("#activeCategory");
     if (active) {
@@ -1942,6 +1944,7 @@
     if ($("#sortFilter")) $("#sortFilter").value = "recommended";
     ["priceMin", "priceMax", "minQty"].forEach(id => { if ($("#" + id)) $("#" + id).value = ""; });
     if ($("#verifiedFilter")) $("#verifiedFilter").checked = false;
+    if (window.MBSaved) window.MBSaved.setOnly(false);
     updateHint();
     renderCategories();
     renderListings();
@@ -2883,7 +2886,16 @@
     window.MBApp = {
       render() { visibleListingLimit = 12; renderListings(); document.dispatchEvent(new CustomEvent("mb-filters-changed")); },
       selectCategory(name) { activeCategory = CATEGORY_NAMES.includes(name) ? name : "All"; visibleListingLimit = 12; const f = $("#categoryFilter"); if (f) f.value = activeCategory; renderCategories(); renderListings(); updateHint(); document.dispatchEvent(new CustomEvent("mb-filters-changed")); },
-      clear: clearFilters
+      clear: clearFilters,
+      listings: () => listings.slice(),
+      fair: getFairPrice,
+      photo: item => (Array.isArray(item.images) && item.images[0]) || item.image || categoryImage(item),
+      showListing(id) {
+        const results = getFilteredListings();
+        const i = results.findIndex(x => x.id === id);
+        if (i >= visibleListingLimit) { visibleListingLimit = i + 1; renderListings(); }
+        return window.MBCards ? window.MBCards.open(id) : false;
+      }
     };
 
     $("#listingGrid")?.addEventListener("click", event => {

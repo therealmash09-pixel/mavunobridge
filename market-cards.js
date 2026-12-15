@@ -18,6 +18,7 @@
   function openCard(card) {
     if (open || !card) return;
     lastFocus = document.activeElement;
+    if (window.MBSaved) window.MBSaved.viewed(card.dataset.listingId);
     hole = document.createElement("div"); hole.className = "pc-hole product-card";
     hole.style.height = card.getBoundingClientRect().height + "px";
     card.before(hole);
