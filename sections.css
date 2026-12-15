@@ -15,3 +15,5 @@
 .mbs-sk i{display:block;aspect-ratio:3/4;border-radius:14px;background:linear-gradient(90deg,rgba(120,140,120,.15),rgba(120,140,120,.3),rgba(120,140,120,.15));background-size:200% 100%;animation:mbsk 1.2s linear infinite}
 @keyframes mbsk{to{background-position:-200% 0}}
 @media(prefers-reduced-motion:reduce){.mbs-sk i{animation:none}}
+html[data-theme="dark"] .mbs-tile{background:#16231b;border-color:#2f4a37;color:#e6eee3}
+html[data-theme="dark"] .mbs-head button{color:#8fd19e}

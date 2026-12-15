@@ -40,7 +40,7 @@
     const ids = window.MBSaved ? window.MBSaved.recent() : [];
     let html = "";
     rules.forEach((r, i) => {
-      const items = r.pick(all, ids); if (items.length < 2) return;
+      const items = r.pick(all, ids); if (items.length < 2 || (!r.recent && items.length >= all.length && all.length <= 12)) return;
       html += '<section class="mbs-row"><div class="mbs-head"><h3>' + r.title + "</h3>" +
         (r.see ? '<button type="button" data-see="' + i + '">See all</button>' : "") + '</div><div class="mbs-track">' + items.map(tile).join("") + "</div></section>";
     });

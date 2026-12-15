@@ -41,3 +41,26 @@ html[data-theme="dark"] .fx-pair input,html[data-theme="dark"] #minQty{backgroun
   .filters{background:#f8faf5 !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important}
   html[data-theme="dark"] .filters{background:#101a14 !important}
 }
+
+/* v2: tidy desktop layout and phone top bar */
+@media (min-width:761px){
+  .filters{grid-template-columns:repeat(12,minmax(0,1fr)) !important;gap:16px 14px !important;align-items:end}
+  .filters .filter-control{grid-column:span 2;min-width:0}
+  .filters .filter-control.fx-price{grid-column:span 2}
+  .filters .fx-check{grid-column:span 4;min-height:50px;align-self:end}
+  .filters .filter-control:has(#sortFilter){grid-column:span 4}
+  .filters #clearFiltersButton{grid-column:span 4;min-height:50px;align-self:end;width:100%}
+  .filters .filter-control:has(#minQty){grid-column:span 2}
+  .filters .filter-control select,.filters .fx-pair input,.filters #minQty{height:50px;min-height:50px;box-sizing:border-box}
+}
+@media (min-width:761px) and (max-width:1100px){
+  .filters{grid-template-columns:repeat(6,minmax(0,1fr)) !important}
+  .filters .filter-control,.filters .filter-control.fx-price,.filters .filter-control:has(#minQty){grid-column:span 2}
+  .filters .fx-check,.filters .filter-control:has(#sortFilter),.filters #clearFiltersButton{grid-column:span 2}
+}
+@media (max-width:760px){
+  .fx-top{flex-wrap:wrap}
+  .fx-top .search-box{flex:1 1 100%}
+  .fx-top .fx-open,.fx-top .mb-saved-btn{flex:1 1 calc(50% - 5px);justify-content:center;min-height:48px}
+}
+@media (min-width:761px){.filters #clearFiltersButton{margin:0;max-width:none}.hero-stats{padding-bottom:22px}}
