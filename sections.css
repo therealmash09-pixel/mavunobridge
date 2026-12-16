@@ -17,3 +17,13 @@
 @media(prefers-reduced-motion:reduce){.mbs-sk i{animation:none}}
 html[data-theme="dark"] .mbs-tile{background:#16231b;border-color:#2f4a37;color:#e6eee3}
 html[data-theme="dark"] .mbs-head button{color:#8fd19e}
+
+/* Category strip: the old big tile section now lives right above the search */
+#categories{display:none !important}
+.cat-strip{margin:0 0 12px}
+.cat-strip .category-grid{display:flex !important;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 2px 10px;-webkit-overflow-scrolling:touch;grid-template-columns:none}
+.cat-strip .category-card{flex:0 0 118px;width:118px;aspect-ratio:1/1 !important;border-radius:14px !important;scroll-snap-align:start;order:0 !important;font-size:.8rem}
+.cat-strip .category-card.selected{outline:3px solid #2f6b3c;outline-offset:-1px;box-shadow:none !important}
+.cat-strip .category-card:hover{transform:none}
+@media(min-width:1024px){.cat-strip .category-card{flex-basis:132px;width:132px}}
+.cat-strip .category-loading{padding:12px}

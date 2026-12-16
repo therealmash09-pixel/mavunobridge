@@ -11,6 +11,13 @@
   sk.innerHTML = "<i></i><i></i><i></i><i></i><i></i><i></i>";
   grid.parentNode.insertBefore(sk, grid); grid.parentNode.insertBefore(wrap, sk);
   let rendered = false;
+  // move the category tiles into a compact strip above the search bar
+  (function moveCats() {
+    const cg = document.getElementById("categoryGrid"), top = document.querySelector(".fx-top");
+    if (!cg || !top || cg.closest(".cat-strip")) return;
+    const strip = document.createElement("div"); strip.className = "cat-strip";
+    top.parentNode.insertBefore(strip, top); strip.appendChild(cg);
+  })();
 
   const filtering = () => {
     if (window.MBSaved && window.MBSaved.only()) return true;
