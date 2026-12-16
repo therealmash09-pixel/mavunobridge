@@ -2338,10 +2338,10 @@
       addFeatureField(form, "Target date (optional)", "targetDate", "", "date", false);
 
       demoNote.textContent =
-        "Saved on this device only. No buyer group, price negotiation or payment is created.";
+        "If you are signed in, a private group is created and you can invite buyers by @username to chat. No order, price or payment is created.";
 
       form.appendChild(demoNote);
-      submit.textContent = "Save group-buy interest";
+      submit.textContent = "Create group";
 
     } else if (type === "preorder") {
       title.textContent = item
@@ -2733,6 +2733,20 @@
     const saved = saveLocalRecord(key, { ...listing, ...data });
 
     closeMavunoFeatureModal();
+
+    if (type === "group-buy" && window.mavunoDb) {
+      // Also create a real group (needs sign-in) so other buyers can be invited by @username.
+      window.mavunoDb.auth.getSession().then(s => {
+        if (!s || !s.data || !s.data.session) { showToast(success + " Sign in to create a group and invite others."); return null; }
+        return window.mavunoDb.rpc("create_pool", { p_product: String(data.productName || (item && item.name) || "").slice(0, 80), p_quantity: String(data.quantity || "").slice(0, 60), p_area: String(data.area || "").slice(0, 80), p_target: data.targetDate || null })
+          .then(r => {
+            if (r.error || !r.data) { showToast(saved ? success : "Could not save this."); return; }
+            showToast("Group created. Opening it so you can invite people...");
+            setTimeout(() => { location.href = "group-buys.html?pool=" + encodeURIComponent(r.data); }, 1200);
+          });
+      }).catch(() => showToast(success));
+      return;
+    }
 
     showToast(
       saved

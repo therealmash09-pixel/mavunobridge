@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#244b30">
+  <meta name="robots" content="noindex">
+  <title>Group buys | MavunoBridge</title>
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="192x192" href="images/icon-192.png">
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=32">
+  <link rel="stylesheet" href="premium.css?v=1">
+  <link rel="stylesheet" href="compact.css?v=1">
+  <link rel="stylesheet" href="extras.css?v=1">
+  <script src="theme.js"></script>
+</head>
+<body>
+  <header class="topbar" id="top">
+    <a href="index.html" class="brand" aria-label="MavunoBridge home">
+      <span class="brand-mark" aria-hidden="true">M</span>
+      <span class="brand-name">Mavuno<span class="brand-green">Bridge</span></span>
+    </a>
+    <button id="menuButton" class="menu-button" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="mainNav"><span aria-hidden="true">☰</span></button>
+    <nav class="main-nav" id="mainNav" aria-label="Main navigation">
+      <a href="index.html#marketplace">Marketplace</a>
+      <a href="my-listings.html">My Listings</a>
+      <a href="orders.html">Orders</a>
+      <a href="top-sellers.html">Top Sellers</a>
+      <a href="smart-assist.html">Smart Assist</a>
+      <a href="sacco.html">SACCO Hub</a>
+      <a href="buyer-requests.html">Buyer Requests</a>
+      <a href="messages.html">Messages</a>
+      <a href="group-buys.html" aria-current="page">Group buys</a>
+      <a href="settings.html">Settings</a>
+    </nav>
+  </header>
+
+  <main class="ex-wrap">
+    <span class="eyebrow">MAVUNO POOL</span>
+    <h1>Group buys</h1>
+    <p class="ex-lead">Pool an order with other buyers. Invite people by @username and chat privately in the group. No money is handled here: agree prices and delivery with the seller yourselves.</p>
+
+    <section class="ex-card" id="gbOut" hidden>
+      <h2>Please sign in</h2>
+      <a class="primary-btn" href="login.html">Sign in</a>
+    </section>
+
+    <div id="gbIn" hidden>
+      <section class="ex-card" id="gbInvites" hidden>
+        <h2>Invitations</h2>
+        <div id="gbInviteList"></div>
+      </section>
+
+      <section class="ex-card">
+        <h2>Start a group</h2>
+        <form class="ex-form" id="gbNew">
+          <label>Product or input needed <input id="gbProduct" maxlength="80" required placeholder="e.g. certified maize seed"></label>
+          <label>Approximate quantity <input id="gbQty" maxlength="60" placeholder="e.g. 20 bags"></label>
+          <label>County or delivery area <input id="gbArea" maxlength="80" placeholder="e.g. Nakuru"></label>
+          <label>Target date (optional) <input id="gbDate" type="date"></label>
+          <div class="ex-actions"><button class="primary-btn" type="submit">Create group</button></div>
+          <p class="ex-msg" id="gbNewMsg" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section class="ex-card">
+        <h2>Your groups</h2>
+        <div id="gbList"><p class="ex-sub">Loading...</p></div>
+      </section>
+
+      <section class="ex-card" id="gbRoom" hidden>
+        <h2 id="gbTitle"></h2>
+        <p class="ex-sub" id="gbMeta"></p>
+        <div id="gbMembers" class="gb-members"></div>
+        <form class="ex-form" id="gbInviteForm" hidden>
+          <label>Invite someone by @username <input id="gbInviteName" maxlength="21" autocapitalize="none" autocomplete="off" placeholder="@username"></label>
+          <div class="ex-actions"><button class="outline-btn" type="submit">Send invitation</button></div>
+          <p class="ex-msg" id="gbInviteMsg" role="status" aria-live="polite"></p>
+        </form>
+        <div class="gb-chat" id="gbChat" aria-live="polite"></div>
+        <form class="gb-send" id="gbSend">
+          <input id="gbText" maxlength="1000" autocomplete="off" placeholder="Write a message" aria-label="Message">
+          <button class="primary-btn" type="submit">Send</button>
+        </form>
+        <p class="ex-msg" id="gbSendMsg" role="status" aria-live="polite"></p>
+        <div class="ex-actions" style="margin-top:12px"><button class="outline-btn" id="gbLeave" type="button"></button></div>
+        <p class="ex-sub">Never share passwords, PINs, OTP codes or card numbers in a group. Members only see your name and @username, never your phone number.</p>
+      </section>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="mb-db.js?v=25"></script>
+  <script src="site-nav.js"></script>
+  <script src="roles.js?v=1" defer></script>
+  <script src="avatar.js?v=1" defer></script>
+  <script src="ai-guard.js?v=1" defer></script>
+  <script src="group-buys.js?v=1" defer></script>
+</body>
+</html>
