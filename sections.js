@@ -16,7 +16,7 @@
     const cg = document.getElementById("categoryGrid"), panel = document.querySelector(".filters");
     if (!cg || !panel || cg.closest(".fx-cats")) return;
     const box = document.createElement("div"); box.className = "fx-cats";
-    const lab = document.createElement("span"); lab.className = "fx-cats-title"; lab.textContent = "Category";
+    const lab = document.createElement("span"); lab.className = "fx-cats-title"; lab.innerHTML = "<b>Explore Categories</b><small>Discover products, produce and agricultural services.</small>";
     box.append(lab, cg);
     const first = panel.querySelector(".filter-control");
     panel.insertBefore(box, first);
