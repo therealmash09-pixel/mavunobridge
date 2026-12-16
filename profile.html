@@ -78,6 +78,7 @@
 
       function getDb() {
         if (db) return db;
+        if (window.mavunoDb) { db = window.mavunoDb; return db; }
         if (!window.supabase || !window.MAVUNO_SUPABASE_URL || !window.MAVUNO_SUPABASE_ANON_KEY) return null;
         db = window.supabase.createClient(window.MAVUNO_SUPABASE_URL, window.MAVUNO_SUPABASE_ANON_KEY, {
           auth: { persistSession: true, autoRefreshToken: true }
@@ -180,6 +181,7 @@
                 <div><b>${reviews.length}</b><span class="muted">Reviews</span></div>
               </div>
               ${average ? `<div class="stars" style="margin-top:8px">${stars(average)}</div>` : ""}
+              ${me && me.id !== sellerId ? `<button type="button" id="reportSeller" style="margin-top:10px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #c9d3cb;background:transparent;color:inherit;font:inherit;cursor:pointer">Report this seller</button>` : ""}
             </div>
           </div>
           <div class="card"><h2>Listings</h2><div class="grid">${listingHtml}</div></div>
@@ -197,6 +199,10 @@
         }
 
         document.getElementById("submitReview")?.addEventListener("click", submitReview);
+        document.getElementById("reportSeller")?.addEventListener("click", () => {
+          if (window.MBReport) window.MBReport.open({ userId: sellerId, name: name });
+          else window.alert("Reporting is not available right now. Please refresh and try again.");
+        });
         app.querySelectorAll("[data-delete]").forEach(button => {
           button.addEventListener("click", () => deleteReview(button.dataset.delete));
         });
@@ -226,6 +232,8 @@
       else load();
     })();
   </script>
+  <script src="mb-db.js?v=25"></script>
+  <script src="report.js?v=1" defer></script>
   <script src="analytics.js?v=1" defer></script>
   <script src="premium.js?v=1" defer></script>
 </body>
