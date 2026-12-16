@@ -58,11 +58,10 @@
   }
 
   async function loadMine() {
-    const { data, error } = await client
-      .from("listings")
-      .select("id,category_id,county_id,product_name,town,price,price_unit,quantity_available,sale_type,condition,description,image_url,status,created_at")
-      .eq("user_id", userId)
-      .order("created_at", { ascending: false });
+    const base = "id,category_id,county_id,product_name,town,price,price_unit,quantity_available,sale_type,condition,description,image_url,status,created_at";
+    const run = cols => client.from("listings").select(cols).eq("user_id", userId).order("created_at", { ascending: false });
+    let { data, error } = await run(base + ",availability,expected_harvest");
+    if (error) ({ data, error } = await run(base)); // harvest columns not added yet
     if (error) throw error;
     rows = data || [];
   }
@@ -157,6 +156,19 @@
     condSelect.value = row.condition || "Fresh";
     condLabel.append(condSelect);
 
+    const hasHarvest = "availability" in row;
+    const availLabel = el("label", "", "Availability");
+    const availSelect = el("select");
+    availSelect.add(new Option("In stock now (confirmed)", "available"));
+    availSelect.add(new Option("Harvest expected (estimate)", "harvest_soon"));
+    availSelect.value = row.availability === "harvest_soon" ? "harvest_soon" : "available";
+    availLabel.append(availSelect);
+    const dateLabel = el("label", "", "Expected harvest date");
+    const dateInput = el("input"); dateInput.type = "date"; dateInput.value = row.expected_harvest || "";
+    dateLabel.append(dateInput);
+    const syncDate = () => { dateLabel.hidden = availSelect.value !== "harvest_soon"; };
+    availSelect.addEventListener("change", syncDate); syncDate();
+
     const descLabel = el("label", "", "Description");
     const descInput = el("textarea");
     descInput.rows = 3;
@@ -170,14 +182,16 @@
     save.type = "submit";
     actions.append(save, button("Cancel", "small", () => render()));
 
-    form.append(nameLabel, priceLabel, unitLabel, qtyLabel, saleLabel, condLabel, descLabel, actions);
+    form.append(nameLabel, priceLabel, unitLabel, qtyLabel, saleLabel, condLabel, ...(hasHarvest ? [availLabel, dateLabel] : []), descLabel, actions);
 
     form.addEventListener("submit", async event => {
       event.preventDefault();
       const price = Number(priceInput.value);
       if (!nameInput.value.trim()) { setStatus("Please enter a product name.", true); return; }
       if (!Number.isFinite(price) || price <= 0) { setStatus("Please enter a valid price.", true); return; }
+      if (hasHarvest && availSelect.value === "harvest_soon" && !dateInput.value) { setStatus("Please choose the expected harvest date.", true); return; }
       await updateListing(row, {
+        ...(hasHarvest ? { availability: availSelect.value, expected_harvest: availSelect.value === "harvest_soon" ? dateInput.value : null } : {}),
         product_name: nameInput.value.trim(),
         price,
         price_unit: unitSelect.value,

@@ -377,6 +377,8 @@
       qty: row.quantity_available || "",
       sale: row.sale_type || "Both",
       condition: row.condition || "",
+      availability: row.availability === "harvest_soon" ? "harvest_soon" : "available",
+      expectedHarvest: row.expected_harvest || "",
       description: row.description || "",
       image: row.image_url || "",
       images: (Array.isArray(row.image_urls) && row.image_urls.length ? row.image_urls : (row.image_url ? [row.image_url] : [])).filter(u => typeof u === "string" && /^https:\/\//.test(u)).slice(0, 6),
@@ -392,8 +394,9 @@
     if (!client) return [];
     const cols = "id,user_id,category_id,county_id,product_name,town,price,price_unit,quantity_available,sale_type,condition,description,image_url,created_at";
     const run = list => client.from("listings").select(list).eq("status", "active").order("created_at", { ascending: false }).limit(120);
-    let { data, error } = await run(cols + ",image_urls");
-    if (error) ({ data, error } = await run(cols)); // photos column not added yet: still show listings
+    let { data, error } = await run(cols + ",image_urls,availability,expected_harvest");
+    if (error) ({ data, error } = await run(cols + ",image_urls"));
+    if (error) ({ data, error } = await run(cols)); // new columns not added yet: still show listings
     if (error) throw error;
     return data || [];
   }
@@ -1145,6 +1148,14 @@
         quantity.append(" ", ago);
       }
 
+      let harvestNote = null;
+      if (item.availability === "harvest_soon" && item.expectedHarvest) {
+        harvestNote = document.createElement("p");
+        harvestNote.className = "harvest-note";
+        const d = new Date(item.expectedHarvest + "T00:00:00");
+        harvestNote.textContent = "Harvest expected " + (Number.isNaN(d.getTime()) ? item.expectedHarvest : d.toLocaleDateString("en-KE", { day: "numeric", month: "short", year: "numeric" })) + " (estimate, not confirmed stock)";
+      }
+
       const description = document.createElement("p");
       description.className = "product-description";
       description.textContent = item.description || "";
@@ -1302,6 +1313,7 @@
       }
 
       body.append(category, title, location, profileStatus, reviewSummary, price, fairBadge, fairDetail, quantity);
+      if (harvestNote) body.append(harvestNote);
       if (description.textContent) body.appendChild(description);
       body.appendChild(actions);
       card.append(imageWrap, body);
@@ -1536,6 +1548,9 @@
 
       // 2. Save the listing.
       const dbCondition = condition === "Fresh / good condition" ? "Fresh" : (condition || "Fresh");
+      const harvestSoon = $("#productAvailability")?.value === "harvest_soon";
+      const harvestDate = $("#harvestDate")?.value || "";
+      if (harvestSoon && !/^\d{4}-\d{2}-\d{2}$/.test(harvestDate)) throw new Error("Please choose the expected harvest date.");
       const listingRow = {
         user_id: userId,
         category_id: categoryId,
@@ -1549,7 +1564,8 @@
         condition: dbCondition,
         description: description || null,
            image_url: imageUrl,
-        ...(imageHash ? { image_hash: imageHash } : {})
+        ...(imageHash ? { image_hash: imageHash } : {}),
+        ...(harvestSoon ? { availability: "harvest_soon", expected_harvest: harvestDate } : {})
       };
       let { data: saved, error: insertError } = await client.from("listings")
         .insert(imageUrls.length > 1 ? { ...listingRow, image_urls: imageUrls } : listingRow).select("id,created_at").single();
@@ -1571,6 +1587,7 @@
         id: saved.id, demo: false, remote: true, ownerId: userId,
         name, category, county, town, price, unit, qty, sale, seller, phone,
         condition: dbCondition, description, image: imageUrl || "", images: imageUrls,
+        availability: harvestSoon ? "harvest_soon" : "available", expectedHarvest: harvestSoon ? harvestDate : "",
         createdAt: Date.parse(saved.created_at) || Date.now()
       };
       remoteListings = [newListing, ...remoteListings];
@@ -1590,6 +1607,7 @@
       renderListings();
       updateHint();
       form.reset();
+      if ($("#harvestDateWrap")) $("#harvestDateWrap").hidden = true;
       mtCheckFormPrice(); // MARKET TRENDS: clear the price feedback after publishing
       closeModal("listingModal");
 
@@ -2879,6 +2897,10 @@
           renderListings();
         }
       );
+    });
+
+    $("#productAvailability")?.addEventListener("change", e => {
+      const wrap = $("#harvestDateWrap"); if (wrap) wrap.hidden = e.target.value !== "harvest_soon";
     });
 
     $("#clearFiltersButton")?.addEventListener("click", clearFilters);

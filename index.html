@@ -687,6 +687,20 @@
           </label>
 
           <label>
+            Availability
+            <select id="productAvailability" name="productAvailability">
+              <option value="available">In stock now (confirmed)</option>
+              <option value="harvest_soon">Harvest expected (estimate)</option>
+            </select>
+          </label>
+
+          <label id="harvestDateWrap" hidden>
+            Expected harvest date
+            <input id="harvestDate" name="harvestDate" type="date">
+            <small>This is an estimate. Buyers will see it is not confirmed stock.</small>
+          </label>
+
+          <label>
             Condition
             <select id="productCondition" name="productCondition">
               <option value="Fresh / good condition">Fresh / good condition</option>
