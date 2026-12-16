@@ -11,12 +11,17 @@
   sk.innerHTML = "<i></i><i></i><i></i><i></i><i></i><i></i>";
   grid.parentNode.insertBefore(sk, grid); grid.parentNode.insertBefore(wrap, sk);
   let rendered = false;
-  // move the category tiles into a compact strip above the search bar
+  // put the category pictures inside the filter box (replaces the Category dropdown look)
   (function moveCats() {
-    const cg = document.getElementById("categoryGrid"), top = document.querySelector(".fx-top");
-    if (!cg || !top || cg.closest(".cat-strip")) return;
-    const strip = document.createElement("div"); strip.className = "cat-strip";
-    top.parentNode.insertBefore(strip, top); strip.appendChild(cg);
+    const cg = document.getElementById("categoryGrid"), panel = document.querySelector(".filters");
+    if (!cg || !panel || cg.closest(".fx-cats")) return;
+    const box = document.createElement("div"); box.className = "fx-cats";
+    const lab = document.createElement("span"); lab.className = "fx-cats-title"; lab.textContent = "Category";
+    box.append(lab, cg);
+    const first = panel.querySelector(".filter-control");
+    panel.insertBefore(box, first);
+    const sel = document.getElementById("categoryFilter");
+    if (sel) { const l = sel.closest("label"); if (l) l.classList.add("fx-hide"); }
   })();
 
   const filtering = () => {

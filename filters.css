@@ -64,3 +64,6 @@ html[data-theme="dark"] .fx-pair input,html[data-theme="dark"] #minQty{backgroun
   .fx-top .fx-open,.fx-top .mb-saved-btn{flex:1 1 calc(50% - 5px);justify-content:center;min-height:48px}
 }
 @media (min-width:761px){.filters #clearFiltersButton{margin:0;max-width:none}.hero-stats{padding-bottom:22px}}
+@media (min-width:1101px){
+  .filters .filter-control:has(#locationFilter),.filters .filter-control:has(#saleFilter){grid-column:span 3}
+}
