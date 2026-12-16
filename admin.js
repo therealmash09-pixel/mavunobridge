@@ -63,6 +63,7 @@
     if (u) { var im = el("img"); im.src = u; im.alt = ""; im.loading = "lazy"; c.appendChild(im); }
     var b = el("div", "ad-body");
     b.appendChild(el("h4", "", x.listing_name || "(user report)"));
+    if (x.listing_id && x.listing_exists) { var lk = el("a", "ad-link", "Open listing"); lk.href = "index.html?listing=" + encodeURIComponent(x.listing_id); lk.target = "_blank"; lk.rel = "noopener"; b.appendChild(lk); }
     var tags = el("div");
     tags.appendChild(tag(REASON[x.reason] || x.reason));
     if (x.reports_against > 1) tags.appendChild(tag(x.reports_against + " reports on this seller"));
