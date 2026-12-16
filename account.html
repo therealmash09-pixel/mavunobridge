@@ -47,7 +47,8 @@
   <script src="roles.js?v=1" defer></script>
 
   <main class="acct">
-    <h1>Account and privacy</h1>
+    <h1>My account</h1>
+    <p class="muted">Who you are, how you sign in, and your data. Looks and privacy choices are in <a href="settings.html">Settings</a>.</p>
     <p id="acctWho" class="muted">Checking your account...</p>
 
     <div id="acctSignedOut" hidden class="box">
@@ -88,6 +89,9 @@
         <button type="submit" id="acctSave" class="primary-btn">Save changes</button>
         <div id="acctEditMsg" class="msg" role="status" aria-live="polite"></div>
       </form>
+
+      <h2 id="security">Security</h2>
+      <div class="box" id="acctSecurity"><p class="muted">Loading...</p></div>
 
       <h2>Download a copy of your data</h2>
       <div class="box">
@@ -135,6 +139,8 @@
   <script src="avatar.js?v=1" defer></script>
   <script src="profile-card.js?v=1" defer></script>
   <script src="dashboard.js?v=1" defer></script>
+  <script src="mfa.js?v=1" defer></script>
+  <script src="security.js?v=1" defer></script>
   <script src="account.js?v=2"></script>
   <script src="premium.js?v=1" defer></script>
 </body>

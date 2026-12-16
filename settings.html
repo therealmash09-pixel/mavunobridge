@@ -42,7 +42,7 @@
   <main class="ex-wrap">
     <span class="eyebrow">YOUR ACCOUNT</span>
     <h1>Settings</h1>
-    <p class="ex-lead">Manage your details, who can see your contact information, and how MavunoBridge looks.</p>
+    <p class="ex-lead">How MavunoBridge looks, your language, and who can reach you. Your profile and security are in <a href="account.html">My account</a>.</p>
 
     <section class="ex-card" id="stSignedOut" hidden>
       <h2>Please sign in</h2>
@@ -52,12 +52,18 @@
 
     <div id="stSignedIn" hidden>
       <section class="ex-card">
+        <h2>Your profile and security</h2>
+        <p class="ex-sub">Your name, photo, username, password, two-factor sign-in and data downloads are in My account.</p>
+        <a class="primary-btn" href="account.html">Open My account</a>
+      </section>
+
+      <section class="ex-card" hidden>
         <h2>Account information</h2>
         <p class="ex-sub">Only you can see your email. Your role is set when you register and can't be changed here.</p>
         <div id="stInfo"></div>
       </section>
 
-      <section class="ex-card">
+      <section class="ex-card" hidden>
         <h2>Edit profile</h2>
         <form class="ex-form" id="stProfileForm">
           <label>Name or farm name
@@ -110,8 +116,8 @@
       </section>
 
       <section class="ex-card">
-        <h2>Security</h2>
-        <div id="stPasswordBox"></div>
+        <h2>Sign out</h2>
+        <div id="stPasswordBox" hidden></div>
         <div class="ex-actions" style="margin-top:14px">
           <button class="outline-btn" type="button" id="stSignOut">Sign out</button>
         </div>
@@ -122,7 +128,7 @@
         <p class="ex-sub"><a href="terms.html">Terms and Conditions</a> · <a href="privacy.html">Privacy Policy</a> · <a href="cookies.html">Cookie notice</a> · <a href="rules.html">Marketplace and listing rules</a></p>
       </section>
 
-      <section class="ex-card ex-danger">
+      <section class="ex-card ex-danger" hidden>
         <h2>Download or delete my data</h2>
         <p class="ex-sub">Delete your account and all your data, or download a copy first. This can't be undone.</p>
         <a class="outline-btn" href="account.html">Open data and delete options</a>

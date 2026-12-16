@@ -368,6 +368,20 @@ async function handleAuthentication(event) {
         );
       }
 
+      // Two-factor: if this account has it on, ask for the authenticator code first.
+      if (window.MBMfa) {
+        let need = false;
+        try { need = await window.MBMfa.needsCode(authClient); } catch (e) { need = false; }
+        if (need) {
+          const ok = await window.MBMfa.ask(authClient, "Enter your sign-in code");
+          if (!ok) {
+            await authClient.auth.signOut();
+            showNotice("Sign-in cancelled. Enter your password again and then the code from your authenticator app.");
+            return;
+          }
+        }
+      }
+
       saveAuthenticatedUser(data.user);
 
       showNotice(
