@@ -10,6 +10,11 @@
   const statusEl = document.querySelector("#mlStatus");
 
   const UNITS = ["kg", "piece", "bag", "bunch", "tray", "litre", "animal", "service", "unit"];
+  const CONDITIONS = ["Fresh", "Dry", "Processed", "Used", "Other"];
+  const LOW_KEY = "mavunobridge_lowstock_v1";
+  const lowLimit = () => { try { const n = Number(localStorage.getItem(LOW_KEY)); return Number.isFinite(n) && n >= 0 && localStorage.getItem(LOW_KEY) !== null ? n : 10; } catch (e) { return 10; } };
+  const stockNumber = q => { const m = String(q || "").trim().match(/^\d+(?:[.,]\d+)?/); return m ? Number(m[0].replace(",", ".")) : null; };
+  const isLow = row => { const n = stockNumber(row.quantity_available); return n !== null && n <= lowLimit(); };
   const SALE_TYPES = [["Retail", "Retail"], ["Bulk", "Bulk"], ["Both", "Retail + bulk"]];
 
   let client = null;
@@ -55,7 +60,7 @@
   async function loadMine() {
     const { data, error } = await client
       .from("listings")
-      .select("id,category_id,county_id,product_name,town,price,price_unit,quantity_available,sale_type,description,image_url,status,created_at")
+      .select("id,category_id,county_id,product_name,town,price,price_unit,quantity_available,sale_type,condition,description,image_url,status,created_at")
       .eq("user_id", userId)
       .order("created_at", { ascending: false });
     if (error) throw error;
@@ -145,6 +150,13 @@
     saleSelect.value = row.sale_type || "Both";
     saleLabel.append(saleSelect);
 
+    const condLabel = el("label", "", "Condition");
+    const condSelect = el("select");
+    CONDITIONS.forEach(c => condSelect.add(new Option(c, c)));
+    if (row.condition && !CONDITIONS.includes(row.condition)) condSelect.add(new Option(row.condition, row.condition));
+    condSelect.value = row.condition || "Fresh";
+    condLabel.append(condSelect);
+
     const descLabel = el("label", "", "Description");
     const descInput = el("textarea");
     descInput.rows = 3;
@@ -158,7 +170,7 @@
     save.type = "submit";
     actions.append(save, button("Cancel", "small", () => render()));
 
-    form.append(nameLabel, priceLabel, unitLabel, qtyLabel, saleLabel, descLabel, actions);
+    form.append(nameLabel, priceLabel, unitLabel, qtyLabel, saleLabel, condLabel, descLabel, actions);
 
     form.addEventListener("submit", async event => {
       event.preventDefault();
@@ -171,11 +183,39 @@
         price_unit: unitSelect.value,
         quantity_available: qtyInput.value.trim() || null,
         sale_type: saleSelect.value,
+        condition: condSelect.value,
         description: descInput.value.trim() || null
       }, "Listing updated.");
     });
 
     card.append(form);
+  }
+
+  function buildQuick(row) {
+    const f = el("form", "ml-edit ml-quick");
+    f.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;align-items:end;padding:0 14px 8px";
+    const mk = (label, val, type) => { const l = el("label", "", label); l.style.cssText = "flex:1 1 110px;margin:0"; const i = el("input"); i.type = type; i.value = val; if (type === "number") { i.min = "1"; i.step = "any"; } else i.maxLength = 60; l.append(i); return [l, i]; };
+    const [pl, pi] = mk("Price (KSh)", row.price, "number"), [ql, qi] = mk("Stock", row.quantity_available || "", "text");
+    const b = el("button", "small primary", "Update"); b.type = "submit";
+    f.append(pl, ql, b);
+    f.addEventListener("submit", async e => {
+      e.preventDefault();
+      const price = Number(pi.value);
+      if (!Number.isFinite(price) || price <= 0) { setStatus("Please enter a valid price.", true); return; }
+      await updateListing(row, { price, quantity_available: qi.value.trim() || null }, "Price and stock updated.");
+    });
+    return f;
+  }
+
+  function lowBar() {
+    const bar = el("div", "ml-lowbar");
+    bar.style.cssText = "grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 12px;font-size:.9rem";
+    const n = rows.filter(r => (r.status || "active") === "active" && isLow(r)).length;
+    bar.append(el("span", "", n ? n + " listing" + (n === 1 ? "" : "s") + " low on stock." : "No listings low on stock."));
+    const l = el("label", "", "Remind me at or below: "); const i = el("input"); i.type = "number"; i.min = "0"; i.value = lowLimit(); i.style.cssText = "width:80px;min-height:40px;margin-left:6px";
+    i.addEventListener("change", () => { try { localStorage.setItem(LOW_KEY, String(Math.max(0, Number(i.value) || 0))); } catch (e) { /* ignore */ } render(); });
+    l.append(i); bar.append(l);
+    return bar;
   }
 
   function buildCard(row) {
@@ -199,6 +239,7 @@
 
     body.append(
       badge,
+      ...(status === "active" && isLow(row) ? [el("span", "ml-badge hidden-status", "Low stock")] : []),
       el("h3", "", row.product_name),
       el("p", "ml-price", `${money(row.price)} / ${row.price_unit || "unit"}`),
       el("p", "ml-meta", [categoryNames[row.category_id], [row.town, countyNames[row.county_id]].filter(Boolean).join(", ")].filter(Boolean).join(" · ")),
@@ -206,13 +247,14 @@
     );
     card.append(body);
 
+    if (status === "active") card.append(buildQuick(row));
     const actions = el("div", "ml-actions");
     actions.append(button("Edit", "small", () => {
       card.querySelector(".ml-actions")?.remove();
       buildEditor(row, card);
     }));
     if (status === "active") {
-      actions.append(button("Mark as sold", "small", () => updateListing(row, { status: "sold" }, "Marked as sold.")));
+      actions.append(button("Mark sold / unavailable", "small", () => updateListing(row, { status: "sold" }, "Marked as sold / unavailable.")));
     } else {
       actions.append(button("Relist", "small primary", () => updateListing(row, { status: "active" }, "Listing is live again.")));
     }
@@ -227,7 +269,7 @@
       emptyState("You haven't posted any listings yet.", "+ Post your first listing", "index.html#marketplace");
       return;
     }
-    listEl.replaceChildren(...rows.map(buildCard));
+    listEl.replaceChildren(lowBar(), ...rows.map(buildCard));
   }
 
   async function start() {
