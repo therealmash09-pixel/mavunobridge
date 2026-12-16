@@ -186,7 +186,7 @@
     const ol = el("ol", "od-steps");
     ol.setAttribute("aria-label", "Order progress");
     const step = (text, cls) => { const li = el("li", cls || "", text); ol.append(li); };
-    step("Requested", "done");
+    step("Requested · " + new Date(row.created_at).toLocaleDateString("en-KE", { day: "numeric", month: "short" }), "done");
     if (row.status === "declined" || row.status === "cancelled") {
       step(row.status === "declined" ? "Declined" : "Cancelled", "bad");
     } else {
@@ -194,6 +194,18 @@
       step("Completed", row.status === "completed" ? "done" : "");
     }
     return ol;
+  }
+
+  // Plain-language "what happens next", only for statuses the database really has.
+  function nextText(row, asSeller) {
+    const t = {
+      pending: asSeller ? "Waiting for you: accept or decline this request." : "Waiting for the seller to accept or decline.",
+      accepted: asSeller ? "Accepted. Agree collection or delivery with the buyer in Messages, then mark it completed." : "Accepted. Agree collection or delivery with the seller in Messages. Inspect the goods before you pay.",
+      completed: asSeller ? "Completed. The buyer can leave a review." : "Completed. You can rate the seller below.",
+      declined: "This request was declined. You can message to ask why or look for another listing.",
+      cancelled: "This request was cancelled."
+    };
+    return t[row.status] || "";
   }
 
   function buildCard(row, asSeller) {
@@ -204,6 +216,7 @@
     card.append(
       el("span", "od-badge " + row.status, STATUS_LABEL[row.status] || row.status),
       buildSteps(row),
+      el("p", "od-next", nextText(row, asSeller)),
       el("h3", "", row.product_name),
       el("p", "od-meta", `${asSeller ? "From" : "To"} ${otherName} · ${new Date(row.created_at).toLocaleDateString("en-KE")}`),
       el("p", "od-meta", `${Number(row.quantity)} × ${money(row.unit_price)} / ${row.price_unit || "unit"}`),
