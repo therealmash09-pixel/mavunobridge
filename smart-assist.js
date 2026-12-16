@@ -1776,6 +1776,9 @@
     const text = String(question || "").trim();
     if (!text) return;
 
+    const warn = window.MBGuard ? window.MBGuard.outgoing(text) : "";
+    if (warn) { addChatMessage(warn, "bot"); return; }
+
     addChatMessage(text, "user");
 
     const input = $("#saQuestionInput");
@@ -1813,7 +1816,7 @@
         const data = await response.json();
 
         if (typeof data.answer === "string" && data.answer.trim()) {
-          addChatMessage(data.answer.trim(), "bot");
+          addChatMessage(window.MBGuard ? window.MBGuard.incoming(data.answer.trim()) : data.answer.trim(), "bot");
           return;
         }
 

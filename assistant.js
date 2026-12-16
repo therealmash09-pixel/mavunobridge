@@ -254,6 +254,8 @@
     if ((!text && !image) || busy) return;
     const img = image;
     if (!text) text = "Please look at this photo and help me.";
+    const warn = window.MBGuard ? window.MBGuard.outgoing(text) : "";
+    if (warn) { addMsg({ role: "bot", text: warn }); return; }
     clearImage();
     el.input.value = ""; autosize();
     addMsg({ role: "user", text: img ? text + " (photo)" : text });
@@ -275,7 +277,7 @@
       if (error) throw error;
       if (data && data.error) throw new Error(data.error);
       typing.remove();
-      addMsg({ role: "bot", text: data.reply || "…", ui: data.ui || {} });
+      addMsg({ role: "bot", text: window.MBGuard ? window.MBGuard.incoming(data.reply || "…") : (data.reply || "…"), ui: data.ui || {} });
     } catch (e) {
       console.error("Mavuno assistant:", e);
       typing.remove();
@@ -439,7 +441,7 @@
         <textarea id="maInput" rows="1" placeholder="Ask in English, Kiswahili or Sheng..." aria-label="Message"></textarea>
         <button class="ma-send" id="maSend" type="submit" aria-label="Send">➤</button>
       </form>
-      <div class="ma-foot">AI can make mistakes. Check listing details with the seller and confirm farm advice with an extension officer.</div>`;
+      <div class="ma-foot">AI can make mistakes. Check listing details with the seller and confirm farm advice with an extension officer. Never share passwords, PINs, OTP codes or card numbers here.</div>`;
 
     const modal = document.createElement("div");
     modal.className = "ma-modal"; modal.innerHTML = '<div class="ma-dlg" id="maDlg"></div>';
