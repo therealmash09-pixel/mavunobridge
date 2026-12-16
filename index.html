@@ -2,18 +2,6 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <script>
-    /* Installed app: play the intro once each time the app is opened. (Add ?intro=1 to the address to preview it in a browser.) */
-    (function () {
-      try {
-        var app = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true || /[?&]intro=1/.test(location.search);
-        if (app && !sessionStorage.getItem("mavunobridge_intro_seen")) {
-          sessionStorage.setItem("mavunobridge_intro_seen", "1");
-          location.replace("intro.html?next=index.html");
-        }
-      } catch (e) { /* ignore */ }
-    })();
-  </script>
 
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#244b30">
@@ -107,6 +95,7 @@
   <script src="filters.js?v=1" defer></script>
   <script src="saved.js?v=1" defer></script>
   <script src="sections.js?v=1" defer></script>
+  <script src="compare.js?v=1" defer></script>
   <script src="app.js?v=35" defer></script>
   <script src="ratings.js?v=25" defer></script>
   <script src="buyer-guide.js?v=25" defer></script>
