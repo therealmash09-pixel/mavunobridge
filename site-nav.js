@@ -12,7 +12,7 @@
     ["orders.html", "Orders", "Oda", "orders"],
     ["top-sellers.html", "Top Sellers", "Wauzaji Bora", "top-sellers"],
     ["recap.html", "Your Recap", "Muhtasari wako", "recap"],
-    ["smart-assist.html", "Smart Assist", "Msaidizi Mahiri", "smart-assist"],
+    ["smart-assist.html", "Your Farm", "Shamba Langu", "smart-assist"],
     ["sacco.html", "SACCO Hub", "Kituo cha SACCO", "sacco"],
     ["buyer-requests.html", "Buyer Requests", "Maombi ya Wanunuzi", "buyer-requests"],
     ["messages.html", "Messages", "Ujumbe", "messages"],

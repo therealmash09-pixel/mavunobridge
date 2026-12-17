@@ -10,7 +10,8 @@
   const COLORS = { buyer: "#2f7fc4", farmer: "#3f7a4a", both: "#c9902c", service_provider: "#7c5cc4" };
   const MENU = { // who sees which menu item (others hidden); anything not listed is for everyone
     "my-listings.html": ["farmer", "both", "service_provider"],
-    "sacco.html": ["farmer", "both"]
+    "sacco.html": ["farmer", "both"],
+    "smart-assist.html": ["farmer", "both"] // "Your Farm"
   };
   const $$ = s => [].slice.call(document.querySelectorAll(s));
   const sw = () => { try { return (localStorage.getItem("mavunobridge_language_v2") || "").replace(/"/g, "") === "sw"; } catch (e) { return false; } };
@@ -55,7 +56,33 @@
       const allow = MENU[href];
       a.hidden = !!(allow && !allow.includes(role));
     });
+    // home page cards that are only for farm accounts
+    $$("[data-farm-only]").forEach(n => { n.hidden = !!(MENU[n.getAttribute("data-farm-only")] && !MENU[n.getAttribute("data-farm-only")].includes(role)); });
+    guard();
     strips();
+  }
+
+  // Pages a buyer-only account does not use: show a friendly note instead (display only; the database rules still decide).
+  function guard() {
+    const page = (location.pathname.split("/").pop() || "index.html");
+    const allow = MENU[page], main = document.querySelector("main");
+    let note = document.getElementById("mbRoleLock");
+    const locked = !!(allow && main && !allow.includes(role));
+    if (!locked) {
+      if (note) { note.remove(); [].slice.call(main.children).forEach(n => { if (n.dataset.mbLocked) { n.hidden = false; delete n.dataset.mbLocked; } }); }
+      return;
+    }
+    if (note) return;
+    [].slice.call(main.children).forEach(n => { if (!n.hidden) { n.hidden = true; n.dataset.mbLocked = "1"; } });
+    note = document.createElement("section");
+    note.id = "mbRoleLock"; note.className = "mb-role-strip";
+    note.style.cssText = "max-width:640px;margin:28px auto;padding:22px";
+    const need = page === "sacco.html" ? ["SACCO Hub", "SACCO Hub"] : page === "my-listings.html" ? ["My Listings", "Orodha Yangu"] : ["Your Farm", "Shamba Langu"];
+    note.innerHTML = "<b>" + need[sw() ? 1 : 0] + "</b><p style=\"margin:8px 0 14px\">" +
+      (sw() ? "Ukurasa huu ni kwa akaunti za Mkulima na Mnunuzi + Mkulima. Akaunti yako (" + NAMES[role][1] + ") inaweza kutumia soko, maombi ya wanunuzi, oda, ujumbe na ununuzi wa kikundi."
+            : "This page is for Farmer and Buyer + Farmer accounts. Your account (" + NAMES[role][0] + ") can use the marketplace, buyer requests, orders, messages and group buys.") +
+      "</p><a class=\"primary-btn\" href=\"index.html#marketplace\" style=\"display:inline-block;min-height:44px;line-height:44px;padding:0 18px\">" + (sw() ? "Rudi sokoni" : "Back to the marketplace") + "</a>";
+    main.prepend(note);
   }
 
   function strip(where, html) {
@@ -79,9 +106,6 @@
         strip(main.querySelector(".page-section") || main, label + "Browse requests to find buyers who need farm services or transport.");
         if (panel) panel.hidden = true;
       }
-    }
-    if (page === "my-listings.html" && role === "buyer") {
-      strip(main, label + "Selling is for Farmer, Service provider and Buyer + Farmer accounts. You can still browse, order and message sellers.");
     }
     if (page === "orders.html") {
       strip(main, label + (role === "buyer" ? "Orders you place appear here." : role === "farmer" ? "Orders buyers place on your produce appear here." : role === "both" ? "Orders you place and orders you receive appear here." : "Orders linked to your services appear here."));

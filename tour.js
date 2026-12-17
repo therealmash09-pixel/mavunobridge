@@ -108,7 +108,7 @@
       '<button class="mv-send" type="submit">Ask</button></form>' +
       '<div class="mv-lang" id="mvLang"><button type="button" class="on" data-l="en">English</button><button type="button" data-l="sw">Kiswahili</button></div>' +
       '<div class="mv-answer" id="mvAns" aria-live="polite"></div>' +
-      '<p class="mv-note">' + (SR ? 'Voice uses your browser’s speech service (in Chrome, your audio is sent to Google to turn it into text). Nothing is saved by MavunoBridge. ' : '') + 'Your question goes to Smart Assist, which is AI and can make mistakes.</p>' +
+      '<p class="mv-note">' + (SR ? 'Voice uses your browser’s speech service (in Chrome, your audio is sent to Google to turn it into text). Nothing is saved by MavunoBridge. ' : '') + 'Your question goes to Your Farm, which is AI and can make mistakes.</p>' +
       '<button type="button" class="mv-skip" id="mvSkip">Skip this part</button></div>';
     pane.style.opacity = "0"; pane.style.pointerEvents = "none"; stage.appendChild(pane);
     pane._ready = Promise.resolve();
@@ -178,7 +178,7 @@
         })
         .catch(function () {
           clearTimeout(to); orb.classList.remove("think");
-          ans.textContent = "I couldn’t reach Smart Assist right now. You can try it later on the Smart Assist page. Let’s carry on.";
+          ans.textContent = "I couldn’t reach Your Farm right now. You can try it later on the Your Farm page. Let’s carry on.";
           arm(4500);
         });
     }

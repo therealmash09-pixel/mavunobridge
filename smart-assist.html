@@ -6,10 +6,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#21432d">
-  <meta name="description" content="MavunoBridge Smart Assist: Kenyan crop guides, symptom matching, farm reports and multilingual farming support.">
+  <meta name="description" content="MavunoBridge Your Farm: Kenyan crop guides, symptom matching, farm reports and multilingual farming support.">
   <meta name="color-scheme" content="light">
 
-  <title>Smart Assist | MavunoBridge</title>
+  <title>Your Farm | MavunoBridge</title>
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="48x48" href="images/favicon-48.png">
   <link rel="icon" type="image/png" sizes="192x192" href="images/icon-192.png">
@@ -65,7 +65,7 @@
     <nav class="main-nav" id="mainNav" aria-label="Main navigation">
       <a href="index.html#marketplace">Marketplace</a>
       <a href="my-listings.html">My Listings</a>
-      <a href="smart-assist.html" aria-current="page">Smart Assist</a>
+      <a href="smart-assist.html" aria-current="page">Your Farm</a>
       <a href="sacco.html">SACCO Hub</a>
       <a href="buyer-requests.html">Buyer Requests</a>
       <a href="messages.html">Messages</a>
@@ -98,7 +98,8 @@
     </div>
   </header>
   <script src="site-nav.js?v=1"></script>
-  <script src="roles.js?v=1" defer></script>
+  <script src="roles.js?v=2" defer></script>
+  <script src="weather.js?v=1" defer></script>
   <script src="avatar.js?v=1" defer></script>
 
   <main class="sa-main">
@@ -148,6 +149,9 @@
         </div>
       </div>
     </section>
+
+    <!-- ===================== LIVE WEATHER ===================== -->
+    <section class="sa-section" id="farmWeather" aria-labelledby="fwTitle"></section>
 
     <!-- ===================== FARM PLANNER ===================== -->
 
@@ -548,7 +552,7 @@
               Ask
             </button>
           </form>
-          <p class="sa-guard-note" style="margin:6px 2px 0;font-size:.78rem;opacity:.75">Never share passwords, PINs, OTP codes or card numbers here. Smart Assist gives general guidance, not a confirmed diagnosis.</p>
+          <p class="sa-guard-note" style="margin:6px 2px 0;font-size:.78rem;opacity:.75">Never share passwords, PINs, OTP codes or card numbers here. Your Farm gives general guidance, not a confirmed diagnosis.</p>
 
           <p class="sa-chat-footnote" id="chatFootnote">
             Offline assistant. Responses use built-in crop guidance, not a

@@ -56,7 +56,7 @@
       page: "index.html"
     },
     "smart-assist": {
-      label: "Smart Assist",
+      label: "Your Farm",
       url: "smart-assist.html",
       page: "smart-assist.html"
     },
@@ -84,7 +84,7 @@
 
   const pageNames = {
     "index.html": "Marketplace",
-    "smart-assist.html": "Smart Assist",
+    "smart-assist.html": "Your Farm",
     "sacco.html": "SACCO Hub",
     "buyer-requests.html": "Buyer Requests",
     "messages.html": "Messages",
@@ -427,7 +427,7 @@
 
       <button class="mb-guide-chip" type="button"
         data-go="smart-assist">
-        Open Smart Assist
+        Open Your Farm
       </button>
 
       <button class="mb-guide-chip" type="button"
@@ -459,7 +459,7 @@
         maxlength="1000"
         required
         aria-label="Ask the buyer and farmer guide"
-        placeholder="Ask a question or type Smart Assist..."
+        placeholder="Ask a question or type Your Farm..."
       ></textarea>
 
       <button class="mb-guide-send" type="submit">Ask</button>
@@ -718,7 +718,7 @@
       return "When publishing a listing, use the Product photo field to choose a clear image from your device. Make sure the photo actually shows the item being sold. Sample listing photos are illustrative.";
     }
 
-    return "I can guide you to Marketplace, Create listing, Smart Assist, SACCO Hub, Buyer Requests, Messages or Sign in. Type the destination's name or choose one of the buttons above. You can also ask for help with filters, the demo cart or checking a listing.";
+    return "I can guide you to Marketplace, Create listing, Your Farm, SACCO Hub, Buyer Requests, Messages or Sign in. Type the destination's name or choose one of the buttons above. You can also ask for help with filters, the demo cart or checking a listing.";
   }
 
   /* -------------------- OPTIONAL AI GUIDE -------------------- */

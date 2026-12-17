@@ -81,7 +81,7 @@
     },
     kamau: {
       name: "Kamau",
-      role: "Smart Assist Guide",
+      role: "Your Farm Guide",
       genderPreference: "male",
       defaultLanguage: "sheng",
       scene: "smart",
@@ -942,9 +942,9 @@
     if (page === "smart") {
       return [
         S(["main h1", "main", ".hero"],
-          ["Welcome to Smart Assist", "Get crop tips and farm-planning help made for Kenyan farmers.", "Use Next to see how it works."],
-          ["Karibu Smart Assist", "Pata vidokezo vya mazao na msaada wa kupanga shamba kwa wakulima wa Kenya.", "Bonyeza Endelea kuona jinsi inavyofanya kazi."],
-          ["Karibu Smart Assist", "Pata crop tips na planning help ya farmers wa Kenya.", "Bonyeza Next uone inavyofanya kazi."]),
+          ["Welcome to Your Farm", "Get crop tips and farm-planning help made for Kenyan farmers.", "Use Next to see how it works."],
+          ["Karibu Shamba Langu", "Pata vidokezo vya mazao na msaada wa kupanga shamba kwa wakulima wa Kenya.", "Bonyeza Endelea kuona jinsi inavyofanya kazi."],
+          ["Karibu Your Farm", "Pata crop tips na planning help ya farmers wa Kenya.", "Bonyeza Next uone inavyofanya kazi."]),
         S(["select", "[class*='filter']", "form"],
           ["Pick your filters", "Choose your crop and farm details to narrow down the tips you see.", "The more detail you choose, the more specific the tips."],
           ["Chagua vichujio", "Chagua zao na maelezo ya shamba lako ili kupunguza vidokezo unavyoona.", "Maelezo zaidi, vidokezo mahususi zaidi."],
@@ -1060,10 +1060,10 @@
         ["Cart yako", "Items unazopick zinasubiri hapa, na number inaonyesha ngapi umechagua. Demo hii haichukui malipo halisi.", "Open cart ucheck ama u-clear."]),
 
       S([".main-nav a[href*='smart-assist']", ".feature-strip a[href*='smart-assist']", "#menuButton"],
-        ["Meet Smart Assist", "Get crop tips and planning ideas for your farm, and ask the assistant your farming questions.", "Open it from the menu or the Smart Assist card."],
-        ["Kutana na Smart Assist", "Pata vidokezo vya mazao na mawazo ya kupanga shamba lako, na uulize msaidizi maswali ya kilimo.", "Ifungue kwenye menyu au kadi ya Smart Assist."],
-        ["Meet Smart Assist", "Pata crop tips na planning ideas za shamba lako, na uulize assistant maswali ya farming.", "Open kwa menu ama Smart Assist card."],
-        goTo("smart-assist.html", "Open Smart Assist", "Fungua Smart Assist", "Open Smart Assist")),
+        ["Meet Your Farm", "Get crop tips and planning ideas for your farm, and ask the assistant your farming questions.", "Open it from the menu or the Your Farm card."],
+        ["Kutana na Shamba Langu", "Pata vidokezo vya mazao na mawazo ya kupanga shamba lako, na uulize msaidizi maswali ya kilimo.", "Ifungue kwenye menyu au kadi ya Shamba Langu."],
+        ["Meet Your Farm", "Pata crop tips na planning ideas za shamba lako, na uulize assistant maswali ya farming.", "Open kwa menu ama Your Farm card."],
+        goTo("smart-assist.html", "Open Your Farm", "Fungua Shamba Langu", "Open Your Farm")),
 
       S([".main-nav a[href*='sacco']", ".feature-strip a[href*='sacco']", "#menuButton"],
         ["Explore the SACCO Hub", "See sample savings groups and farming opportunities. Always check each group's requirements before joining.", "These are sample SACCOs for the demo."],
@@ -1083,9 +1083,9 @@
         ["Chagua language", "Badilisha kati ya Sheng + English, English na Kiswahili. Guide inafuata language unayochagua.", "Unaweza kuweka language tofauti kwa guide kwenye settings."]),
 
       S([".feature-strip article:nth-child(3)", ".feature-strip"],
-        ["Group buying", "Explore ways buyers can coordinate larger produce orders. Find it with Smart Assist and SACCO Hub just above the footer.", "Browse products to get started."],
-        ["Kununua kwa kikundi", "Angalia njia ambazo wanunuzi wanaweza kupanga oda kubwa za mazao. Ipo pamoja na Smart Assist na SACCO Hub juu ya footer.", "Anza kwa kuangalia bidhaa."],
-        ["Group buying", "Check njia ambazo buyers wanaweza ku-coordinate orders kubwa za produce. Iko na Smart Assist na SACCO Hub juu ya footer.", "Anza kwa ku-browse products."])
+        ["Group buying", "Explore ways buyers can coordinate larger produce orders. Find it with Your Farm and SACCO Hub just above the footer.", "Browse products to get started."],
+        ["Kununua kwa kikundi", "Angalia njia ambazo wanunuzi wanaweza kupanga oda kubwa za mazao. Ipo pamoja na Shamba Langu na SACCO Hub juu ya footer.", "Anza kwa kuangalia bidhaa."],
+        ["Group buying", "Check njia ambazo buyers wanaweza ku-coordinate orders kubwa za produce. Iko na Your Farm na SACCO Hub juu ya footer.", "Anza kwa ku-browse products."])
     ];
   }
 

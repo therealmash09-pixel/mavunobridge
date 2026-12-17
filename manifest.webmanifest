@@ -17,7 +17,7 @@
     { "src": "images/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "Smart Assist", "url": "smart-assist.html", "icons": [{ "src": "images/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Your Farm", "url": "smart-assist.html", "icons": [{ "src": "images/icon-192.png", "sizes": "192x192" }] },
     { "name": "Buyer Requests", "url": "buyer-requests.html", "icons": [{ "src": "images/icon-192.png", "sizes": "192x192" }] },
     { "name": "Messages", "url": "messages.html", "icons": [{ "src": "images/icon-192.png", "sizes": "192x192" }] }
   ]

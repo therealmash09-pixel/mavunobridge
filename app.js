@@ -2110,8 +2110,8 @@
         <article class="mb-innovation-card">
           <span class="mb-innovation-icon"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c0-4 3.4-6.4 7.5-6.4s7.5 2.4 7.5 6.4"/></svg></span>
           <h3>Ask an agronomy question</h3>
-          <p>Use Smart Assist to organise a crop or livestock question before consulting a local extension officer.</p>
-          <a class="outline-btn" href="smart-assist.html">Open Smart Assist</a>
+          <p>Use Your Farm to organise a crop or livestock question before consulting a local extension officer.</p>
+          <a class="outline-btn" href="smart-assist.html">Open Your Farm</a>
         </article>
 
         <article class="mb-innovation-card">
@@ -2780,7 +2780,7 @@
 
   const TRANSLATIONS = [
     [".main-nav a[href=\"#marketplace\"]", "Marketplace", "Soko"],
-    [".main-nav a[href=\"smart-assist.html\"]", "Smart Assist", "Msaidizi Mahiri"],
+    [".main-nav a[href=\"smart-assist.html\"]", "Your Farm", "Shamba Langu"],
     [".main-nav a[href=\"sacco.html\"]", "SACCO Hub", "Kituo cha SACCO"],
     [".main-nav a[href=\"buyer-requests.html\"]", "Buyer Requests", "Maombi ya Wanunuzi"],
     [".main-nav a[href=\"messages.html\"]", "Messages", "Ujumbe"],
