@@ -1,7 +1,7 @@
 "use strict";
 /* Your Farm: live weather forecast.
-   Data: Open-Meteo (free forecast service). Only the coordinates of the chosen county town are sent,
-   never your name, account or anything you typed. Tips are general guidance, not advice for your exact field. */
+   Data: MavunoBridge weather service (our own Supabase function, which gets the forecast from Open-Meteo).
+   Your browser talks only to MavunoBridge. Only the county name is sent. Tips are general guidance, not advice for your exact field. */
 (() => {
   const KEY = "mavunobridge_weather_county_v1", CACHE = "mavunobridge_weather_cache_v1";
   const C = [
@@ -102,7 +102,7 @@
       '<div id="fwBody" aria-live="polite" style="margin-top:14px"></div></div>' +
       '<div class="fw-card" id="fwTipsCard" hidden><strong>' + T("What this means for farm work", "Maana yake kwa kazi ya shamba") + '</strong><ul class="fw-tips" id="fwTips"></ul>' +
       '<p class="fw-note">' + T("General guidance only, based on the forecast for the county town. Weather can differ on your farm. Check with your local extension officer for crop-specific advice.", "Mwongozo wa jumla tu, kulingana na utabiri wa mji wa kaunti. Hali inaweza kutofautiana shambani kwako. Wasiliana na afisa wa ugani kwa ushauri wa mazao.") + "</p></div>" +
-      '<p class="fw-note">' + T("Forecast data: Open-Meteo. Only the county town location is sent to fetch it.", "Data ya utabiri: Open-Meteo. Eneo la mji wa kaunti pekee ndilo linalotumwa.") + "</p></div>";
+      '<p class="fw-note">' + T("Forecast supplied by MavunoBridge, updated about every hour. Only the county name is sent.", "Utabiri unatolewa na MavunoBridge, husasishwa kila saa. Jina la kaunti pekee ndilo linalotumwa.") + "</p></div>";
   }
 
   function show(d, when, stale) {
@@ -125,12 +125,12 @@
     const i = +$("fwCounty").value, c = C[i], body = $("fwBody");
     if (busy) return; busy = true;
     body.innerHTML = '<p class="fw-msg">' + T("Loading the forecast…", "Inapakia utabiri…") + "</p>";
-    const url = "https://api.open-meteo.com/v1/forecast?latitude=" + c[1] + "&longitude=" + c[2] +
-      "&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m" +
-      "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max&timezone=Africa%2FNairobi&forecast_days=7";
+    const base = String(window.MAVUNO_SUPABASE_URL || "https://resnpxiewhovnwewjopt.supabase.co").replace(/\/$/, "");
+    const url = base + "/functions/v1/farm-weather?county=" + encodeURIComponent(c[0]);
     const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 10000);
     try {
-      const r = await fetch(url, { signal: ctl.signal });
+      const key = String(window.MAVUNO_SUPABASE_ANON_KEY || "");
+      const r = await fetch(url, { signal: ctl.signal, headers: key ? { apikey: key, Authorization: "Bearer " + key } : {} });
       if (!r.ok) throw new Error("http " + r.status);
       const d = await r.json();
       if (!d || !d.current || !d.daily) throw new Error("bad data");
