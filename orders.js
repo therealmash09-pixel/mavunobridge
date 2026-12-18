@@ -236,7 +236,7 @@
       card.append(reply);
       actions.append(
         button("Accept", "small primary", () => changeStatus(row, "accepted", reply.value.trim())),
-        button("Decline", "small", () => changeStatus(row, "declined", reply.value.trim()))
+        button("Decline", "small danger", () => changeStatus(row, "declined", reply.value.trim()))
       );
     }
     if (asSeller && row.status === "accepted") {
@@ -245,7 +245,7 @@
       }));
     }
     if (!asSeller && (row.status === "pending" || row.status === "accepted")) {
-      actions.append(button("Cancel order", "small", () => {
+      actions.append(button("Cancel order", "small danger", () => {
         if (window.confirm("Cancel this order request?")) changeStatus(row, "cancelled");
       }));
     }

@@ -4881,12 +4881,12 @@ img { height: auto; }
 .category-card[data-category="Fruits"] .cat-image { background-image: url("images/category-fruits.jpg") !important; }
 .category-card[data-category="Vegetables"] .cat-image { background-image: url("images/category-vegetables.jpg") !important; }
 .category-card[data-category="Nuts"] .cat-image { background-image: url("images/category-nuts.jpg") !important; }
-.category-card[data-category="Starchy Foods"] .cat-image { background-image: url("images/category-starchy-foods.jpg"), url("images/category-starchy.jpg") !important; }
+.category-card[data-category="Starchy Foods"] .cat-image { background-image: url("images/category-starchy-foods.jpg") !important; }
 .category-card[data-category="Grains"] .cat-image { background-image: url("images/category-grains.jpg") !important; }
 .category-card[data-category="Cereals"] .cat-image { background-image: url("images/category-cereals.jpg") !important; }
 .category-card[data-category="Legumes"] .cat-image { background-image: url("images/category-legumes.jpg") !important; }
 .category-card[data-category="Spices"] .cat-image { background-image: url("images/category-spices.jpg") !important; }
-.category-card[data-category="Herbal Products"] .cat-image { background-image: url("images/category-herbal-products.jpg"), url("images/category-herbal.jpg") !important; }
+.category-card[data-category="Herbal Products"] .cat-image { background-image: url("images/category-herbal-products.jpg") !important; }
 .category-card[data-category="Livestock"] .cat-image { background-image: url("images/category-livestock.jpg") !important; }
 .category-card[data-category="Livestock Produce"] .cat-image { background-image: url("images/category-livestock-produce.jpg") !important; }
 .category-card[data-category="Agricultural Inputs"] .cat-image { background-image: url("images/category-agricultural-inputs.jpg"), url("images/category-inputs.jpg") !important; }

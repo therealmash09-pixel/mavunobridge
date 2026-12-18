@@ -36,7 +36,7 @@
 
   /* ---------- styles ---------- */
   const CSS = `
-  .ma-fab{position:fixed;right:18px;bottom:18px;z-index:8000;display:flex;align-items:center;gap:9px;padding:12px 18px 12px 14px;border:0;border-radius:999px;background:linear-gradient(135deg,#6b7f2f,#3f4d1f);color:#fff;font:700 .92rem/1 inherit;cursor:pointer;box-shadow:0 8px 26px rgba(63,77,31,.45)}
+  .ma-fab{position:fixed;right:18px;bottom:18px;z-index:8000;display:flex;align-items:center;gap:9px;padding:12px 18px 12px 14px;border:0;border-radius:999px;background:linear-gradient(135deg,#6b7f2f,#3f4d1f);color:#fff;font-family:inherit;font-weight:700;font-size:.92rem;line-height:1;cursor:pointer;box-shadow:0 8px 26px rgba(63,77,31,.45)}
   .ma-fab svg{width:24px;height:24px}
   .ma-fab:hover{transform:translateY(-1px)}
   .ma-panel{position:fixed;right:18px;bottom:84px;z-index:8000;display:none;flex-direction:column;width:410px;max-width:calc(100vw - 24px);height:min(680px,calc(100vh - 110px));background:#fff;border:1px solid #dfe5cf;border-radius:20px;overflow:hidden;box-shadow:0 20px 70px rgba(30,40,15,.35);font-family:inherit;color:#26331a}

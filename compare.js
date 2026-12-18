@@ -10,7 +10,7 @@
   const money = n => "KSh " + Number(n || 0).toLocaleString("en-KE");
 
   const st = document.createElement("style");
-  st.textContent = ".mb-cmp{position:absolute;left:6px;bottom:6px;z-index:5;min-height:32px;padding:0 10px;border-radius:999px;border:1px solid rgba(255,255,255,.7);background:rgba(16,26,20,.72);color:#fff;font:700 .72rem/1 inherit;cursor:pointer}.mb-cmp[aria-pressed=true]{background:#2f6b3c;border-color:#2f6b3c}" +
+  st.textContent = ".mb-cmp{position:absolute;left:6px;bottom:6px;z-index:5;min-height:32px;padding:0 10px;border-radius:999px;border:1px solid rgba(255,255,255,.7);background:rgba(16,26,20,.72);color:#fff;font-family:inherit;font-weight:700;font-size:.72rem;line-height:1;cursor:pointer}.mb-cmp[aria-pressed=true]{background:#2f6b3c;border-color:#2f6b3c}" +
     "#cmpTray{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:99940;display:none;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:10px 12px;border-radius:16px;background:#101a14;color:#f5f7f4;box-shadow:0 10px 40px rgba(0,0,0,.4)}#cmpTray.on{display:flex}" +
     "#cmpTray span{font-size:.85rem;font-weight:700;white-space:nowrap}#cmpTray button{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #39a66a;background:#267c4a;color:#fff;font-weight:700;cursor:pointer}#cmpTray .cmp-x{background:transparent;border-color:rgba(255,255,255,.4)}" +
     "#cmpModal{position:fixed;inset:0;z-index:99990;display:none;background:rgba(5,12,8,.65);padding:16px;overflow:auto}#cmpModal.on{display:block}" +

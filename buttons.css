@@ -1,0 +1,63 @@
+/* MavunoBridge premium buttons: one look for the action buttons on cards, requests, orders and listings. */
+:root {
+  --bt-green: #3f7a4a; --bt-green-d: #2c6338; --bt-line: #cfdcca; --bt-soft: #f1f6ee; --bt-ink: #1c3a26;
+  --bt-red: #a8392b; --bt-red-line: #ecc7c1; --bt-red-soft: #fbeeec;
+}
+.button, button.small, a.small, .card-actions a, .card-actions button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  box-sizing: border-box; min-height: 40px; padding: 9px 16px;
+  border: 1px solid var(--bt-line); border-radius: 12px;
+  background: #fff; color: var(--bt-ink);
+  font: inherit; font-size: .82rem; font-weight: 700; letter-spacing: .01em; line-height: 1.2; text-decoration: none; white-space: normal;
+  cursor: pointer; box-shadow: 0 1px 2px rgba(23, 52, 33, .06);
+  transition: transform .16s ease, box-shadow .16s ease, background .16s ease, border-color .16s ease, color .16s ease;
+}
+.button:hover, button.small:hover, a.small:hover, .card-actions a:hover, .card-actions button:hover {
+  transform: translateY(-1px); border-color: #a9c19f; background: var(--bt-soft); color: var(--bt-ink);
+  box-shadow: 0 6px 14px rgba(23, 52, 33, .10);
+}
+.button:active, button.small:active, a.small:active { transform: translateY(0) scale(.98); box-shadow: none; }
+.button:focus-visible, button.small:focus-visible, a.small:focus-visible { outline: 3px solid rgba(63, 122, 74, .35); outline-offset: 2px; }
+.button:disabled, button.small:disabled { opacity: .55; cursor: not-allowed; transform: none; box-shadow: none; }
+
+/* main action: green */
+.button.button-green, a.small.button-green, button.small.primary, a.small.primary, .card-actions .primary {
+  border-color: var(--bt-green-d); color: #fff;
+  background: linear-gradient(180deg, #4a8a58 0%, var(--bt-green) 55%, var(--bt-green-d) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 6px 14px rgba(44, 99, 56, .25);
+}
+.button.button-green:hover, a.small.button-green:hover, button.small.primary:hover, a.small.primary:hover, .card-actions .primary:hover {
+  border-color: #234f2d; color: #fff;
+  background: linear-gradient(180deg, #53955f 0%, #44834f 55%, #2c6338 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .26), 0 10px 20px rgba(44, 99, 56, .30);
+}
+/* careful actions: delete, decline, cancel */
+button.small.danger, .button.button-danger {
+  color: var(--bt-red); border-color: var(--bt-red-line); background: #fff;
+}
+button.small.danger:hover, .button.button-danger:hover { color: #8f2c20; border-color: #dba89f; background: var(--bt-red-soft); box-shadow: 0 6px 14px rgba(168, 57, 43, .12); }
+.button svg, button.small svg { width: 16px; height: 16px; flex: none; }
+
+/* actions row spacing */
+.message-item > div:last-child:has(.button), .od-actions, .ml-actions { gap: 10px !important; }
+
+html[data-theme="dark"] .button, html[data-theme="dark"] button.small, html[data-theme="dark"] a.small,
+html[data-theme="dark"] .card-actions a, html[data-theme="dark"] .card-actions button {
+  background: #20372A; border-color: #2f4d3a; color: #e6eee3; box-shadow: 0 1px 2px rgba(0, 0, 0, .3);
+}
+html[data-theme="dark"] .button:hover, html[data-theme="dark"] button.small:hover, html[data-theme="dark"] a.small:hover,
+html[data-theme="dark"] .card-actions a:hover, html[data-theme="dark"] .card-actions button:hover {
+  background: #28452f; border-color: #3f6a4d; color: #fff; box-shadow: 0 6px 14px rgba(0, 0, 0, .35);
+}
+html[data-theme="dark"] .button.button-green, html[data-theme="dark"] a.small.button-green, html[data-theme="dark"] button.small.primary, html[data-theme="dark"] a.small.primary, html[data-theme="dark"] .card-actions .primary {
+  color: #fff; border-color: #2f7a4d; background: linear-gradient(180deg, #3f9a62 0%, #39A66A 0%, #2f8a57 100%);
+  background: linear-gradient(180deg, #43a86b 0%, #2f8a57 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 6px 14px rgba(0, 0, 0, .35);
+}
+html[data-theme="dark"] .button.button-green:hover, html[data-theme="dark"] a.small.button-green:hover, html[data-theme="dark"] button.small.primary:hover, html[data-theme="dark"] a.small.primary:hover {
+  background: linear-gradient(180deg, #4cb673 0%, #35995f 100%);
+}
+html[data-theme="dark"] button.small.danger, html[data-theme="dark"] .button.button-danger { color: #f0a79d; border-color: #5a2f2a; background: #2a1d1b; }
+html[data-theme="dark"] button.small.danger:hover, html[data-theme="dark"] .button.button-danger:hover { background: #3a2421; color: #ffc4bb; }
+
+@media (max-width: 520px) { .button, button.small, a.small { min-height: 44px; } }
+@media (prefers-reduced-motion: reduce) { .button, button.small, a.small { transition: none; } .button:hover, button.small:hover { transform: none; } }

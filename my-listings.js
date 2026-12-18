@@ -272,7 +272,7 @@
     } else {
       actions.append(button("Relist", "small primary", () => updateListing(row, { status: "active" }, "Listing is live again.")));
     }
-    actions.append(button("Delete", "small", () => deleteListing(row)));
+    actions.append(button("Delete", "small danger", () => deleteListing(row)));
     card.append(actions);
 
     return card;

@@ -128,12 +128,14 @@
         const toggle = el("button", "button small", request.status === "open" ? "Mark as fulfilled" : "Reopen");
         toggle.type = "button";
         toggle.addEventListener("click", () => setStatus(request, request.status === "open" ? "closed" : "open"));
-        const remove = el("button", "button small", "Delete");
+        const remove = el("button", "button small button-danger", "Delete");
         remove.type = "button";
         remove.addEventListener("click", () => removeRequest(request));
         actions.append(toggle, remove);
       } else {
-        const reply = el("a", "button small button-green", "Message buyer");
+        const reply = el("a", "button small button-green", "");
+        reply.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>';
+        reply.append(document.createTextNode("Message buyer"));
         reply.href = `messages.html?with=${encodeURIComponent(request.user_id)}&request=${encodeURIComponent(request.id)}`;
         actions.append(reply);
       }
