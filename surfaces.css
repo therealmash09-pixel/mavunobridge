@@ -1,0 +1,195 @@
+/* MAVUNOBRIDGE surface system (loaded by theme.js after depth.css).
+   Replaces plain white boxes with warm, layered, tinted surfaces in light mode and
+   deep charcoal-green levels in dark mode. Visual only: no markup, IDs or storage keys change.
+   Undo: remove the surfaces.css line in theme.js. */
+
+:root {
+  --s-page:  #f2f5ec;   /* warm off-white page */
+  --s-1:     #f9fbf6;   /* card surface */
+  --s-2:     #fcfdf9;   /* raised: popovers, modals */
+  --s-sunk:  #eef2e8;   /* inputs, wells */
+  --s-tint:  #e9f1e2;   /* selected / highlighted */
+  --s-bar:   rgba(250,252,247,.88);
+  --s-line:  rgba(36,92,57,.15);
+  --s-line-2: rgba(36,92,57,.26);
+  --s-grad:  linear-gradient(180deg, #fdfefb 0%, #f7faf3 100%);
+  --s-chev:  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23426d45' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  --s-r: 16px; --s-r-sm: 11px;
+  accent-color: #2f6b3c;
+}
+html[data-theme="dark"] {
+  --s-page:  #0e1510;
+  --s-1:     #141e17;
+  --s-2:     #1a2620;
+  --s-sunk:  #0f1812;
+  --s-tint:  #1b2d21;
+  --s-bar:   rgba(16,24,19,.88);
+  --s-line:  rgba(143,192,126,.14);
+  --s-line-2: rgba(143,192,126,.28);
+  --s-grad:  linear-gradient(180deg, #18241c 0%, #131c16 100%);
+  --s-chev:  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238fc07e' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  accent-color: #6fa65f;
+}
+
+/* ---- Page + header ---- */
+html body { background-color: var(--s-page) !important; }
+html .topbar, html body:has(.sa-main) .topbar { background: var(--s-bar) !important; border-color: var(--s-line); }
+@media (min-width: 761px) {
+  html .topbar { -webkit-backdrop-filter: saturate(1.2) blur(10px); backdrop-filter: saturate(1.2) blur(10px); }
+}
+html .topbar .main-nav, html .main-nav { background: var(--s-2) !important; border: 1px solid var(--s-line); border-radius: var(--s-r); }
+html .main-nav a:hover { background: var(--s-tint) !important; }
+
+/* ---- Card-like surfaces: tinted gradient instead of flat white ---- */
+html .product-card, html .panel, html .card, html .ex-card, html .auth-card, html .sc-card, html .sc-stat,
+html .sc-item, html .sc-loan, html .sacco-card, html .assist-card, html .knowledge-card, html .ai-box,
+html .messenger, html .conversation-header, html .message-compose, html .cart-item, html .sa-section,
+html .sa-report-card, html .sa-report-block, html .sa-crop-card, html .sa-reference-card, html .fw-card,
+html .ts-row, html .ts-leader, html .mb-innovation-card, html #mbConsent, html .category-card, html .fx-cats .category-card, html .saved-interest, html .assist-form, html .feature-strip article,
+html .hero-stats, html .destination-card, html details {
+  background: var(--s-grad) !important; border-color: var(--s-line);
+}
+/* Nested rows inside a card sit a level down so cards don't become boxes in boxes */
+html .fw-day, html .fw-hr, html .sa-chip, html .ts-chip, html #conversationList .conversation-item,
+html .message-list .message-bubble, html .sa-symptom-checks label, html .mbs-tile, html .ss-row {
+  background: var(--s-sunk) !important; border-color: var(--s-line);
+}
+html .message-list .message-bubble.mine, html .message-bubble.me, html .message-bubble.own { background: var(--s-tint) !important; }
+html #conversationList .conversation-item.active, html #conversationList .conversation-item.selected,
+html #conversationList .conversation-item[aria-current="true"] { background: var(--s-tint) !important; border-color: var(--s-line-2); }
+html .sa-section { background: transparent !important; border-color: transparent; box-shadow: none; }  /* sections breathe instead of boxing */
+
+/* ---- Popovers, panels, modals, sheets: the raised level ---- */
+html .modal-card, html .cart-modal-card, html .mb-panel, html .mb-toast, html .ma-panel, html .ma-modal, html .ma-dlg,
+html .mb-guide-panel, html .modal-backdrop .modal.google-modal, html [role="listbox"], html [role="menu"],
+html .dropdown, html .suggestions, html .search-suggestions, html .ss-list, html .language-menu, html .mb-lb-thumbs {
+  background: var(--s-2) !important; border: 1px solid var(--s-line); border-radius: var(--s-r);
+}
+html .ma-card, html .ma-bubble, html .ma-box, html .mb-item { background: var(--s-1) !important; border-color: var(--s-line); }
+html .modal-close, html .sa-remove-photo { background: var(--s-sunk) !important; border-color: var(--s-line); }
+html #cartModal .modal-actions, html .fx-sheet-foot, html .sa-footer, html .mb-panel-head, html .ma-head, html .ma-foot {
+  background: var(--s-2) !important; border-color: var(--s-line);
+}
+
+/* ---- Inputs and selects: sunken wells, custom chevron, no browser chrome ---- */
+html input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]),
+html select, html textarea, html .search-box, html .fx-pair input, html #minQty {
+  background-color: var(--s-sunk) !important; border: 1px solid var(--s-line); color: var(--ink);
+  border-radius: var(--s-r-sm);
+}
+html .search-box { background: var(--s-1) !important; border-radius: 14px; }
+html .search-box input { background: transparent !important; border: 0; box-shadow: none; }
+html .search-box:focus-within { border-color: var(--green-500); box-shadow: 0 0 0 4px rgba(114,155,98,.18), var(--d-lift-1); }
+html select {
+  -webkit-appearance: none; appearance: none;
+  background-image: var(--s-chev); background-repeat: no-repeat; background-position: right 12px center; background-size: 14px;
+  padding-right: 34px;
+}
+html select option, html select optgroup { background: var(--s-2) !important; color: var(--ink); }
+html input::placeholder, html textarea::placeholder { color: var(--muted); opacity: .85; }
+html input:-webkit-autofill, html textarea:-webkit-autofill, html select:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 100px var(--s-sunk) inset !important; -webkit-text-fill-color: var(--ink) !important; caret-color: var(--ink);
+}
+html input[type=file]::file-selector-button {
+  margin-right: 12px; padding: 8px 14px; border: 1px solid var(--s-line-2); border-radius: 999px;
+  background: var(--s-tint) !important; color: var(--green-800); font: inherit; font-weight: 600; cursor: pointer;
+}
+html input[type=range] { height: 6px; border-radius: 999px; background: var(--s-sunk) !important; border: 1px solid var(--s-line); }
+
+/* ---- Buttons that were plain white ---- */
+html .outline-btn, html .button-light, html .menu-button, html #mbConsent button.c, html #mbConsent button.n, html .button:not(.primary):not(.button-green), html .card-actions button:not(.primary), html .card-actions a:not(.primary),
+html .sa-button-secondary, html .sc-btn, html .rc-tabs button, html .mv-chips button, html .mv-lang button,
+html .google-btn, html .google-button, html .item-actions button, html .saved-interest button, html .cart-qty button {
+  background: var(--s-1) !important; border-color: var(--s-line-2);
+}
+@media (hover: hover) {
+  html .outline-btn:hover, html .button-light:hover, html .menu-button:hover, html .sa-button-secondary:hover { background: var(--s-tint) !important; }
+}
+
+/* ---- FILTERS: soft tinted panel that blends into the marketplace ---- */
+html .filters {
+  background: linear-gradient(180deg, var(--s-1), var(--s-sunk)) !important;
+  border: 1px solid var(--s-line); border-radius: 20px;
+  box-shadow: var(--d-edge), var(--d-lift-1);
+}
+html .filters .filter-control { background: transparent !important; }
+html .filter-control > span, html .filter-control > label, html .filters label { color: var(--ink-soft); font-weight: 600; letter-spacing: .01em; }
+html .filter-control select, html .filters .fx-pair input { background-color: var(--s-1) !important; border: 1px solid var(--s-line-2); box-shadow: inset 0 1px 2px rgba(23,61,40,.06); }
+html .filter-control select:hover { border-color: var(--green-500); }
+html .fx-chips { gap: 8px; }
+html .fx-chip {
+  background: var(--s-tint) !important; border: 1px solid var(--s-line-2); color: var(--green-800);
+  box-shadow: var(--d-edge), 0 1px 2px rgba(23,61,40,.10); font-weight: 600;
+  transition: transform var(--d-fast) var(--d-ease), box-shadow var(--d-fast) ease, background-color var(--d-fast) ease;
+}
+html .fx-chip:hover { transform: translateY(-1px); box-shadow: var(--d-edge), var(--d-lift-1); }
+html .fx-chip:active { transform: translateY(1px); }
+html .fx-chip.fx-all { background: transparent !important; box-shadow: none; }
+html .fx-open { background: var(--s-1) !important; border: 1px solid var(--s-line-2); box-shadow: var(--d-edge), var(--d-lift-1); }
+@media (max-width: 760px) {
+  /* Phone filter drawer: a floating sheet with a grab handle, no backdrop-filter */
+  html .filters {
+    background: var(--s-2) !important; border-radius: 22px 22px 0 0 !important;
+    border: 1px solid var(--s-line) !important; border-bottom: 0 !important;
+    box-shadow: 0 -18px 50px rgba(8,20,12,.30) !important;
+  }
+  html .filters::before {
+    content: ""; display: block; width: 42px; height: 4px; border-radius: 4px; margin: 0 auto 10px;
+    background: var(--s-line-2) !important; grid-column: 1 / -1;
+  }
+  html[data-theme="dark"] .filters { background: var(--s-2) !important; }
+  html[data-theme="dark"] .fx-sheet-foot { background: var(--s-2) !important; }
+}
+
+/* ---- Selected / highlighted states: tinted green, not white ---- */
+html .category-card.selected, html .fx-cats .category-card.selected { box-shadow: 0 0 0 2px var(--green-500), var(--d-lift-2); }
+html .ex-switch:checked + *, html .sw:checked { accent-color: var(--green-600); }
+
+/* ---- Empty states: quiet dashed wells, no shadow ---- */
+html .od-empty, html .message-empty, html .mb-empty, html .empty-note, html .ts-empty, html .ml-empty, html .listing-loading,
+html .fx-chips:empty + *, html .seller-search-empty {
+  background: var(--s-sunk) !important; border: 1px dashed var(--s-line-2); border-radius: var(--s-r); box-shadow: none; color: var(--ink-soft);
+}
+
+/* ---- Dividers and scrollbars ---- */
+html hr { border: 0; border-top: 1px solid var(--s-line); }
+html * { scrollbar-color: var(--s-line-2) transparent; scrollbar-width: thin; }
+html ::selection { background: rgba(114,155,98,.30) !important; }
+
+/* ---- Cookie banner and other fixed popups (class-agnostic) ---- */
+html [role="dialog"], html [aria-modal="true"] { background-color: var(--s-2) !important; border-color: var(--s-line); }
+
+/* ---- Dark mode extras: keep brand-white Google button dark, keep photos untouched ---- */
+html[data-theme="dark"] .google-btn, html[data-theme="dark"] .google-button { color: var(--ink); }
+html[data-theme="dark"] .google-letter { background: var(--s-sunk) !important; }
+html[data-theme="dark"] img { filter: none; }
+
+/* ---- Second audit pass: Smart Assist chat, floating helpers ---- */
+html .sa-chat-panel { background: var(--s-grad) !important; border-color: var(--s-line); }
+html .sa-chat-bot { background: var(--s-sunk) !important; border: 1px solid var(--s-line); }
+html .sa-assistant-avatar { background: var(--s-tint) !important; border: 1px solid var(--s-line-2); }
+html .sa-symptom-field { background: transparent !important; border-color: var(--s-line); }
+html .mb-back-top { background: var(--s-2) !important; border: 1px solid var(--s-line-2); box-shadow: var(--d-lift-2); }
+
+/* Search fields: the wrapper is the visible well, the inner input stays flat */
+html .search-box input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]),
+html .search-box input:focus {
+  background: transparent !important; border: 0 !important; box-shadow: none !important; border-radius: 0;
+}
+html #languageSelect, html .top-actions select, html .header-actions select {
+  background-color: var(--s-1) !important; background-image: var(--s-chev) !important;
+  background-repeat: no-repeat !important; background-position: right 10px center !important; background-size: 14px !important;
+  border: 1px solid var(--s-line-2); padding-right: 30px;
+}
+
+/* Third pass: dropdown arrows that older rules were resetting, and the toast in dark mode */
+html select:not(#_) {
+  background-image: var(--s-chev) !important; background-repeat: no-repeat !important;
+  background-position: right 12px center !important; background-size: 14px !important; padding-right: 34px;
+}
+html .toast { box-shadow: var(--d-lift-3); }
+html[data-theme="dark"] .toast { background: var(--s-2) !important; color: var(--ink) !important; border: 1px solid var(--s-line-2); }
+
+/* Fourth pass: hero fade and the "post listing" call-to-action */
+html .page-hero { background: linear-gradient(135deg, var(--s-tint) 0%, var(--s-page) 75%) !important; }
+html a.button.primary, html .button.primary { background: var(--green-800) !important; color: #fff !important; border-color: transparent; }
