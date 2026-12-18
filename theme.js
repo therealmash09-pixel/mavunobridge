@@ -31,7 +31,7 @@
   function addDepth() {
     const depth = document.createElement("link");
     depth.rel = "stylesheet";
-    depth.href = "depth.css?v=1";
+    depth.href = "depth.css?v=2";
     document.head.appendChild(depth);
     const surfaces = document.createElement("link");
     surfaces.rel = "stylesheet";
