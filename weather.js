@@ -85,6 +85,9 @@
       ".fw-day{background:var(--fw-soft);border:1px solid var(--fw-line);border-radius:14px;padding:10px;text-align:center;font-size:.85rem;display:grid;gap:4px;justify-items:center}" +
       ".fw-day b{font-size:.85rem}.fw-day small{color:var(--fw-mut)}" +
       ".fw-tips{margin:8px 0 0;padding-left:18px;display:grid;gap:6px}" +
+      ".fw-hours{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;margin-top:6px}.fw-hr{flex:0 0 64px;background:var(--fw-soft);border:1px solid var(--fw-line);border-radius:12px;padding:8px 4px;text-align:center;font-size:.8rem;display:grid;gap:3px;justify-items:center}.fw-hr small{color:var(--fw-mut)}" +
+      ".fw h3{margin:16px 0 0;font-size:.95rem}.fw input{min-height:44px;border-radius:12px;border:1px solid var(--fw-line);background:var(--fw-soft);color:var(--fw-ink);font:inherit;padding:0 12px;min-width:180px}" +
+      ".fw-res{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}" +
       ".fw-note{margin:10px 0 0;font-size:.78rem;color:var(--fw-mut);line-height:1.5}" +
       ".fw-msg{padding:14px;border-radius:12px;background:var(--fw-soft);border:1px dashed var(--fw-line)}" +
       "@media(max-width:640px){.fw-temp{font-size:2.4rem}.fw-days{grid-template-columns:repeat(7,92px)}}";
@@ -95,38 +98,57 @@
     host.innerHTML =
       '<div class="sa-section-head"><div><span class="sa-eyebrow">' + T("LIVE WEATHER", "HALI YA HEWA SASA") + "</span>" +
       '<h2 id="fwTitle">' + T("Weather for your farm", "Hali ya hewa ya shamba lako") + "</h2>" +
-      "<p>" + T("Pick your county to see today and the next 7 days.", "Chagua kaunti yako uone leo na siku 7 zijazo.") + "</p></div></div>" +
+      "<p>" + T("Pick your county, or search a town or village in Kenya.", "Chagua kaunti yako, au tafuta mji au kijiji nchini Kenya.") + "</p></div></div>" +
       '<div class="fw"><div class="fw-card"><div class="fw-bar">' +
       '<label>' + T("County", "Kaunti") + '<select id="fwCounty">' + C.map((c, i) => '<option value="' + i + '">' + esc(c[0]) + "</option>").join("") + "</select></label>" +
+      '<label>' + T("Search a place", "Tafuta mahali") + '<input id="fwQ" type="search" maxlength="60" placeholder="' + T("e.g. Naivasha", "mf. Naivasha") + '" autocomplete="off"></label>' +
+      '<button type="button" id="fwGo">' + T("Search", "Tafuta") + "</button>" +
       '<button type="button" id="fwRefresh">' + T("Refresh", "Onyesha upya") + "</button></div>" +
+      '<div class="fw-res" id="fwRes" aria-live="polite"></div>' +
       '<div id="fwBody" aria-live="polite" style="margin-top:14px"></div></div>' +
       '<div class="fw-card" id="fwTipsCard" hidden><strong>' + T("What this means for farm work", "Maana yake kwa kazi ya shamba") + '</strong><ul class="fw-tips" id="fwTips"></ul>' +
-      '<p class="fw-note">' + T("General guidance only, based on the forecast for the county town. Weather can differ on your farm. Check with your local extension officer for crop-specific advice.", "Mwongozo wa jumla tu, kulingana na utabiri wa mji wa kaunti. Hali inaweza kutofautiana shambani kwako. Wasiliana na afisa wa ugani kwa ushauri wa mazao.") + "</p></div>" +
-      '<p class="fw-note">' + T("Forecast supplied by MavunoBridge, updated about every hour. Only the county name is sent.", "Utabiri unatolewa na MavunoBridge, husasishwa kila saa. Jina la kaunti pekee ndilo linalotumwa.") + "</p></div>";
+      '<p class="fw-note">' + T("General guidance only, based on a computer forecast for the place shown. It is not a station reading, and weather can differ on your farm. Check with your local extension officer for crop-specific advice.", "Mwongozo wa jumla tu, kulingana na utabiri wa kompyuta kwa mahali palipoonyeshwa. Si kipimo cha kituo, na hali inaweza kutofautiana shambani kwako. Wasiliana na afisa wa ugani kwa ushauri wa mazao.") + "</p></div>" +
+      '<p class="fw-note">' + T("Forecast supplied by MavunoBridge, updated about every hour. Only the place name or location is sent.", "Utabiri unatolewa na MavunoBridge, husasishwa kila saa. Jina la mahali au eneo pekee ndilo linalotumwa.") + "</p></div>";
   }
 
-  function show(d, when, stale) {
+  const hh = t => t.slice(11, 13);
+  function show(d, when, stale, label) {
     const cur = d.current, w = wx(cur.weather_code), body = $("fwBody");
     const days = d.daily.time.map((t, i) => {
       const x = wx(d.daily.weather_code[i]);
       return '<div class="fw-day"><b>' + esc(day(t, i)) + '</b><span class="fw-ico">' + svg(x[0], 26) + "</span><span>" + Math.round(d.daily.temperature_2m_max[i]) + "° / " + Math.round(d.daily.temperature_2m_min[i]) + "°</span><small>" + esc(x[1]) + "</small><small>" + T("Rain", "Mvua") + " " + (d.daily.precipitation_probability_max[i] == null ? "–" : d.daily.precipitation_probability_max[i] + "%") + " · " + (d.daily.precipitation_sum[i] || 0) + " mm</small></div>";
     }).join("");
+    let hours = "";
+    if (d.hourly && d.hourly.time) {
+      const from = String(cur.time || "").slice(0, 13) + ":00";
+      let i0 = d.hourly.time.findIndex(t => t >= from); if (i0 < 0) i0 = 0;
+      for (let i = i0; i < Math.min(i0 + 24, d.hourly.time.length); i++) {
+        const x = wx(d.hourly.weather_code[i]), p = d.hourly.precipitation_probability[i];
+        hours += '<div class="fw-hr"><b>' + hh(d.hourly.time[i]) + ':00</b><span class="fw-ico">' + svg(x[0], 22) + "</span><span>" + Math.round(d.hourly.temperature_2m[i]) + "°</span><small>" + (p == null ? "–" : p + "%") + "</small></div>";
+      }
+    }
+    const pToday = d.daily.precipitation_probability_max[0];
     body.innerHTML =
       (stale ? '<p class="fw-msg" style="margin:0 0 12px">' + T("You are offline or the weather service is busy. Showing the last forecast saved on this device (", "Hauko mtandaoni au huduma ina shughuli. Inaonyesha utabiri wa mwisho uliohifadhiwa kwenye kifaa hiki (") + esc(new Date(when).toLocaleString(sw() ? "sw-KE" : "en-KE")) + ").</p>" : "") +
-      '<div class="fw-now"><span class="fw-ico">' + svg(w[0], 56) + '</span><div><div class="fw-temp">' + Math.round(cur.temperature_2m) + "°C</div><div>" + esc(w[1]) + "</div></div>" +
-      '<div class="fw-facts"><span>' + T("Feels like", "Inahisi kama") + " " + Math.round(cur.apparent_temperature) + "°C</span><span>" + T("Humidity", "Unyevu") + " " + Math.round(cur.relative_humidity_2m) + "%</span><span>" + T("Wind", "Upepo") + " " + Math.round(cur.wind_speed_10m) + " km/h</span><span>" + T("Rain now", "Mvua sasa") + " " + (cur.precipitation || 0) + " mm</span></div></div>" +
-      '<div class="fw-days" style="margin-top:16px">' + days + "</div>";
+      '<strong>' + esc(label) + "</strong>" +
+      '<div class="fw-now" style="margin-top:8px"><span class="fw-ico">' + svg(w[0], 56) + '</span><div><div class="fw-temp">' + Math.round(cur.temperature_2m) + "°C</div><div>" + esc(w[1]) + "</div></div>" +
+      '<div class="fw-facts"><span>' + T("Feels like", "Inahisi kama") + " " + Math.round(cur.apparent_temperature) + "°C</span><span>" + T("Humidity", "Unyevu") + " " + Math.round(cur.relative_humidity_2m) + "%</span><span>" + T("Wind", "Upepo") + " " + Math.round(cur.wind_speed_10m) + " km/h</span><span>" + T("Rain chance today", "Uwezekano wa mvua leo") + " " + (pToday == null ? "–" : pToday + "%") + "</span><span>" + T("Rain now", "Mvua sasa") + " " + (cur.precipitation || 0) + " mm</span></div></div>" +
+      (hours ? "<h3>" + T("Next 24 hours", "Saa 24 zijazo") + '</h3><div class="fw-hours">' + hours + "</div>" : "") +
+      "<h3>" + T("7-day forecast", "Utabiri wa siku 7") + '</h3><div class="fw-days">' + days + "</div>";
     $("fwTips").innerHTML = tips(d).map(t => "<li>" + esc(t) + "</li>").join("");
     $("fwTipsCard").hidden = false;
   }
 
-  let busy = false;
+  // loc = {name} for a county, or {name, lat, lon} for a searched place
+  let loc = null, busy = false;
+  const saveLoc = () => lsSet(KEY, JSON.stringify(loc));
   async function load() {
-    const i = +$("fwCounty").value, c = C[i], body = $("fwBody");
-    if (busy) return; busy = true;
+    const body = $("fwBody");
+    if (busy || !loc) return; busy = true;
     body.innerHTML = '<p class="fw-msg">' + T("Loading the forecast…", "Inapakia utabiri…") + "</p>";
     const base = String(window.MAVUNO_SUPABASE_URL || "https://resnpxiewhovnwewjopt.supabase.co").replace(/\/$/, "");
-    const url = base + "/functions/v1/farm-weather?county=" + encodeURIComponent(c[0]);
+    const url = base + "/functions/v1/farm-weather?" + (loc.lat != null ? "lat=" + loc.lat + "&lon=" + loc.lon : "county=" + encodeURIComponent(loc.name));
+    const ck = loc.lat != null ? loc.lat + "," + loc.lon : loc.name;
     const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 10000);
     try {
       const key = String(window.MAVUNO_SUPABASE_ANON_KEY || "");
@@ -134,22 +156,61 @@
       if (!r.ok) throw new Error("http " + r.status);
       const d = await r.json();
       if (!d || !d.current || !d.daily) throw new Error("bad data");
-      lsSet(CACHE, JSON.stringify({ i: i, t: Date.now(), d: d }));
-      show(d, Date.now(), false);
+      lsSet(CACHE, JSON.stringify({ k: ck, n: loc.name, t: Date.now(), d: d }));
+      show(d, Date.now(), false, loc.name);
     } catch (e) {
       let saved = null; try { saved = JSON.parse(lsGet(CACHE)); } catch (x) { /* ignore */ }
-      if (saved && saved.i === i && saved.d) show(saved.d, saved.t, true);
+      if (saved && saved.k === ck && saved.d) show(saved.d, saved.t, true, saved.n);
       else { body.innerHTML = '<p class="fw-msg">' + T("Could not load the forecast right now. Check your internet and press Refresh.", "Imeshindwa kupakia utabiri sasa. Angalia mtandao kisha bonyeza Onyesha upya.") + "</p>"; $("fwTipsCard").hidden = true; }
     } finally { clearTimeout(to); busy = false; }
+  }
+
+  function setPlace(p) { // show a searched place in the dropdown and load it
+    const sel = $("fwCounty");
+    let o = sel.querySelector("option[data-place]");
+    if (!o) { o = document.createElement("option"); o.dataset.place = "1"; o.value = "-1"; sel.prepend(o); }
+    o.textContent = p.name; sel.value = "-1";
+    loc = { name: p.name, lat: p.lat, lon: p.lon }; saveLoc(); load();
+  }
+
+  async function search() {
+    const q = $("fwQ").value.trim(), box = $("fwRes");
+    if (q.length < 2) { box.innerHTML = '<span class="fw-note">' + T("Type at least 2 letters.", "Andika herufi 2 au zaidi.") + "</span>"; return; }
+    box.innerHTML = '<span class="fw-note">' + T("Searching…", "Inatafuta…") + "</span>";
+    const base = String(window.MAVUNO_SUPABASE_URL || "https://resnpxiewhovnwewjopt.supabase.co").replace(/\/$/, "");
+    const key = String(window.MAVUNO_SUPABASE_ANON_KEY || "");
+    try {
+      const r = await fetch(base + "/functions/v1/farm-weather?find=" + encodeURIComponent(q), { headers: key ? { apikey: key, Authorization: "Bearer " + key } : {} });
+      const d = await r.json();
+      if (!r.ok || !d.results) throw new Error("search");
+      if (!d.results.length) { box.innerHTML = '<span class="fw-note">' + T("No place found in Kenya. Try another spelling or pick your county.", "Hakuna mahali palipopatikana Kenya. Jaribu tahajia nyingine au chagua kaunti.") + "</span>"; return; }
+      box.innerHTML = "";
+      d.results.forEach(p => {
+        const b = document.createElement("button"); b.type = "button";
+        b.textContent = p.name + (p.area ? ", " + p.area : "");
+        b.addEventListener("click", () => { box.innerHTML = ""; setPlace({ name: p.name + (p.area ? ", " + p.area : ""), lat: p.lat, lon: p.lon }); });
+        box.appendChild(b);
+      });
+    } catch (e) { box.innerHTML = '<span class="fw-note">' + T("Search is not available right now. You can still pick a county.", "Utafutaji haupatikani sasa. Bado unaweza kuchagua kaunti.") + "</span>"; }
   }
 
   function init() {
     const host = $("farmWeather"); if (!host) return;
     css(); build(host);
-    const sel = $("fwCounty"); let k = parseInt(lsGet(KEY), 10);
-    sel.value = String(k >= 0 && k < C.length ? k : C.findIndex(c => c[0] === "Nairobi"));
-    sel.addEventListener("change", () => { lsSet(KEY, sel.value); load(); });
+    const sel = $("fwCounty"); let saved = null;
+    try { saved = JSON.parse(lsGet(KEY)); } catch (e) { /* ignore */ }
+    const nairobi = C.findIndex(c => c[0] === "Nairobi");
+    if (saved && saved.lat != null && isFinite(saved.lat) && isFinite(saved.lon) && saved.name) {
+      const o = document.createElement("option"); o.dataset.place = "1"; o.value = "-1"; o.textContent = String(saved.name).slice(0, 80); sel.prepend(o); sel.value = "-1";
+      loc = { name: o.textContent, lat: +saved.lat, lon: +saved.lon };
+    } else {
+      const i = saved && saved.name ? C.findIndex(c => c[0] === saved.name) : -1;
+      sel.value = String(i >= 0 ? i : nairobi); loc = { name: C[+sel.value][0] };
+    }
+    sel.addEventListener("change", () => { if (sel.value === "-1") return; loc = { name: C[+sel.value][0] }; saveLoc(); load(); });
     $("fwRefresh").addEventListener("click", load);
+    $("fwGo").addEventListener("click", search);
+    $("fwQ").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); search(); } });
     load();
   }
   window.MBWeatherCounties = C.length;
