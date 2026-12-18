@@ -27,12 +27,16 @@
   link.href = "theme.css?v=1";
   document.head.appendChild(link);
 
-  // 3D depth layer (visual only). Added once the page's own stylesheets are parsed so it sits last in the cascade.
+  // 3D depth + surface layers (visual only). Added once the page's own stylesheets are parsed so they sit last in the cascade.
   function addDepth() {
     const depth = document.createElement("link");
     depth.rel = "stylesheet";
     depth.href = "depth.css?v=1";
     document.head.appendChild(depth);
+    const surfaces = document.createElement("link");
+    surfaces.rel = "stylesheet";
+    surfaces.href = "surfaces.css?v=1";
+    document.head.appendChild(surfaces);
     const depthJs = document.createElement("script");
     depthJs.src = "depth.js?v=1";
     depthJs.defer = true;
