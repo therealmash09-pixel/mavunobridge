@@ -312,3 +312,9 @@ html[data-theme="dark"] .box .primary-btn{background:#3f7a4a;color:#fff;border-c
 html[data-theme="dark"] .box #prRemove{background:transparent !important;color:#cfe0cb !important;border:1px solid #4a6a50 !important}
 html[data-theme="dark"] .box .msg.ok{color:#7fd28f}html[data-theme="dark"] .box .msg.err{color:#ff9a90}
 .box textarea{width:100%;box-sizing:border-box;font:inherit;padding:10px 12px;border-radius:12px}
+
+html[data-theme="dark"] #mbConsent .lnk{background:none !important;border:0 !important;color:#b9c9b6 !important}
+html[data-theme="dark"] #mbConsent{border-radius:18px 18px 0 0}
+
+/* v12: header line always uses the account colour (green for guests) */
+header.topbar{border-bottom:3px solid var(--mb-role,#3f7a4a)!important;box-shadow:none!important}

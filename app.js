@@ -1487,7 +1487,9 @@
     const condition = $("#productCondition")?.value || "";
     const description = $("#productDescription")?.value.trim() || "";
     const harvestDate = $("#productHarvestDate")?.value || "";
-    const files = Array.from($("#productImage")?.files || []).slice(0, 6);
+    const picked = Array.from($("#productImage")?.files || []);
+    const files = picked.slice(0, 5); // 5 photos maximum per listing
+    if (picked.length > 5) showToast("Only the first 5 photos will be used.");
     const file = files[0] || null;
 
     if (!name || !category || !county || !qty || !seller || !phone) { showListingError(t("fillAll")); return; }
@@ -1523,11 +1525,12 @@
       if (window.MBListingGuard) {
         if (publishButton) publishButton.textContent = "Checking your listing...";
         const guard = await window.MBListingGuard.check({ client, userId, name, category, description, file });
-        if (!guard.ok) { showListingError(guard.message); return; }
+        if (!guard.ok) { showListingError((files.length > 1 ? "Photo 1: " : "") + guard.message); return; }
         imageHash = guard.hash;
-        for (const extra of files.slice(1)) { // every extra photo gets the same re-used/fake photo check
-          const g2 = await window.MBListingGuard.check({ client, userId, name, category, description, file: extra });
-          if (!g2.ok) { showListingError(g2.message); return; }
+        for (let pi = 1; pi < files.length; pi++) { // every extra photo gets the same re-used/fake/wrong-product check
+          if (publishButton) publishButton.textContent = "Checking photo " + (pi + 1) + " of " + files.length + "...";
+          const g2 = await window.MBListingGuard.check({ client, userId, name, category, description, file: files[pi] });
+          if (!g2.ok) { showListingError("Photo " + (pi + 1) + ": " + g2.message); return; }
         }
         if (publishButton) publishButton.textContent = t("publishing");
       }
