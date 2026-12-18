@@ -3065,42 +3065,47 @@ body:has(.sa-main) .menu-button {
 
 /* ---------------- DESKTOP DASHBOARD PLACEMENT ---------------- */
 
+#farmWeather {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+
 #farmPlanner {
   grid-column: 1;
-  grid-row: 2;
+  grid-row: 3;
 }
 
 #reportSection {
   grid-column: 1;
-  grid-row: 3;
+  grid-row: 4;
   border-color: #cfe6d5;
   background: linear-gradient(145deg, #f5fcf6, white 60%);
 }
 
 #farmAssistant {
   grid-column: 2;
-  grid-row: 2 / span 2;
+  grid-row: 3 / span 2;
   align-self: stretch;
 }
 
 #cropLibrary {
   grid-column: 1;
-  grid-row: 4;
+  grid-row: 5;
 }
 
 #savedReportsSection {
   grid-column: 2;
-  grid-row: 4;
+  grid-row: 5;
 }
 
 .sa-reference-section {
   grid-column: 1;
-  grid-row: 5;
+  grid-row: 6;
 }
 
 .sa-bottom-cta {
   grid-column: 2;
-  grid-row: 5;
+  grid-row: 6;
 }
 
 /* ---------------- PLANNER FORM ---------------- */
@@ -4154,37 +4159,37 @@ body:has(.sa-main) .menu-button {
 
   #farmPlanner {
     grid-column: 1;
-    grid-row: 2;
+    grid-row: 3;
   }
 
   #reportSection {
     grid-column: 1;
-    grid-row: 3;
+    grid-row: 4;
   }
 
   #farmAssistant {
     grid-column: 1;
-    grid-row: 4;
+    grid-row: 5;
   }
 
   #cropLibrary {
     grid-column: 1;
-    grid-row: 5;
+    grid-row: 6;
   }
 
   #savedReportsSection {
     grid-column: 1;
-    grid-row: 6;
+    grid-row: 7;
   }
 
   .sa-reference-section {
     grid-column: 1;
-    grid-row: 7;
+    grid-row: 8;
   }
 
   .sa-bottom-cta {
     grid-column: 1;
-    grid-row: 8;
+    grid-row: 9;
   }
 
   .sa-assistant-layout {
