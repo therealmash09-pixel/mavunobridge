@@ -17,6 +17,7 @@
       var raf = 0;
       el.addEventListener("pointermove", function (e) {
         if (e.pointerType !== "mouse") return;
+        if (el.classList.contains("pc-open")) { el.style.transform = ""; return; }  // NEW: opened popup is centred by its own transform
         var r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
         cancelAnimationFrame(raf);
         raf = requestAnimationFrame(function () {
@@ -24,6 +25,7 @@
           el.style.transform = "perspective(900px) translateY(-4px) rotateX(" + (-y * 4).toFixed(2) + "deg) rotateY(" + (x * 4).toFixed(2) + "deg)";
         });
       });
+      el.addEventListener("click", function () { cancelAnimationFrame(raf); el.classList.remove("d-tilting"); el.style.transform = ""; });  // NEW
       el.addEventListener("pointerleave", function () {
         cancelAnimationFrame(raf); el.classList.remove("d-tilting"); el.style.transform = "";
       });
