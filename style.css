@@ -4889,8 +4889,8 @@ img { height: auto; }
 .category-card[data-category="Herbal Products"] .cat-image { background-image: url("images/category-herbal-products.jpg") !important; }
 .category-card[data-category="Livestock"] .cat-image { background-image: url("images/category-livestock.jpg") !important; }
 .category-card[data-category="Livestock Produce"] .cat-image { background-image: url("images/category-livestock-produce.jpg") !important; }
-.category-card[data-category="Agricultural Inputs"] .cat-image { background-image: url("images/category-agricultural-inputs.jpg"), url("images/category-inputs.jpg") !important; }
-.category-card[data-category="Farm Tools & Equipment"] .cat-image { background-image: url("images/category-farm-tools-equipment.jpg"), url("images/category-tools.jpg") !important; }
+.category-card[data-category="Agricultural Inputs"] .cat-image { background-image: url("images/category-agricultural-inputs.jpg") !important; }
+.category-card[data-category="Farm Tools & Equipment"] .cat-image { background-image: url("images/category-farm-tools-equipment.jpg") !important; }
 .category-card[data-category="Farmer Services"] .cat-image { background-image: url("images/category-farmer-services.jpg"), url("images/category-services.jpg") !important; }
 
 /* TILE ORDER: change these numbers to rearrange the tiles. Lowest comes first. */

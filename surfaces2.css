@@ -1,0 +1,70 @@
+/* MavunoBridge surfaces: no cheap flat white boxes. Same page backgrounds as before; only the panels, fields and
+   floating layers on top get tinted, layered surfaces, fine borders and soft multi-layer shadows. Visual only. */
+:root {
+  --sf-card: linear-gradient(180deg, #fdfdf9 0%, #f7faf2 100%);
+  --sf-sunk: #f3f6ed;
+  --sf-tint: #e9f1e2;
+  --sf-line: rgba(36, 92, 57, .15);
+  --sf-line-2: rgba(36, 92, 57, .28);
+  --sf-shadow: 0 1px 2px rgba(23, 52, 33, .05), 0 6px 18px rgba(23, 52, 33, .07);
+  --sf-float: 0 2px 4px rgba(23, 52, 33, .06), 0 14px 30px rgba(23, 52, 33, .12), 0 30px 60px rgba(23, 52, 33, .10);
+  --sf-chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23426d45' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+}
+html[data-theme="dark"] {
+  --sf-card: linear-gradient(180deg, #18241c 0%, #131c16 100%);
+  --sf-sunk: #0f1812;
+  --sf-tint: #1b2d21;
+  --sf-line: rgba(143, 192, 126, .14);
+  --sf-line-2: rgba(143, 192, 126, .30);
+  --sf-shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 8px 20px rgba(0, 0, 0, .30);
+  --sf-float: 0 2px 4px rgba(0, 0, 0, .4), 0 16px 34px rgba(0, 0, 0, .45), 0 34px 64px rgba(0, 0, 0, .35);
+  --sf-chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238fc07e' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+}
+
+/* ---- panels and cards ---- */
+html .ex-card, html .panel, html .box, html .messenger, html .conversation-header, html .message-compose,
+html .sa-chat-panel, html .sa-empty-report, html .mb-innovation-card, html details.faq, html .help-list details,
+html .sa-symptom-field, html .hero-stats, html .filters, html .search-box, html .mbs-tile, html .ts-chip, html .sc-btn:not(.primary),
+html .fw-card, html .sa-demo-notice, html .user-chip, html .cart-button, html .mb-back-top {
+  background: var(--sf-card) !important;
+  border: 1px solid var(--sf-line) !important;
+  box-shadow: var(--sf-shadow);
+}
+html .filters { border-radius: 22px; box-shadow: var(--sf-shadow), inset 0 1px 0 rgba(255, 255, 255, .6); }
+html[data-theme="dark"] .filters { box-shadow: var(--sf-shadow), inset 0 1px 0 rgba(255, 255, 255, .04); }
+html .sa-symptom-chip, html .sa-button-secondary { background: var(--sf-sunk) !important; border: 1px solid var(--sf-line) !important; }
+html .sa-symptom-chip:has(input:checked) { background: var(--sf-tint) !important; border-color: var(--sf-line-2) !important; }
+html header.topbar { background: rgba(251, 252, 247, .92) !important; -webkit-backdrop-filter: saturate(1.2) blur(10px); backdrop-filter: saturate(1.2) blur(10px); }
+html[data-theme="dark"] header.topbar { background: rgba(14, 21, 16, .9) !important; }
+
+/* ---- fields ---- */
+html :where(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]), textarea, select) {
+  background-color: var(--sf-sunk) !important;
+  border: 1px solid var(--sf-line-2);
+  border-radius: 12px;
+  box-shadow: inset 0 1px 2px rgba(23, 52, 33, .06);
+  transition: border-color .16s ease, box-shadow .16s ease, background-color .16s ease;
+}
+html[data-theme="dark"] :where(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]), textarea, select) { box-shadow: inset 0 1px 2px rgba(0, 0, 0, .4); color: #e6eee3; }
+html select { -webkit-appearance: none; appearance: none; background-image: var(--sf-chev) !important; background-repeat: no-repeat !important; background-position: right 12px center !important; background-size: 14px !important; padding-right: 34px; }
+html input:not([type=checkbox]):not([type=radio]):focus, html textarea:focus, html select:focus {
+  outline: 0; border-color: #3f7a4a; box-shadow: 0 0 0 3px rgba(63, 122, 74, .22);
+}
+html .search-box input, html .search-box input:focus { background-color: transparent !important; border: 0 !important; box-shadow: none !important; }
+html .search-box:focus-within { border-color: #3f7a4a !important; box-shadow: 0 0 0 3px rgba(63, 122, 74, .20); }
+
+/* ---- floating layers: modals, dropdowns, notification panel, popups ---- */
+html .modal-card, html .mb-panel, html .pc-open, html #cmpModal > div, html .mb-item, html .suggestions, html .search-suggestions {
+  background: var(--sf-card) !important;
+  border: 1px solid var(--sf-line) !important;
+}
+html .modal-card, html .mb-panel, html .pc-open, html #cmpModal > div { box-shadow: var(--sf-float) !important; }
+html .modal-card { border-radius: 24px; }
+html .mb-item:hover { background: var(--sf-tint) !important; }
+html .mb-item.unread { background: var(--sf-tint) !important; }
+html .modal:not(.hidden), html .modal-backdrop { -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
+
+/* phone bottom sheets */
+@media (max-width: 760px) {
+  html .modal-card, html .mb-panel { border-radius: 24px 24px 0 0; }
+}
