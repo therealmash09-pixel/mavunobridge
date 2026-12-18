@@ -27,6 +27,20 @@
   link.href = "theme.css?v=1";
   document.head.appendChild(link);
 
+  // 3D depth layer (visual only). Added once the page's own stylesheets are parsed so it sits last in the cascade.
+  function addDepth() {
+    const depth = document.createElement("link");
+    depth.rel = "stylesheet";
+    depth.href = "depth.css?v=1";
+    document.head.appendChild(depth);
+    const depthJs = document.createElement("script");
+    depthJs.src = "depth.js?v=1";
+    depthJs.defer = true;
+    document.head.appendChild(depthJs);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", addDepth);
+  else addDepth();
+
   apply(saved());
   document.addEventListener("DOMContentLoaded", () => apply(saved()));
   if (mq && mq.addEventListener) mq.addEventListener("change", () => { if (saved() === "system") apply("system"); });
