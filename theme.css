@@ -318,3 +318,6 @@ html[data-theme="dark"] #mbConsent{border-radius:18px 18px 0 0}
 
 /* v12: header line always uses the account colour (green for guests) */
 header.topbar{border-bottom:3px solid var(--mb-role,#3f7a4a)!important;box-shadow:none!important}
+
+/* v13: pages with a plain header (seller profile, admin) get the same account-colour strip, in light and dark */
+body > header:first-of-type:not(.topbar){border-bottom:3px solid var(--mb-role,#3f7a4a)!important}

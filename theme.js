@@ -26,6 +26,12 @@
   link.rel = "stylesheet";
   link.href = "theme.css?v=1";
   document.head.appendChild(link);
+  // Click guard (stops accidental double clicks, asks before sign out / decline)
+  (function () {
+    function load() { const g = document.createElement("script"); g.src = "click-guard.js?v=1"; g.defer = true; document.head.appendChild(g); }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", load); else load();
+  })();
+
   apply(saved());
   document.addEventListener("DOMContentLoaded", () => apply(saved()));
   if (mq && mq.addEventListener) mq.addEventListener("change", () => { if (saved() === "system") apply("system"); });
