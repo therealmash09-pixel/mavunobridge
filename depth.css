@@ -49,6 +49,12 @@ body { background-image: var(--d-glow); background-repeat: no-repeat; background
   .product-card:hover .card-actions { opacity: 1; }
 }
 
+/* NEW: the opened product popup centres itself with its own transform. Never touch it. */
+body > .product-card.pc-open {
+  transform: translate(-50%, -50%) !important; transition: none !important; will-change: auto !important;
+  border-color: var(--line);
+}
+
 /* Perspective tilt (driven by depth.js; only on fine pointers, never on touch) */
 .d-tilt { transform-style: preserve-3d; will-change: transform; }
 .d-tilt.d-tilting { transition: transform .06s linear, box-shadow var(--d-med) var(--d-ease); }
