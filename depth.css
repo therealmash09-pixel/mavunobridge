@@ -1,0 +1,149 @@
+/* MAVUNOBRIDGE depth layer (loaded by theme.js on every page, after all other CSS).
+   Visual only: no selectors, IDs, storage keys or markup are changed. Delete this file's link in theme.js to undo. */
+
+:root {
+  --d-lift-1: 0 1px 1px rgba(23,61,40,.05), 0 2px 4px rgba(23,61,40,.05), 0 6px 14px rgba(23,61,40,.06);
+  --d-lift-2: 0 2px 3px rgba(23,61,40,.06), 0 8px 16px rgba(23,61,40,.08), 0 22px 40px rgba(23,61,40,.10);
+  --d-lift-3: 0 4px 6px rgba(23,61,40,.07), 0 16px 28px rgba(23,61,40,.12), 0 36px 64px rgba(23,61,40,.14);
+  --d-edge: inset 0 1px 0 rgba(255,255,255,.75);
+  --d-glow: radial-gradient(900px 420px at 12% -8%, rgba(132,155,87,.14), transparent 62%),
+            radial-gradient(760px 380px at 100% 0%, rgba(36,92,57,.10), transparent 60%);
+  --d-ease: cubic-bezier(.22,.8,.26,1);
+  --d-fast: .16s; --d-med: .28s;
+}
+html[data-theme="dark"] {
+  --d-lift-1: 0 1px 1px rgba(0,0,0,.35), 0 3px 8px rgba(0,0,0,.30);
+  --d-lift-2: 0 2px 3px rgba(0,0,0,.40), 0 10px 22px rgba(0,0,0,.38), 0 24px 44px rgba(0,0,0,.30);
+  --d-lift-3: 0 4px 8px rgba(0,0,0,.45), 0 20px 36px rgba(0,0,0,.45), 0 40px 70px rgba(0,0,0,.38);
+  --d-edge: inset 0 1px 0 rgba(255,255,255,.05);
+  --d-glow: radial-gradient(900px 420px at 12% -8%, rgba(111,166,95,.10), transparent 62%),
+            radial-gradient(760px 380px at 100% 0%, rgba(63,122,74,.08), transparent 60%);
+}
+
+/* ---- Level 1: background ---- */
+body { background-image: var(--d-glow); background-repeat: no-repeat; background-attachment: fixed; }
+
+/* ---- Level 2: surfaces ---- */
+.product-card, .category-card, .panel, .card, .ex-card, .auth-card, .auth-panel,
+.od-group, .ml-list > *, .ts-list > *, .ts-leaders > *, .sc-card, .sc-panel, .sc-item,
+.conversation-panel, .conversation-sidebar, .sa-planner-card, .sa-crop-card, .sa-match-card,
+.sa-reference-card, .sa-report-card, .sa-saved-report-card, .sa-chat-panel, .destination-card,
+.cart-row, .cart-item, .assist-card, .knowledge-card, .interest-panel {
+  box-shadow: var(--d-edge), var(--d-lift-1);
+  border: 1px solid var(--line);
+  transition: transform var(--d-med) var(--d-ease), box-shadow var(--d-med) var(--d-ease), border-color var(--d-fast) ease;
+}
+
+/* Hover lift on cards you can act on */
+@media (hover: hover) and (pointer: fine) {
+  .product-card:hover, .category-card:hover, .destination-card:hover, .sc-card:hover,
+  .ml-list > *:hover, .ts-list > *:hover, .ts-leaders > *:hover, .sa-crop-card:hover, .sa-match-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--d-edge), var(--d-lift-2);
+    border-color: var(--line-strong);
+  }
+  .product-card .product-image { transition: transform .5s var(--d-ease); }
+  .product-card:hover .product-image { transform: scale(1.04); }
+  .product-image-wrap { overflow: hidden; }
+  .product-card .card-actions { opacity: .92; transition: opacity var(--d-fast) ease; }
+  .product-card:hover .card-actions { opacity: 1; }
+}
+
+/* Perspective tilt (driven by depth.js; only on fine pointers, never on touch) */
+.d-tilt { transform-style: preserve-3d; will-change: transform; }
+.d-tilt.d-tilting { transition: transform .06s linear, box-shadow var(--d-med) var(--d-ease); }
+
+/* Category cards: image depth + dark-to-transparent overlay */
+.category-card { position: relative; overflow: hidden; border-radius: var(--radius-lg); }
+.category-card::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(to top, rgba(14,28,19,.55), rgba(14,28,19,0) 55%);
+  opacity: .0; transition: opacity var(--d-med) ease;
+}
+.category-card:hover::after, .category-card.selected::after { opacity: .35; }
+
+/* ---- Level 3: interactive ---- */
+.primary-btn, .button-green, .button, .sa-button-primary, .card-actions button.primary, button.primary {
+  box-shadow: var(--d-edge), 0 1px 2px rgba(23,61,40,.25), 0 6px 14px rgba(36,92,57,.22);
+  transition: transform var(--d-fast) var(--d-ease), box-shadow var(--d-fast) var(--d-ease), filter var(--d-fast) ease;
+}
+.outline-btn, .sa-button-secondary, .button-light, .menu-button {
+  box-shadow: var(--d-edge), 0 1px 2px rgba(23,61,40,.08);
+  transition: transform var(--d-fast) var(--d-ease), box-shadow var(--d-fast) var(--d-ease), background-color var(--d-fast) ease;
+}
+@media (hover: hover) {
+  .primary-btn:hover, .button-green:hover, .button:hover, .sa-button-primary:hover, .card-actions button.primary:hover {
+    transform: translateY(-1px); filter: brightness(1.05);
+    box-shadow: var(--d-edge), 0 2px 4px rgba(23,61,40,.25), 0 10px 20px rgba(36,92,57,.28);
+  }
+  .outline-btn:hover, .sa-button-secondary:hover, .button-light:hover { transform: translateY(-1px); box-shadow: var(--d-edge), var(--d-lift-1); }
+}
+.primary-btn:active, .button-green:active, .button:active, .sa-button-primary:active, .card-actions button.primary:active,
+.outline-btn:active, .sa-button-secondary:active, .button-light:active {
+  transform: translateY(1px) scale(.985); filter: none;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,.18), 0 1px 1px rgba(23,61,40,.12);
+}
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--green-500); outline-offset: 2px; box-shadow: 0 0 0 5px rgba(114,155,98,.22);
+}
+
+/* Inputs: soft inset + focus lighting */
+input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea {
+  box-shadow: inset 0 1px 2px rgba(23,61,40,.06);
+  transition: border-color var(--d-fast) ease, box-shadow var(--d-fast) ease;
+}
+input:not([type=checkbox]):not([type=radio]):not([type=range]):focus, select:focus, textarea:focus {
+  border-color: var(--green-500); box-shadow: 0 0 0 4px rgba(114,155,98,.18);
+}
+
+/* Header: translucent, quiet depth */
+.topbar { box-shadow: 0 1px 0 var(--line), 0 8px 24px rgba(23,61,40,.06); }
+.main-nav a { transition: background-color var(--d-fast) ease, color var(--d-fast) ease; }
+.main-nav a[aria-current="page"], .main-nav a.active { box-shadow: inset 0 -2px 0 var(--green-600); }
+.main-nav.open, .main-nav.is-open, .main-nav[data-open="true"] { box-shadow: var(--d-lift-3); animation: d-pop var(--d-med) var(--d-ease); }
+
+/* Modals, dropdowns, popovers */
+.modal { backdrop-filter: none; background: rgba(10,22,14,.55); }
+.modal-card, .cart-modal-card { box-shadow: var(--d-edge), var(--d-lift-3); animation: d-pop var(--d-med) var(--d-ease); }
+.modal:not(.hidden):not([hidden]) { animation: d-fade var(--d-fast) ease; }
+[role="listbox"], [role="menu"], .dropdown, .suggestions, .search-suggestions, .language-menu { box-shadow: var(--d-edge), var(--d-lift-2); animation: d-pop var(--d-fast) var(--d-ease); }
+
+/* Chat bubbles */
+.message-bubble, .ex-msg { box-shadow: 0 1px 2px rgba(23,61,40,.10); animation: d-rise var(--d-med) var(--d-ease); }
+
+/* Page entrance + scroll reveal (depth.js adds .d-reveal only when JS runs) */
+main, .page-shell { animation: d-rise .32s var(--d-ease); }
+.d-reveal { opacity: 0; transform: translateY(14px); transition: opacity .45s ease, transform .45s var(--d-ease); }
+.d-reveal.d-in { opacity: 1; transform: none; }
+
+@keyframes d-pop  { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes d-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes d-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* ---- Dark mode: layered surfaces, no white cards ---- */
+html[data-theme="dark"] .product-card, html[data-theme="dark"] .panel, html[data-theme="dark"] .card,
+html[data-theme="dark"] .ex-card, html[data-theme="dark"] .auth-card, html[data-theme="dark"] .od-group,
+html[data-theme="dark"] .sc-card, html[data-theme="dark"] .sc-panel, html[data-theme="dark"] .conversation-panel,
+html[data-theme="dark"] .conversation-sidebar, html[data-theme="dark"] .modal-card, html[data-theme="dark"] .cart-modal-card {
+  background-color: var(--surface); border-color: var(--line);
+}
+html[data-theme="dark"] .modal { background: rgba(0,0,0,.62); }
+html[data-theme="dark"] .primary-btn, html[data-theme="dark"] .button-green, html[data-theme="dark"] .sa-button-primary {
+  box-shadow: var(--d-edge), 0 1px 2px rgba(0,0,0,.5), 0 6px 14px rgba(0,0,0,.35);
+}
+
+/* ---- Mobile and low-power: lighter shadows, no tilt, no heavy effects ---- */
+@media (max-width: 760px), (pointer: coarse) {
+  :root { --d-lift-2: var(--d-lift-1); --d-lift-3: 0 4px 6px rgba(23,61,40,.08), 0 16px 30px rgba(23,61,40,.14); }
+  body { background-attachment: scroll; }
+  .d-tilt { transform: none !important; }
+  .product-card:hover, .category-card:hover { transform: none; }
+  .d-reveal { transform: translateY(8px); }
+}
+html.pm-lite .d-reveal, html.pm-lowdata .d-reveal { opacity: 1; transform: none; transition: none; }
+html.pm-lite * { animation-duration: .01ms !important; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  .d-reveal { opacity: 1; transform: none; }
+  .d-tilt { transform: none !important; }
+}
