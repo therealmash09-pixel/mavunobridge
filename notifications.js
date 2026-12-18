@@ -27,6 +27,8 @@
       .mb-bell:hover, .mb-bell:focus-visible { background: #2f5d34; color: #fff; outline: none; }
       .mb-badge { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #c0392b; color: #fff; font-size: .7rem; font-weight: 800; display: flex; align-items: center; justify-content: center; }
       .mb-badge[hidden] { display: none; }
+      .mb-badge { background: #2f6b3c !important; color: #fff !important; box-shadow: 0 0 0 2px #fff; }
+      html[data-theme="dark"] .mb-badge { background: #fff !important; color: #14301f !important; box-shadow: 0 0 0 2px #18251D; }
       .mb-panel { position: absolute; right: 0; top: 48px; width: min(360px, 92vw); max-height: 70vh; overflow: auto; background: #fff; border: 1px solid #dce8d3; border-radius: 14px; box-shadow: 0 12px 32px rgba(0,0,0,.18); z-index: 2000; }
       .mb-panel[hidden] { display: none; }
       .mb-panel-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-bottom: 1px solid #edf4e7; font-weight: 800; }

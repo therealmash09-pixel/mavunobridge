@@ -23,8 +23,8 @@
     if (document.getElementById("mbSavedCss")) return;
     const s = document.createElement("style"); s.id = "mbSavedCss";
     s.textContent = ".mb-heart{position:absolute;top:4px;right:4px;z-index:5;width:44px;height:44px;border:0;background:transparent;color:#fff;display:grid;place-items:center;cursor:pointer}" +
-      ".mb-heart svg{filter:drop-shadow(0 1px 3px rgba(0,0,0,.6));width:22px;height:22px}.mb-heart[aria-pressed=true]{color:#e0475b}" +
-      ".mb-saved-btn{flex:0 0 auto;min-height:54px;padding:0 14px;border-radius:16px;display:inline-flex;align-items:center;gap:8px;font-weight:700}.mb-saved-btn[aria-pressed=true]{background:#e0475b;color:#fff;border-color:#e0475b}";
+      ".mb-heart svg{filter:drop-shadow(0 1px 3px rgba(0,0,0,.6));width:22px;height:22px}.mb-heart[aria-pressed=true]{color:#2f6b3c}.mb-heart[aria-pressed=true] svg{filter:none;box-sizing:border-box;width:32px;height:32px;padding:5px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.28)}html[data-theme=dark] .mb-heart[aria-pressed=true]{color:#fff}html[data-theme=dark] .mb-heart[aria-pressed=true] svg{background:transparent;box-shadow:none;padding:0;width:22px;height:22px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}" +
+      ".mb-saved-btn{flex:0 0 auto;min-height:54px;padding:0 14px;border-radius:16px;display:inline-flex;align-items:center;gap:8px;font-weight:700}.mb-saved-btn[aria-pressed=true]{background:#2f6b3c;color:#fff;border-color:#2f6b3c}html[data-theme=dark] .mb-saved-btn[aria-pressed=true]{background:#fff;color:#14301f;border-color:#fff}";
     document.head.appendChild(s);
   }
   function paintHearts() {
