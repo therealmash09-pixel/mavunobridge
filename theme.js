@@ -28,7 +28,7 @@
   document.head.appendChild(link);
   // Click guard (stops accidental double clicks, asks before sign out / decline)
   (function () {
-    function load() { const g = document.createElement("script"); g.src = "click-guard.js?v=1"; g.defer = true; document.head.appendChild(g); }
+    function load() { ["click-guard.js?v=1", "strip.js?v=1"].forEach(src => { const g = document.createElement("script"); g.src = src; g.defer = true; document.head.appendChild(g); }); }
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", load); else load();
   })();
 
