@@ -4,7 +4,7 @@
 (() => {
   const grid = document.getElementById("listingGrid");
   if (!grid || !window.matchMedia || !matchMedia("(hover:hover) and (pointer:fine)").matches) return;
-  const DELAY = 550, W = 340;
+  const DELAY = 650, W = 340;
   let timer = 0, peek = null, src = null, cycle = 0, leaveT = 0;
 
   function kill() {
@@ -18,7 +18,7 @@
     kill(); src = card;
     const c = card.cloneNode(true);
     c.classList.add("pc-peek"); c.removeAttribute("data-listing-id"); c.setAttribute("aria-hidden", "true");
-    c.querySelectorAll(".mb-heart,.mb-cmp,.mb-gal-arrow,.mb-gal-dots,.mb-gal-count").forEach(n => n.remove());
+    c.querySelectorAll(".mb-gal-arrow,.mb-gal-dots,.mb-gal-count").forEach(n => n.remove());
     c.querySelectorAll("[id]").forEach(n => n.removeAttribute("id"));
     // photos: show one at a time, rotate when there is more than one
     const imgs = [].slice.call(c.querySelectorAll(".product-image-wrap img"));
@@ -43,6 +43,12 @@
     c.addEventListener("mouseleave", () => { leaveT = setTimeout(kill, 120); });
     c.addEventListener("click", e => {
       const id = card.dataset.listingId, btn = e.target.closest("button");
+      const fwd = e.target.closest(".mb-heart,.mb-cmp"); // Save heart / Compare: press the real one, then copy its state
+      if (fwd) {
+        const o = card.querySelector(fwd.classList.contains("mb-heart") ? ".mb-heart" : ".mb-cmp");
+        if (o) { o.click(); setTimeout(() => { fwd.className = o.className; ["aria-pressed", "aria-label", "title"].forEach(a => { if (o.hasAttribute(a)) fwd.setAttribute(a, o.getAttribute(a)); }); fwd.innerHTML = o.innerHTML; }, 60); }
+        return;
+      }
       if (btn && btn.hasAttribute("data-add-cart")) { const o = card.querySelector("[data-add-cart]"); if (o) o.click(); return; }
       kill(); if (window.MBCards && id) window.MBCards.open(id);
     });
@@ -51,6 +57,8 @@
   grid.addEventListener("mouseover", e => {
     const card = e.target.closest(".product-card");
     if (!card || card.classList.contains("pc-hole") || card.classList.contains("pc-open")) return;
+    // never pop up while the mouse is on a control (heart, compare, buttons, links): the person is about to click it
+    if (e.target.closest(".mb-heart,.mb-cmp,button,a,input,select,label")) { clearTimeout(timer); return; }
     if (card === src) { clearTimeout(leaveT); return; }
     clearTimeout(timer); timer = setTimeout(() => show(card), peek ? 150 : DELAY);
   });
