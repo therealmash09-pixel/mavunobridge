@@ -26,9 +26,15 @@
   link.rel = "stylesheet";
   link.href = "theme.css?v=1";
   document.head.appendChild(link);
+  // Easy mode (bigger text and buttons): switch it on before the page paints so nothing jumps
+  try { if (localStorage.getItem("mavunobridge_easy_v1") === "1") root.classList.add("mb-easy"); } catch (_) { /* storage blocked */ }
+  const easyCss = document.createElement("link");
+  easyCss.rel = "stylesheet";
+  easyCss.href = "easy-mode.css?v=1";
+  document.head.appendChild(easyCss);
   // Click guard (stops accidental double clicks, asks before sign out / decline)
   (function () {
-    function load() { ["click-guard.js?v=1", "strip.js?v=1"].forEach(src => { const g = document.createElement("script"); g.src = src; g.defer = true; document.head.appendChild(g); }); }
+    function load() { ["click-guard.js?v=1", "strip.js?v=1", "easy-mode.js?v=1", "voice-input.js?v=1"].forEach(src => { const g = document.createElement("script"); g.src = src; g.defer = true; document.head.appendChild(g); }); }
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", load); else load();
   })();
 

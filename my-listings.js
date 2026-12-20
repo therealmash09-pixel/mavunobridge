@@ -46,6 +46,24 @@
     return b;
   }
 
+  const DAY_MS = 86400000;
+  const STALE_AFTER_DAYS = 7;
+  function daysSince(iso) {
+    const t = Date.parse(iso || "");
+    return Number.isFinite(t) ? Math.max(0, Math.floor((Date.now() - t) / DAY_MS)) : 0;
+  }
+  // "confirmed" = the last time the seller edited the listing or tapped "Still available"
+  function confirmedDaysAgo(row) { return daysSince(row.updated_at || row.created_at); }
+  function listingUrl(row) {
+    return location.origin + location.pathname.replace(/[^/]*$/, "") + "index.html?listing=" + encodeURIComponent(row.id);
+  }
+  function shareOnWhatsApp(row) {
+    const where = [row.town, countyNames[row.county_id]].filter(Boolean).join(", ");
+    const text = row.product_name + " for sale: " + money(row.price) + " per " + (row.price_unit || "unit") +
+      (where ? ", " + where : "") + ". See it on MavunoBridge: " + listingUrl(row);
+    window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener");
+  }
+
   async function loadLookups() {
     const [cats, counties] = await Promise.all([
       client.from("categories").select("id,name"),
@@ -58,7 +76,7 @@
   }
 
   async function loadMine() {
-    const base = "id,category_id,county_id,product_name,town,price,price_unit,quantity_available,sale_type,condition,description,image_url,status,created_at";
+    const base = "id,category_id,county_id,product_name,town,price,price_unit,quantity_available,sale_type,condition,description,image_url,status,created_at,updated_at";
     const run = cols => client.from("listings").select(cols).eq("user_id", userId).order("created_at", { ascending: false });
     let { data, error } = await run(base + ",availability,expected_harvest");
     if (error) ({ data, error } = await run(base)); // harvest columns not added yet
@@ -257,7 +275,10 @@
       el("h3", "", row.product_name),
       el("p", "ml-price", `${money(row.price)} / ${row.price_unit || "unit"}`),
       el("p", "ml-meta", [categoryNames[row.category_id], [row.town, countyNames[row.county_id]].filter(Boolean).join(", ")].filter(Boolean).join(" · ")),
-      el("p", "ml-meta", `${row.quantity_available || "Quantity not set"} · posted ${new Date(row.created_at).toLocaleDateString("en-KE")}`)
+      el("p", "ml-meta", `${row.quantity_available || "Quantity not set"} · posted ${new Date(row.created_at).toLocaleDateString("en-KE")}`),
+      ...(status === "active" && confirmedDaysAgo(row) >= STALE_AFTER_DAYS
+        ? [el("p", "ml-stale", `Last confirmed ${confirmedDaysAgo(row)} days ago. Is it still available?`)]
+        : [])
     );
     card.append(body);
 
@@ -268,6 +289,11 @@
       buildEditor(row, card);
     }));
     if (status === "active") {
+      actions.append(button("Share on WhatsApp", "small ml-wa", () => shareOnWhatsApp(row)));
+      if (confirmedDaysAgo(row) >= STALE_AFTER_DAYS) {
+        actions.append(button("Yes, still available", "small ml-fresh",
+          () => updateListing(row, { updated_at: new Date().toISOString() }, "Thank you. Your listing is marked as confirmed today.")));
+      }
       actions.append(button("Mark sold / unavailable", "small", () => updateListing(row, { status: "sold" }, "Marked as sold / unavailable.")));
     } else {
       actions.append(button("Relist", "small primary", () => updateListing(row, { status: "active" }, "Listing is live again.")));
