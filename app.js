@@ -1664,11 +1664,18 @@
     return true;
   }
 
-  function addToCart(id) {
+    // CART: with a quantity (from the quantity picker) the cart is SET to that amount.
+  // Without one it behaves as before (adds 1).
+  function addToCart(id, quantity) {
     const item = listings.find(listing => listing.id === id);
     if (!item) { showToast(t("cartNotFound")); return; }
+    const wanted = Math.round(Number(quantity));
     const existing = cart.find(entry => entry.id === id);
-    if (existing) existing.quantity = Math.max(1, Number(existing.quantity || 1)) + 1;
+    if (Number.isFinite(wanted) && wanted >= 1) {
+      const amount = Math.min(9999, wanted);
+      if (existing) existing.quantity = amount;
+      else cart.push({ id, quantity: amount });
+    } else if (existing) existing.quantity = Math.max(1, Number(existing.quantity || 1)) + 1;
     else cart.push({ id, quantity: 1 });
     if (saveCart()) { updateCartCount(); showToast(t("cartAdded", item.name)); }
   }
@@ -2927,7 +2934,9 @@
       selectCategory(name) { activeCategory = CATEGORY_NAMES.includes(name) ? name : "All"; visibleListingLimit = 12; const f = $("#categoryFilter"); if (f) f.value = activeCategory; renderCategories(); renderListings(); updateHint(); document.dispatchEvent(new CustomEvent("mb-filters-changed")); },
       clear: clearFilters,
       listings: () => listings.slice(),
-      fair: getFairPrice,
+      fair: getFairPrice,      
+      addToCart,
+      cartQty: id => { const e = cart.find(x => x.id === id); return e ? Math.max(1, Number(e.quantity || 1)) : 0; },
       photo: item => (Array.isArray(item.images) && item.images[0]) || item.image || categoryImage(item),
       showListing(id) {
         const results = getFilteredListings();
@@ -2940,11 +2949,12 @@
     $("#listingGrid")?.addEventListener("click", event => {
       const addButton = event.target.closest("[data-add-cart]");
 
-      if (addButton) {
-        addToCart(addButton.dataset.addCart);
+         if (addButton) {
+        const cartId = addButton.dataset.addCart;
+        if (window.MBCartPicker) window.MBCartPicker.open(cartId);
+        else addToCart(cartId);
         return;
       }
-
       const chatButton = event.target.closest("[data-chat]");
 
       if (chatButton) {
