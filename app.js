@@ -1913,6 +1913,7 @@
 
       let sent = 0;
       let failed = 0;
+      let firstReason = "";
 
       for (const entry of orderable) {
         const item = listings.find(listing => listing.id === entry.id);
@@ -1927,6 +1928,8 @@
         if (error) {
           console.error("MavunoBridge cart order error:", error);
           failed += 1;
+          // Messages raised by our own database rules (code P0001) are written for people, so show them.
+          if (!firstReason && error.code === "P0001" && error.message) firstReason = error.message;
         } else {
           sent += 1;
           cart = cart.filter(other => other.id !== entry.id);
@@ -1937,7 +1940,7 @@
 
       if (sent && !failed) showToast(t("cartOrdersSent", sent));
       else if (sent) showToast(t("cartOrdersPartial", sent, failed));
-      else showToast(t("cartOrderFailed"));
+      else showToast(firstReason || t("cartOrderFailed"));
     } catch (error) {
       console.error("MavunoBridge cart checkout error:", error);
       showToast(error.message || t("cartOrderFailed"));
