@@ -978,7 +978,7 @@
       const countyMatches = county === "All" || item.county === county;
       const saleMatches = saleType === "All" || item.sale === saleType || item.sale === "Both";
       const fairMatches = fairFilter === "All" || getFairPrice(item).status === fairFilter;
-      const searchMatches = !search || searchText.includes(search);
+      const searchMatches = !search || (window.MBSearch ? window.MBSearch.matches(searchText, search) : searchText.includes(search));
       const priceMatches = (!Number.isFinite(priceMin) || Number(item.price) >= priceMin) && (!Number.isFinite(priceMax) || Number(item.price) <= priceMax);
       const verifiedMatches = !verifiedOnly || Boolean(item.verified);
       const savedMatches = !(window.MBSaved && window.MBSaved.only()) || window.MBSaved.has(item.id);
