@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Listing review | MavunoBridge</title>
+  <link rel="icon" href="favicon.ico">
+  <link rel="stylesheet" href="fonts.css?v=1">
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="admin.css?v=2">
+  <style>
+    .rv-photos { display: flex; gap: 8px; overflow-x: auto; padding: 8px; }
+    .rv-photos img { height: 150px; border-radius: 10px; }
+    .ad-tabs { flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <header class="ad-top">
+    <strong>Listing review</strong>
+    <a href="admin.html">← Admin</a>
+  </header>
+  <main class="ad-main">
+    <p id="status" class="ad-status">Loading...</p>
+    <nav class="ad-tabs" id="tabs"></nav>
+    <div id="rows"></div>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="mb-db.js?v=26"></script>
+  <script>
+  (function () {
+    "use strict";
+    const db = window.mavunoDb;
+    const $ = id => document.getElementById(id);
+    const TABS = { under_review: "To review", needs_correction: "Needs correction", rejected: "Rejected", pending: "Not checked", history: "History" };
+    let view = "under_review";
+
+    function el(tag, cls, text) {
+      const node = document.createElement(tag);
+      if (cls) node.className = cls;
+      if (text != null) node.textContent = text;
+      return node;
+    }
+    const say = message => { $("status").hidden = !message; $("status").textContent = message || ""; };
+
+    async function send(row, body, buttons) {
+      buttons.forEach(b => { b.disabled = true; });
+      say("Working...");
+      const { data, error } = await db.functions.invoke("verify-listing", { body: { listing_id: row.id, ...body } });
+      if (error) {
+        const info = await error.context?.json?.().catch(() => null);
+        alert(info?.error || "That did not work. Please try again.");
+      } else if (body.force && data.test_mode) {
+        alert("The lock is off, so nothing was changed. Result: " + data.status);
+      }
+      await load();
+    }
+
+    function card(row) {
+      const box = el("div", "ad-card");
+      box.style.display = "block";
+      const photos = el("div", "rv-photos");
+      new Set([row.image_url, ...(row.image_urls || [])].filter(u => /^https:\/\//.test(u || ""))).forEach(url => {
+        const a = el("a");
+        a.href = url; a.target = "_blank"; a.rel = "noopener";
+        const img = el("img");
+        img.src = url; img.alt = row.product_name; img.loading = "lazy";
+        a.append(img); photos.append(a);
+      });
+      const body = el("div", "ad-body");
+      body.append(el("h4", "", row.product_name));
+      body.append(el("p", "ad-meta", row.category + " · " + row.seller + " · " + new Date(row.at).toLocaleString()));
+      if (row.description) body.append(el("p", "ad-meta", row.description));
+      const result = row.result || {};
+      if (row.decision) body.append(el("p", "ad-meta", (row.model === "admin" ? "Admin: " : "Checker: ") + row.decision.replace("_", " ")));
+      (result.messages || []).forEach(m => body.append(el("p", "ad-meta", "• " + m)));
+      if (result.product_detected) {
+        body.append(el("p", "ad-meta", "Seen in photo: " + result.product_detected + " (" + Math.round((result.confidence || 0) * 100) + "% sure)"));
+      }
+      if (view !== "history") {
+        const actions = el("div", "ad-act");
+        const buttons = [];
+        const add = (label, cls, run) => {
+          const b = el("button", cls, label);
+          b.type = "button";
+          b.addEventListener("click", run);
+          buttons.push(b); actions.append(b);
+        };
+        const decide = (action, question) => () => {
+          const note = prompt(question, "");
+          if (note !== null) send(row, { action, rev: row.rev, note }, buttons);
+        };
+        add("Approve", "", () => { if (confirm("Publish this listing?")) send(row, { action: "approve", rev: row.rev }, buttons); });
+        add("Ask for correction", "", decide("correct", "What should the seller fix?"));
+        add("Reject", "danger", decide("reject", "Reason shown to the seller:"));
+        add("Check again", "", () => send(row, { force: true }, buttons));
+        body.append(actions);
+      }
+      box.append(photos, body);
+      return box;
+    }
+
+    async function load() {
+      const asked = view;
+      say("Loading...");
+      const { data, error } = await db.rpc("admin_moderation", { p_view: asked });
+      if (asked !== view) return;
+      if (error) { $("tabs").hidden = true; $("rows").textContent = ""; say(error.message); return; }
+      say("");
+      $("tabs").hidden = false;
+      $("tabs").textContent = "";
+      Object.entries(TABS).forEach(([key, label]) => {
+        const count = data.counts[key];
+        const b = el("button", key === view ? "on" : "", label + (count && key !== "history" ? " (" + count + ")" : ""));
+        b.type = "button";
+        b.addEventListener("click", () => { view = key; load(); });
+        $("tabs").append(b);
+      });
+      $("rows").textContent = "";
+      if (!data.rows.length) $("rows").append(el("p", "ad-empty", "Nothing here."));
+      data.rows.forEach(row => $("rows").append(card(row)));
+    }
+
+    async function start() {
+      if (!db) return say("Could not start. Refresh the page.");
+      const { data } = await db.auth.getSession();
+      if (!data.session) { location.href = "login.html"; return; }
+      load();
+    }
+    start();
+  })();
+  </script>
+</body>
+</html>
