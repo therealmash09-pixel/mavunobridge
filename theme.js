@@ -51,3 +51,4 @@
     }
   };
 })();
+document.addEventListener("DOMContentLoaded", () => document.head.append(Object.assign(document.createElement("script"), { src: "ui-fixes.js?v=1" })), { once: true });
