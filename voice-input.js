@@ -26,7 +26,7 @@
   };
 
   function siteLang() {
-    try { var r = (localStorage.getItem("mavunobridge_language_v2") || "").replace(/"/g, ""); return r === "sw" ? "sw" : "en"; } catch (e) { return "en"; }
+    try { var r = (localStorage.getItem("mavunobridge_language_v2") || "").replace(/"/g, ""); return r === "en" ? "en" : "sw"; } catch (e) { return "en"; }
   }
   function lang() {
     try { var v = localStorage.getItem(LANG_KEY); if (v === "sw" || v === "en") return v; } catch (e) { /* ignore */ }

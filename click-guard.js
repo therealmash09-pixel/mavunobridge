@@ -9,7 +9,7 @@
     { re: /^\s*(sign out|toka)\s*$/i, msg: "Sign out of MavunoBridge?" },
     { re: /^\s*decline\s*$/i, msg: "Decline this order request? The buyer will be told." }
   ];
-  const sw = () => { try { return (localStorage.getItem("mavunobridge_language_v2") || "").replace(/"/g, "") === "sw"; } catch (e) { return false; } };
+  const sw = () => { try { return (localStorage.getItem("mavunobridge_language_v2") || "").replace(/"/g, "") !== "en"; } catch (e) { return false; } };
   const SWMSG = { "Sign out of MavunoBridge?": "Toka kwenye MavunoBridge?", "Decline this order request? The buyer will be told.": "Kataa ombi hili la oda? Mnunuzi ataambiwa." };
 
   document.addEventListener("click", e => {

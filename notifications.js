@@ -53,7 +53,7 @@
   };
   function lang() {
     // The home page saves it as JSON ("sw"), the other pages as plain text (sw). Accept both.
-    try { var raw = localStorage.getItem("mavunobridge_language_v2") || ""; return raw.replace(/"/g, "") === "sw" ? "sw" : "en"; } catch (e) { return "en"; }
+    try { var raw = localStorage.getItem("mavunobridge_language_v2") || ""; return raw.replace(/"/g, "") === "en" ? "en" : "sw"; } catch (e) { return "en"; }
   }
   function tr(text) { return lang() === "sw" && SW[text] ? SW[text] : text; }
   function trItem(title, body) {

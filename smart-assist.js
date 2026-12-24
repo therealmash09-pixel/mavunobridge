@@ -820,7 +820,7 @@
     const selected = $("#saCrop")?.value || "maize";
     const pairs = CROPS.map(crop => [
       crop.id,
-      language === "sw" ? `${crop.name} (${crop.sw})` : language === "mix" ? `${crop.name} (${crop.sw})` : crop.name
+      language === "sw" ? `${crop.name} (${crop.sw})` : language === "mix" ? `${crop.sw}` : crop.name
     ]);
     addOptions($("#saCrop"), pairs, selected);
   }
@@ -1799,7 +1799,7 @@
       try {
         const prompt = [
           "You are MavunoBridge Smart Assist for Kenyan smallholder farmers.",
-          `Respond in ${language === "en" ? "English" : language === "sw" ? "Kiswahili" : "casual Sheng mixed with English"}.`,
+          `Respond in ${language === "en" ? "English" : language === "sw" ? "Kiswahili" : "Sheng (everyday Kenyan street Swahili) with no English words"}.`,
           "Give practical, cautious general crop guidance. Do not claim a confirmed diagnosis from symptoms alone. Do not recommend a pesticide product or dosage. Recommend local agricultural extension advice for important crop-health decisions.",
           `Current report: ${currentReport ? reportAsText(currentReport) : "No report yet"}`,
           `Farmer question: ${text}`

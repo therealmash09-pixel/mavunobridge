@@ -185,8 +185,8 @@
       remove: "Ondoa kwenye utafutaji wa hivi karibuni", count: function (n) { return "Mapendekezo " + n; }
     } };
   function T() {
-    // "Sheng + English" mode uses the English wording; Kiswahili uses Kiswahili
-    try { var l = (localStorage.getItem("mavunobridge_language_v2") || "").replace(/"/g, ""); return l === "sw" ? LANG.sw : LANG.en; } catch (e) { return LANG.en; }
+    // English uses English; Sheng and Kiswahili use the Kiswahili wording
+    try { var l = (localStorage.getItem("mavunobridge_language_v2") || "").replace(/"/g, ""); return l === "en" ? LANG.en : LANG.sw; } catch (e) { return LANG.en; }
   }
 
   function readRecent() {

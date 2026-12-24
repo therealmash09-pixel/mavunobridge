@@ -14,7 +14,7 @@
     "smart-assist.html": ["farmer", "both"] // "Your Farm"
   };
   const $$ = s => [].slice.call(document.querySelectorAll(s));
-  const sw = () => { try { return (localStorage.getItem("mavunobridge_language_v2") || "").replace(/"/g, "") === "sw"; } catch (e) { return false; } };
+  const sw = () => { try { return (localStorage.getItem("mavunobridge_language_v2") || "").replace(/"/g, "") !== "en"; } catch (e) { return false; } };
 
   function valid(r) { return NAMES[r] ? r : null; }
   function read() {

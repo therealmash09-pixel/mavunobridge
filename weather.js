@@ -18,7 +18,7 @@
     ["Tharaka-Nithi",-0.2967,37.9000],["Trans Nzoia",1.0191,35.0020],["Turkana",3.1191,35.5973],["Uasin Gishu",0.5143,35.2698],
     ["Vihiga",0.0833,34.7167],["Wajir",1.7471,40.0573],["West Pokot",1.2389,35.1119]
   ];
-  const sw = () => { try { return (localStorage.getItem("mavunobridge_language_v2") || "").replace(/"/g, "") === "sw"; } catch (e) { return false; } };
+  const sw = () => { try { return (localStorage.getItem("mavunobridge_language_v2") || "").replace(/"/g, "") !== "en"; } catch (e) { return false; } };
   const T = (en, s) => sw() ? s : en;
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));

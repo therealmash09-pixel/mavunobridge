@@ -9,7 +9,7 @@
   ];
   const ids = STYLES.map(s => s[0]);
   const get = () => { try { const v = localStorage.getItem(KEY); return ids.includes(v) ? v : "aurora"; } catch (e) { return "aurora"; } };
-  const sw = () => { try { return (localStorage.getItem("mavunobridge_language_v2") || "").replace(/"/g, "") === "sw"; } catch (e) { return false; } };
+  const sw = () => { try { return (localStorage.getItem("mavunobridge_language_v2") || "").replace(/"/g, "") !== "en"; } catch (e) { return false; } };
   function apply(v) { document.documentElement.setAttribute("data-strip", v); }
   function set(v) { try { localStorage.setItem(KEY, v); } catch (e) { /* ignore */ } apply(v); mark(); }
   function mark() { const cur = get(); document.querySelectorAll("#stripPick button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === cur))); }

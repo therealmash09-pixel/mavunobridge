@@ -12,7 +12,7 @@
 
   function isOn() { try { return localStorage.getItem(KEY) === "1"; } catch (e) { return root.classList.contains("mb-easy"); } }
   function lang() {
-    try { var r = (localStorage.getItem("mavunobridge_language_v2") || "").replace(/"/g, ""); return r === "sw" ? "sw" : "en"; } catch (e) { return "en"; }
+    try { var r = (localStorage.getItem("mavunobridge_language_v2") || "").replace(/"/g, ""); return r === "en" ? "en" : "sw"; } catch (e) { return "en"; }
   }
   var T = {
     en: {

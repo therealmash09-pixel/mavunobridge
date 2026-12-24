@@ -10,6 +10,7 @@
     ["index.html#marketplace", "Marketplace", "Soko", "index"],
     ["my-listings.html", "My Listings", "Matangazo Yangu", "my-listings"],
     ["orders.html", "Orders", "Oda", "orders"],
+    ["deliveries.html", "Deliveries", "Usafirishaji", "deliveries"],
     ["top-sellers.html", "Top Sellers", "Wauzaji Bora", "top-sellers"],
     ["recap.html", "Your Recap", "Muhtasari wako", "recap"],
     ["smart-assist.html", "Your Farm", "Shamba Langu", "smart-assist"],
@@ -44,7 +45,7 @@
     "</nav>" +
     '<div class="header-actions">' +
     '<div class="language-control"><label class="language-label" for="languageSelect" data-w="lang">Language</label>' +
-    '<select id="languageSelect" aria-label="Choose language"><option value="mix">Sheng + English</option><option value="en">English</option><option value="sw">Kiswahili</option></select></div>' +
+    '<select id="languageSelect" aria-label="Choose language"><option value="mix">Sheng</option><option value="en">English</option><option value="sw">Kiswahili</option></select></div>' +
     '<a href="login.html" id="authLink" class="outline-btn" data-w="signin">Sign in</a>' +
     '<div id="userChip" class="user-chip hidden"><span id="userGreeting"></span><button type="button" id="signOutButton" class="text-btn" data-w="signout">Sign out</button></div>' +
     '<button type="button" id="cartButton" class="cart-button outline-btn"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><path d="M3 4h2.4l2.2 10.2a1 1 0 0 0 1 .8h8.6a1 1 0 0 0 1-.76L20 8H6.2"/><circle cx="9.5" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/></svg></span><span data-w="cart">Cart</span><span id="cartCount" class="cart-count">0</span></button>' +
@@ -53,7 +54,7 @@
 
   var sel = h.querySelector("#languageSelect"), auth = h.querySelector("#authLink"), chip = h.querySelector("#userChip");
   function paint() {
-    var lang = readLang(), sw = lang === "sw";
+    var lang = readLang(), sw = lang !== "en";
     sel.value = lang;
     [].forEach.call(h.querySelectorAll("[data-w]"), function (n) { n.textContent = WORDS[n.getAttribute("data-w")][sw ? 1 : 0]; });
     [].forEach.call(h.querySelectorAll("#mainNav a"), function (a) { a.textContent = a.getAttribute(sw ? "data-sw" : "data-en"); });

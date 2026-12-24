@@ -96,52 +96,6 @@
   let remoteListingsLoaded = false; // CART: becomes true once the live listings have been checked
 
   const D = {
-    mix: {
-      addCart: "Add to cart", chatSeller: "Chat seller", contact: "Contact seller",
-      demoBadge: "DEMO LISTING", saleRetail: "Retail", saleBulk: "Bulk", saleBoth: "Both",
-      qtyOnRequest: "Quantity on request", sellerFallback: "Seller", fairNoLabel: "No guide yet",
-      fairNoDetail: "No price guide for this product yet.", fairBelow: "Below price guide",
-      fairAbove: "Above price guide", fairWithin: "Within price guide",
-      showing: n => `Showing ${n} listing${n === 1 ? "" : "s"}`,
-      categoryLabel: c => `Category: ${c}`,
-      hintAll: "Discover products and services from Kenyan sellers.",
-      hintCat: c => `Showing ${c}. Chagua product unayohitaji.`,
-      noContact: "No contact number was provided for this listing.",
-      chatDraft: n => `${n} bado iko? Bei ya mwisho ni ngapi?`,
-      chatFailed: "Imeshindwa kufungua chat. Hakikisha browser inaruhusu local storage.",
-      greeting: n => `Sasa, ${n}`, signedOut: "Umetoka kwa account.",
-      cartEmpty: "Your cart is empty. Browse the marketplace to add items.",
-      remove: "Remove", subtotal: v => `Subtotal: ${v}`,
-      cartAdded: n => `${n} added to your cart.`,
-      cartNotFound: "Listing not found. Refresh the page and try again.",
-      cartSaveFail: "Cart could not be saved in this browser.",
-      cartRemoved: "Item removed from cart.", cartCleared: "Cart cleared.",
-      cartTotalLabel: "Total",
-      cartSummary: (n, m) => `${n} item${n === 1 ? "" : "s"} from ${m} seller${m === 1 ? "" : "s"}`,
-      cartQty: "Quantity",
-      cartSample: "Sample listing. It cannot be ordered.",
-      cartOwn: "This is your own listing.",
-      cartReady: "Ready to send to the seller.",
-      cartCheckout: n => n > 0 ? `Send order requests (${n})` : "Send order requests",
-      cartSending: "Sending...",
-      cartNote: "Order requests go to each seller, who accepts or declines. No payment is taken here. Agree price, payment and delivery in Messages.",
-      cartNothingToOrder: "Your cart only has sample or your own listings. Add a real seller's listing to send an order request.",
-      cartOrdersSent: n => `${n} order request${n === 1 ? "" : "s"} sent. The sellers have been notified. Track them on the Orders page.`,
-      cartOrdersPartial: (ok, bad) => `${ok} sent, ${bad} could not be sent. The failed items are still in your cart.`,
-      cartOrderFailed: "Could not send the order requests. Please try again.",
-      cartNeedSignin: "Please sign in to send order requests. Taking you to the sign-in page...",
-      cartNoDb: "Could not reach the database. Please refresh and try again.",
-      publish: "Publish listing", publishing: "Publishing...",
-      published: "Listing published! Iko live kwenye marketplace.",
-      publishedNoPhoto: "Listing published without the photo (it was too big to save).",
-      publishedNoSave: "Listing added, but your browser blocked saving. It will disappear when you refresh.",
-      formMissing: "Listing form could not be found.", fillAll: "Tafadhali jaza required fields zote.",
-      badCategory: "Please choose a valid product category.", badCounty: "Please choose a valid county.",
-      badPrice: "Enter a price greater than zero.",
-      badPhone: "Enter a valid Kenyan phone number, e.g. 0712345678 or +254712345678.",
-      publishFailed: "Could not publish the listing. Please try again.",
-      langChanged: "Language set to Sheng + English."
-    },
     en: {
       addCart: "Add to cart", chatSeller: "Chat seller", contact: "Contact seller",
       demoBadge: "DEMO LISTING", saleRetail: "Retail", saleBulk: "Bulk", saleBoth: "Retail + bulk",
@@ -232,6 +186,25 @@
       publishFailed: "Imeshindwa kuchapisha tangazo. Tafadhali jaribu tena.", langChanged: "Lugha imebadilishwa."
     }
   };
+
+  // Sheng: the Kiswahili text with Sheng words where they are widely used. No English words.
+  // Edit the lines below to change the Sheng. Anything not listed follows Kiswahili.
+  D.mix = Object.assign({}, D.sw, {
+    chatSeller: "Bonga na muuzaji", contact: "Piga muuzaji simu",
+    demoBadge: "MALI YA MFANO",
+    showing: n => `Mali ${n} zinaonyeshwa`,
+    categoryLabel: c => `Aina: ${c}`,
+    hintAll: "Pata bidhaa na huduma kutoka kwa wauzaji wa Kenya.",
+    greeting: n => `Sasa, ${n}`, signedOut: "Umetoka kwa akaunti.",
+    cartEmpty: "Kikapu chako ni tupu. Tembelea soko uongeze mali.",
+    cartAdded: n => `${n} imewekwa kwa kikapu yako.`,
+    cartSample: "Mali ya mfano. Haiwezi kuagizwa.",
+    cartOwn: "Hii ni mali yako mwenyewe.",
+    cartNote: "Maombi ya oda huenda kwa kila muuzaji, ambaye hukubali au kukataa. Hakuna malipo yanayochukuliwa hapa. Kubaliana bei, malipo na usafirishaji kwenye Jumbe.",
+    publish: "Weka mali sokoni", publishing: "Inaweka...",
+    published: "Mali imewekwa! Sasa iko sokoni.",
+    langChanged: "Lugha imewekwa Sheng."
+  });
 
   function t(key, ...args) {
     const table = D[currentLang] || D.mix;
@@ -669,6 +642,7 @@
     }
   };
   MT_TEXT.en = MT_TEXT.mix;
+  MT_TEXT.mix = Object.assign({}, MT_TEXT.sw, { liveFair: "Bei poa", liveOver: "Bei ya kuumiza" });
 
   function mtT(key, ...args) {
     const table = MT_TEXT[currentLang] || MT_TEXT.mix;
@@ -2859,14 +2833,14 @@
 
   function applyLanguage(language) {
     currentLang = ["mix", "en", "sw"].includes(language) ? language : "mix";
-    document.documentElement.lang = currentLang === "sw" ? "sw" : "en";
+    document.documentElement.lang = currentLang === "en" ? "en" : "sw";
     captureOriginals();
 
     TRANSLATIONS.forEach(([selector, english, swahili, mode]) => {
       const element = findTarget(selector);
       if (!element) return;
       const original = originalTexts.get(element);
-      const value = currentLang === "mix" ? original : currentLang === "sw" ? swahili : english;
+      const value = currentLang === "en" ? english : swahili;   // Sheng uses the Kiswahili text; i18n.js then swaps in Sheng words
       if (value !== undefined && value !== null) writeText(element, mode, value);
     });
 

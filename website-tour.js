@@ -10,7 +10,7 @@
      Smart Assist, SACCO Hub, Messages, language switcher
    - Page-aware: Smart Assist, SACCO and Messages pages get
      their own short tours
-   - Follows the website's language switcher (Sheng + English /
+   - Follows the website's language switcher (Sheng /
      English / Kiswahili) when set to Automatic
    - Hidden targets (e.g. mobile menu links) fall back to a
      visible element automatically
@@ -1078,9 +1078,9 @@
         goTo("messages.html", "Open Messages", "Fungua Messages", "Open Messages")),
 
       S(["#languageSelect", ".header-actions", "#menuButton"],
-        ["Choose your language", "Switch between Sheng + English, English and Kiswahili. Your guide follows the language you pick.", "You can give the guide a different language in its settings."],
-        ["Chagua lugha", "Badilisha kati ya Sheng + English, English na Kiswahili. Mwongozo hufuata lugha unayochagua.", "Unaweza kuweka lugha tofauti kwa guide kwenye mipangilio."],
-        ["Chagua language", "Badilisha kati ya Sheng + English, English na Kiswahili. Guide inafuata language unayochagua.", "Unaweza kuweka language tofauti kwa guide kwenye settings."]),
+        ["Choose your language", "Switch between Sheng, English and Kiswahili. Your guide follows the language you pick.", "You can give the guide a different language in its settings."],
+        ["Chagua lugha", "Badilisha kati ya Sheng, English na Kiswahili. Mwongozo hufuata lugha unayochagua.", "Unaweza kuweka lugha tofauti kwa guide kwenye mipangilio."],
+        ["Chagua language", "Badilisha kati ya Sheng, English na Kiswahili. Guide inafuata language unayochagua.", "Unaweza kuweka language tofauti kwa guide kwenye settings."]),
 
       S([".feature-strip article:nth-child(3)", ".feature-strip"],
         ["Group buying", "Explore ways buyers can coordinate larger produce orders. Find it with Your Farm and SACCO Hub just above the footer.", "Browse products to get started."],

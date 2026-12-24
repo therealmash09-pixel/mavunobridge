@@ -1,0 +1,78 @@
+/* MavunoBridge deliveries page */
+#dvRoot{max-width:980px;margin:0 auto}
+.dv-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.dv-tab{min-height:48px;padding:0 18px;border:2px solid #c9d8c0;border-radius:999px;background:#fff;color:#2f5d34;font:inherit;font-weight:800;cursor:pointer}
+.dv-tab.on{background:#2f6b3a;border-color:#2f6b3a;color:#fff}
+.dv-status{min-height:1.4em;font-weight:700;margin:6px 0}.dv-status.bad{color:#a12a1a}
+.dv-card{background:#fff;border:1px solid #dce8d3;border-radius:16px;padding:16px;margin:0 0 14px;display:grid;gap:10px}
+.dv-center{text-align:center;justify-items:center}
+.dv-form h2,.dv-card h2,.dv-card h3{margin:0}
+.dv-h{margin:22px 0 10px;font-size:1.2rem}
+.dv-muted{margin:0;color:#5b6b5c;font-size:.92rem}
+.dv-note{margin:0;padding:10px 12px;border-radius:10px;background:#fff7e0;color:#6b4e00;font-size:.9rem}
+.dv-row{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.dv-field{display:grid;gap:4px}.dv-label{font-weight:800;font-size:.9rem}.dv-hint{color:#5b6b5c}
+.dv-field input,.dv-field select{font:inherit;min-height:48px;padding:8px 10px;border:1px solid #b9ccae;border-radius:10px;background:#fff;color:inherit;width:100%;box-sizing:border-box}
+.dv-big{min-height:54px;font-size:1.05rem;width:100%}
+.dv-list{display:grid;gap:12px}
+.dv-job{gap:8px}.dv-jobhead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.dv-chip{display:inline-block;padding:3px 12px;border-radius:999px;font-size:.78rem;font-weight:800;background:#e4f1dc;color:#2f5d34}
+.dv-chip.st-open{background:#fff2cc;color:#7a5a00}.dv-chip.st-cancelled{background:#ececec;color:#555}.dv-chip.st-delivered{background:#d8ecff;color:#17507f}
+.dv-route{margin:0;line-height:1.5}
+.dv-actions{display:flex;gap:8px;flex-wrap:wrap}
+.dv-steps{display:flex;gap:6px;list-style:none;margin:4px 0;padding:0;flex-wrap:wrap}
+.dv-steps li{flex:1 1 120px;padding:6px 8px;border-radius:8px;background:#eef2ea;color:#5b6b5c;font-size:.78rem;font-weight:700;text-align:center}
+.dv-steps li.done{background:#2f6b3a;color:#fff}
+.dv-driver{display:flex;gap:12px;align-items:center;padding:10px;border-radius:12px;background:#f3f8ef}
+.dv-vimg{width:110px;height:76px;object-fit:cover;border-radius:10px;background:#e4f1dc;flex:none}
+.dv-prev{width:100%;max-width:320px;height:auto;aspect-ratio:3/2}
+.dv-dinfo{display:grid;gap:4px;justify-items:start}
+.dv-vpick,.dv-cpick{border:1px solid #c9d8c0;border-radius:12px;padding:10px}
+.dv-vpick{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.dv-vpick legend,.dv-cpick legend{font-weight:800;padding:0 6px}
+.dv-vopt{display:grid;gap:2px;justify-items:center;padding:10px;border:2px solid #dce8d3;border-radius:12px;cursor:pointer;text-align:center;position:relative}
+.dv-vopt input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.dv-vopt:has(input:checked){border-color:#2f6b3a;background:#eaf5e4;box-shadow:0 0 0 3px #bfe0b2}
+.dv-vopt:has(input:focus-visible){outline:3px solid #8fc07e}
+.dv-vpic svg{width:112px;height:66px}.dv-vname{font-weight:800}.dv-vopt small{color:#5b6b5c}
+.dv-cgrid{display:grid;gap:4px 10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));max-height:230px;overflow:auto;padding:4px}
+.dv-copt{display:flex;gap:8px;align-items:center;min-height:40px}.dv-copt input{width:22px;height:22px}
+.dv-switch{display:flex;gap:12px;align-items:center;font-weight:800;min-height:48px}.dv-switch input{width:28px;height:28px}
+.dv-rules{background:#fff8e1;border-color:#f0d98a}.dv-rules ul{margin:6px 0 0;padding-left:20px;display:grid;gap:6px}
+.dv-share.on{border-color:#2f6b3a;box-shadow:0 0 0 3px #bfe0b2}
+.dv-sharestate{margin:0;font-weight:800;color:#2f6b3a}.dv-sharewarn{margin:0;padding:10px;border-radius:10px;background:#fde6e2;color:#8a1f12;font-weight:700}
+.dv-map{height:min(62vh,520px);min-height:320px;border-radius:14px;overflow:hidden;border:1px solid #c9d8c0;z-index:0}
+.dv-livestat{margin:0;padding:8px 12px;border-radius:10px;font-weight:800;background:#eee}
+.dv-livestat.live{background:#e1f3d9;color:#1f5a26}.dv-livestat.delayed{background:#fff2cc;color:#7a5a00}.dv-livestat.lost{background:#fde6e2;color:#8a1f12}
+.dv-overlay{position:fixed;inset:0;z-index:2000;background:rgba(10,24,14,.6);display:flex;align-items:flex-end;justify-content:center}
+.dv-trackpanel{background:#fff;width:100%;max-width:760px;max-height:96vh;overflow:auto;border-radius:18px 18px 0 0;padding:14px;display:grid;gap:10px;box-sizing:border-box}
+@media(min-width:700px){.dv-overlay{align-items:center}.dv-trackpanel{border-radius:18px}}
+.dv-trackhead{display:flex;justify-content:space-between;align-items:center;gap:8px}.dv-trackhead h2{margin:0}
+.dv-demoban{margin:0;padding:10px 12px;border-radius:10px;background:#fde6e2;color:#8a1f12;font-weight:800}
+.dv-legend{display:flex;gap:14px;flex-wrap:wrap}.dv-lg{display:grid;justify-items:center;gap:2px}.dv-lg img{width:64px;height:38px}
+/* the map vehicle pin */
+.dv-pinwrap{background:none;border:0}
+.dv-pin{position:relative;width:76px;height:76px}
+.dv-pin img{position:absolute;inset:8px;width:60px;height:60px;border-radius:50%;object-fit:cover;background:#fff;border:3px solid #2f6b3a;box-shadow:0 3px 10px rgba(0,0,0,.35);padding:0}
+.dv-pin img[src^="data:"]{object-fit:contain;padding:6px 3px;box-sizing:border-box}
+.dv-ring{position:absolute;inset:4px;border-radius:50%;background:rgba(47,107,58,.28);animation:dvPulse 1.8s ease-out infinite}
+.dv-pin.delayed img{border-color:#c9902c}.dv-pin.delayed .dv-ring{background:rgba(201,144,44,.3)}
+.dv-pin.lost img{border-color:#b33a2a;filter:grayscale(.6)}.dv-pin.lost .dv-ring{display:none}
+@keyframes dvPulse{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.35);opacity:0}}
+.dv-tip{font-weight:800;font-size:.78rem;border-radius:8px;padding:2px 8px}
+@media(prefers-reduced-motion:reduce){.dv-ring{animation:none}}
+html[data-theme=dark] .dv-card,html[data-theme=dark] .dv-trackpanel,html[data-theme=dark] .dv-tab:not(.on){background:#16231a;color:#e6eee3;border-color:#2c4a33}
+html[data-theme=dark] .dv-field input,html[data-theme=dark] .dv-field select{background:#0f1a12;color:#e6eee3;border-color:#2c4a33}
+html[data-theme=dark] .dv-driver{background:#1c2e21}html[data-theme=dark] .dv-vopt:has(input:checked){background:#20382a}
+html[data-theme=dark] .dv-muted,html[data-theme=dark] .dv-vopt small{color:#a9bba8}
+html[data-theme=dark] .dv-rules{background:#2d2a12;border-color:#6b5e1d}html[data-theme=dark] .dv-note{background:#2d2a12;color:#f0d98a}
+html.mb-easy .dv-tab,html.mb-easy .dv-field input,html.mb-easy .dv-field select{min-height:56px}
+html.mb-easy .dv-big{min-height:62px;font-size:1.15rem}
+/* make sure every action button looks like a button on every theme */
+#dvRoot .button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 18px;border-radius:12px;border:2px solid #2f6b3a;background:#fff;color:#2f6b3a;font:inherit;font-weight:800;cursor:pointer;text-decoration:none;box-sizing:border-box}
+#dvRoot .button.primary,.dv-trackpanel .button.primary{background:#2f6b3a;color:#fff}
+#dvRoot .button.small,.dv-trackpanel .button.small{min-height:40px;padding:0 14px;font-size:.9rem}
+#dvRoot .button.ghost{border-color:#b9ccae;color:#5b3a2a}
+#dvRoot .button:disabled{opacity:.55;cursor:not-allowed}
+#dvRoot .button:focus-visible,.dv-trackpanel .button:focus-visible{outline:3px solid #f2c94c;outline-offset:2px}
+.dv-trackpanel .button{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:12px;border:2px solid #2f6b3a;background:#fff;color:#2f6b3a;font:inherit;font-weight:800;cursor:pointer}
