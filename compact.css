@@ -207,20 +207,25 @@ body:has(.sa-main) .topbar .main-nav a[aria-current="page"] {
   }
 }
 
-/* Very narrow phones: language drops to its own slim row instead of squeezing */
-@media (max-width: 400px) {
-  .topbar .language-control {
-    order: 4;
-    flex: 1 1 100%;
-  }
-
-  .topbar #languageSelect,
-  body:has(.sa-main) .topbar #languageSelect {
-    width: 100%;
-    max-width: none;
-    min-height: 36px;
-    font-size: 0.78rem;
-  }
+/* Narrow phones: the same single row as desktop, just smaller.
+   It wraps only if a signed-in header truly cannot fit. */
+@media (max-width: 420px) {
+  header.topbar, body:has(.sa-main) header.topbar { gap: 4px; padding: 8px !important; }
+  header.topbar .menu-button, body:has(.sa-main) header.topbar .menu-button { width: 32px; min-height: 36px; height: 36px; }
+  header.topbar .brand-mark, body:has(.sa-main) header.topbar .brand-mark { width: clamp(46px, 16vw, 66px) !important; height: 30px !important; }
+  header.topbar .mb-easy-toggle { min-width: 34px; height: 36px; padding: 0 6px; font-size: .85rem; }
+  header.topbar .language-control select, body:has(.sa-main) header.topbar #languageSelect { width: clamp(58px, 19vw, 78px); max-width: 78px; min-height: 36px; padding: 0 14px 0 6px; font-size: .68rem; }
+  header.topbar #authLink { min-height: 36px; padding: 4px 7px; font-size: .72rem; }
+  header.topbar #cartButton { min-height: 36px; padding: 4px 6px; gap: 3px; }
+}
+@media (max-width: 340px) {
+  header.topbar, body:has(.sa-main) header.topbar { gap: 3px; padding: 8px 6px !important; }
+  header.topbar .brand-mark, body:has(.sa-main) header.topbar .brand-mark { width: 38px !important; height: 26px !important; }
+  header.topbar .menu-button, body:has(.sa-main) header.topbar .menu-button { width: 30px; }
+  header.topbar .mb-easy-toggle { min-width: 30px; padding: 0 4px; }
+  header.topbar .language-control select, body:has(.sa-main) header.topbar #languageSelect { width: 56px; padding: 0 10px 0 4px; }
+  header.topbar #authLink { padding: 4px 5px; }
+  header.topbar #cartButton { padding: 4px; }
 }
 
 /* Listing grid and cards now live in market-cards.css */

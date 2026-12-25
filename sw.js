@@ -30,7 +30,7 @@ self.addEventListener("fetch", event => {
   if (request.headers.has("range")) return;
 
   event.respondWith(
-    fetch(request)
+    fetch(request, { cache: "no-cache" })   // revalidate, so old CSS/JS is never reused
       .then(response => {
         if (response && response.ok && response.type === "basic") {
           const copy = response.clone();
