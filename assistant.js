@@ -248,6 +248,26 @@
     return l && l.length ? "\n[Listings shown: " + l.map((c, i) => `${i + 1}. ${c.name} (id ${c.id}, ${c.county}, ${c.price}/${c.unit})`).join("; ") + "]" : "";
   }
 
+  /* ---------- "request it for me" ---------- */
+  // Opens the request form for a listing already shown in the chat. Nothing is sent until the person taps Send.
+  const ASK_ORDER = /\b(request|req|order|buy|nunua|nunulie|agiza|niagizie|oda|omba|niombee|kununua|kuagiza)\b/i;
+  const NOT_ORDER = /\b(find|search|tafuta|show|status|my (orders?|requests?)|how|price|bei|accept|declin|cancel|don'?t|not|usi\w*|sitaki)\b/i;
+  const SEND_WORDS = /\b(it|this|that|for me|hii|hiyo|hizo|please|tafadhali|nataka|want|first|second|third|kwanza|pili|tatu|niagizie|nunulie|niombee)\b|^\s*(request|req|order|buy|nunua|agiza)\b/i;
+
+  function orderIntent(text) {
+    if (text.length > 120 || !ASK_ORDER.test(text) || NOT_ORDER.test(text) || !SEND_WORDS.test(text)) return null;
+    const shown = [...messages].reverse().find(m => m.ui && m.ui.listings && m.ui.listings.length);
+    if (!shown) return null;
+    const list = shown.ui.listings.filter(c => !c.isOwn);
+    if (!list.length) return null;
+    const t = text.toLowerCase();
+    const named = list.filter(c => String(c.name).toLowerCase().split(/\s+/).some(w => w.length > 3 && t.includes(w)));
+    const nth = [/\b(first|1st|kwanza)\b/, /\b(second|2nd|pili)\b/, /\b(third|3rd|tatu)\b/].findIndex(r => r.test(t));
+    const pick = nth >= 0 ? shown.ui.listings[nth] : named.length === 1 ? named[0] : list.length === 1 ? list[0] : null;
+    const num = t.replace(/\b(1st|2nd|3rd)\b/g, "").match(/\b\d{1,4}\b/);
+    return { card: pick && !pick.isOwn ? pick : null, quantity: num ? Math.max(1, Number(num[0])) : 1 };
+  }
+
   /* ---------- AI call ---------- */
   async function send(text) {
     text = (text || "").trim();
@@ -259,6 +279,14 @@
     clearImage();
     el.input.value = ""; autosize();
     addMsg({ role: "user", text: img ? text + " (photo)" : text });
+    const want = img ? null : orderIntent(text);
+    if (want) {
+      if (!want.card) { addMsg({ role: "bot", text: "Which one? Tap **Request order** on the listing you want, or tell me \"request the first one\"." }); return; }
+      register([want.card]);
+      addMsg({ role: "bot", text: "Here is your request. Check the quantity, then tap **Send order request**." });
+      addMsg({ role: "bot", kind: "order", order: { card: want.card, quantity: want.quantity } });
+      return;
+    }
     await ask(img);
   }
 
@@ -286,6 +314,16 @@
   }
 
   /* ---------- actions ---------- */
+  // Say why the database refused, so the person can act on it (and so we can fix it).
+  function orderError(e) {
+    const code = String((e && e.code) || ""), msg = String((e && e.message) || "");
+    if (code === "P0001" && msg) return msg; // our own database rules, written for people
+    if (code === "23505") return "You already have a request for this listing. Check your Orders page.";
+    if (code === "23503" || code === "22P02") return "That listing could not be found. Search again and request it from the new result.";
+    if (/fetch|network/i.test(msg)) return "No connection. Check your internet and try again.";
+    return "Could not send the request. " + (msg ? "Reason: " + msg.slice(0, 160) : "Please try again.") + (code ? " (code " + code + ")" : "");
+  }
+
   async function sendOrder(box) {
     const card = cards.get(box.dataset.id);
     const status = box.querySelector("[data-status]");
@@ -305,8 +343,8 @@
       box.querySelectorAll("input").forEach(i => (i.disabled = true));
       box.querySelector('[data-act="order-cancel"]').remove();
     } catch (e) {
-      console.error(e);
-      status.innerHTML = '<div class="ma-err">Could not send the request. Please try again.</div>';
+      console.error("Mavuno order:", e);
+      status.innerHTML = `<div class="ma-err">${esc(orderError(e))}</div>`;
       btn.disabled = false;
     }
   }
