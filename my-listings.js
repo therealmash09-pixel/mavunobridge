@@ -226,7 +226,7 @@
   function buildQuick(row) {
     const f = el("form", "ml-edit ml-quick");
     f.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;align-items:end;padding:0 14px 8px";
-    const mk = (label, val, type) => { const l = el("label", "", label); l.style.cssText = "flex:1 1 110px;margin:0"; const i = el("input"); i.type = type; i.value = val; if (type === "number") { i.min = "1"; i.step = "any"; } else i.maxLength = 60; l.append(i); return [l, i]; };
+    const mk = (label, val, type) => { const l = el("label", "", label); l.style.cssText = "flex:1 1 90px;min-width:0;margin:0"; const i = el("input"); i.type = type; i.value = val; if (type === "number") { i.min = "1"; i.step = "any"; } else i.maxLength = 60; i.style.cssText = "width:100%;min-width:0;box-sizing:border-box"; l.append(i); return [l, i]; };
     const [pl, pi] = mk("Price (KSh)", row.price, "number"), [ql, qi] = mk("Stock", row.quantity_available || "", "text");
     const b = el("button", "small primary", "Update"); b.type = "submit";
     f.append(pl, ql, b);

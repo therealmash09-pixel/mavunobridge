@@ -41,6 +41,15 @@
   }, true);
   document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
 
+  // keyboard: Tab to a card, then Enter or Space opens its details
+  document.addEventListener("mb-listings-rendered", () => {
+    grid.querySelectorAll(".product-card[data-listing-id]").forEach(card => { card.tabIndex = 0; });
+  });
+  grid.addEventListener("keydown", e => {
+    if ((e.key !== "Enter" && e.key !== " ") || !e.target.matches(".product-card")) return;
+    e.preventDefault(); openCard(e.target);
+  });
+
   // buttons inside the opened (moved) card still need the grid's handlers: forward them
   document.addEventListener("click", e => {
     if (!open || !open.contains(e.target) || grid.contains(e.target)) return;

@@ -4,7 +4,7 @@
   const grid = document.getElementById("listingGrid"); if (!grid) return;
   const money = n => "KSh " + Number(n || 0).toLocaleString("en-KE");
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const safeUrl = u => (/^(https:\/\/|data:image\/)/.test(u || "") ? u : "");
+  const safeUrl = u => (/^(https:\/\/|data:image\/|images\/)/.test(u || "") ? u : "");
 
   const wrap = document.createElement("div"); wrap.className = "mbs-wrap"; wrap.id = "mbsWrap";
   const sk = document.createElement("div"); sk.className = "mbs-sk"; sk.id = "skGrid"; sk.setAttribute("aria-hidden", "true");

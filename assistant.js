@@ -87,7 +87,7 @@
   .ma-why{margin:6px 0 9px;padding:8px 10px;border-radius:10px;background:#f7f9f1;font-size:.74rem;color:#55633a;list-style:none}
   .ma-why li:before{content:"✓ ";color:#6b7f2f;font-weight:700}
   .ma-btns{display:flex;flex-wrap:wrap;gap:6px}
-  .ma-btn{border:1px solid #cfdab4;background:#fff;color:#3f4d1f;border-radius:10px;padding:8px 11px;font-size:.76rem;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+  .ma-btn{min-height:40px;touch-action:manipulation;border:1px solid #cfdab4;background:#fff;color:#3f4d1f;border-radius:10px;padding:8px 11px;font-size:.76rem;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
   .ma-btn.pri{background:#556b2f;border-color:#556b2f;color:#fff}
   .ma-btn.on{background:#eef2e3;border-color:#6b7f2f}
   .ma-btn:disabled{opacity:.55;cursor:default}

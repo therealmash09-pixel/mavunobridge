@@ -144,8 +144,9 @@
 
       // "50 kg · Seller name"  ->  "50 kg · <a>Seller name</a>"
       const quantity = card.querySelector(".quantity");
-      if (quantity && !quantity.querySelector("a")) {
-        const text = quantity.textContent;
+      if (quantity && !quantity.querySelector("a") && quantity.firstChild && quantity.firstChild.nodeType === 3) {
+        // Only the first text piece ("50 kg · Name"), so the verified badge and posted date stay as they are.
+        const text = quantity.firstChild.textContent;
         const cut = text.lastIndexOf(" · ");
         if (cut !== -1) {
           const link = document.createElement("a");
@@ -153,8 +154,8 @@
           link.href = url;
           link.title = "View seller profile";
           link.textContent = text.slice(cut + 3);
-          quantity.textContent = text.slice(0, cut + 3);
-          quantity.appendChild(link);
+          quantity.firstChild.textContent = text.slice(0, cut + 3);
+          quantity.firstChild.after(link);
         }
       }
 
