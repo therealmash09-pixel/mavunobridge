@@ -229,3 +229,131 @@ body:has(.sa-main) .topbar .main-nav a[aria-current="page"] {
 }
 
 /* Listing grid and cards now live in market-cards.css */
+
+
+/* ==========================================================
+   4. ALL OTHER CARDS on phones and tablets
+   Same compact look as the marketplace cards (market-cards.css).
+   Desktop (1024px and up) is not touched. "html body" is there
+   so these win over styles that pages and scripts add later.
+   ========================================================== */
+@media (max-width: 1023px) {
+  :root { --mb-card-pad: clamp(11px, 3.4vw, 18px); --mb-card-r: clamp(12px, 3.6vw, 16px); --mb-card-gap: clamp(8px, 2.6vw, 14px); }
+
+  /* one padding and corner size for every boxed card */
+  html body :is(.destination-card, .sc-card, .sc-panel, .sc-loan, .ex-card, .od-card, .dv-card, .fw-card, .panel, .acct .box, .sa-chat-panel, .sa-reference-card, .sa-crop-card, .sa-saved-report-card, .sa-match-card),
+  html body section.mb-innovation-hub .mb-innovation-card { padding: var(--mb-card-pad); border-radius: var(--mb-card-r); }
+
+  /* homepage: tools cards */
+  html body .feature-strip { gap: var(--mb-card-gap); }
+  html body .destination-card { gap: 4px; min-height: 0; }
+  html body .destination-card .destination-icon { width: 40px; height: 40px; margin: 0 0 6px; border-radius: 12px; }
+  html body .destination-card .destination-icon svg { width: 22px; height: 22px; }
+  html body .destination-card h3 { margin: 0; font-size: 1.05rem; }
+  html body .destination-card p { flex: 1 0 auto; margin: 0 0 4px; font-size: .86rem; line-height: 1.45; }
+  html body .destination-card a { font-size: .84rem; }
+  html body .destination-card .destination-guide-button { min-height: 40px; margin-top: 6px; }
+
+  /* homepage: MavunoBridge Plus */
+  html body section.mb-innovation-hub .mb-innovation-grid { gap: var(--mb-card-gap); }
+  html body section.mb-innovation-hub .mb-innovation-card h3 { margin: 6px 0 4px; font-size: clamp(.84rem, 1.2vw + .56rem, 1rem); line-height: 1.3; overflow-wrap: break-word; }
+  html body section.mb-innovation-hub .mb-innovation-card p { margin: 0 0 10px; font-size: clamp(.74rem, 1vw + .52rem, .84rem); line-height: 1.45; }
+  html body section.mb-innovation-hub .mb-innovation-card :is(button, a) { min-height: 40px; padding: 6px 8px; font-size: clamp(.72rem, 1vw + .52rem, .84rem); line-height: 1.25; }
+
+  /* the three homepage figures sit in one row */
+  html body .hero-stats { display: grid; grid-template-columns: 1fr 1fr 1.35fr; gap: 8px; margin-top: 20px; padding: 12px; }
+  html body .hero-stat { min-width: 0; }
+  html body .hero-stat strong { font-size: clamp(.95rem, 4.6vw, 1.3rem); line-height: 1.25; }
+  html body .hero-stat span { font-size: .74rem; line-height: 1.3; }
+
+  /* Plus cards as wide as the tool cards above them */
+  html body .feature-area .mb-innovation-hub { width: 100%; margin: 28px 0 0; }
+
+  /* market price cards */
+  html body .mt-card { min-width: 0; padding: 10px 12px; }
+
+  /* SACCO Hub */
+  html body :is(.sc-grid, .sc-list) { gap: var(--mb-card-gap); }
+  html body .sc-card { gap: 6px; }
+  html body .sc-card h3 { font-size: 1rem; }
+  html body .sc-card p { font-size: .84rem; line-height: 1.45; }
+  html body .sc-stats { gap: 8px; margin: 12px 0; }
+  html body .sc-stat { padding: 10px 12px; border-radius: var(--mb-card-r); min-width: 0; }
+  html body .sc-stat strong { font-size: clamp(1rem, 4.4vw, 1.2rem); overflow-wrap: anywhere; }
+
+  /* orders, my listings, settings, deliveries, buyer requests */
+  html body .ex-card { margin-top: 10px; }
+  html body .dv-card { margin-bottom: 10px; gap: 8px; }
+  html body .od-card { gap: 4px; }
+  html body .ml-card { border-radius: var(--mb-card-r); }
+  html body .ml-card img, html body .ml-noimg { height: auto; aspect-ratio: 2 / 1; max-height: 170px; object-fit: cover; }
+  html body .ml-body { padding: var(--mb-card-pad); gap: 4px; }
+  html body .ml-body p { margin: 0; }
+  html body .message-item { padding: 11px 12px; border-radius: 12px; }
+  html body .item-list { gap: 8px; }
+  html body .page-cta { padding: 18px; margin-bottom: 32px; gap: 12px; border-radius: var(--mb-card-r); }
+
+  /* account dashboard figures */
+  html body .dash-grid { gap: 8px; }
+  html body .dash-stat { min-width: 0; padding: 10px 12px; }
+  html body .dash-stat b { font-size: 1.3rem; }
+  html body .dash-stat span { display: block; font-size: .76rem; line-height: 1.3; }
+
+  /* top sellers */
+  html body .ts-list { gap: 8px; }
+  html body .ts-row, html body .ts-leader { padding: 10px 12px; }
+
+  /* Your Farm (Smart Assist) */
+  html body :is(.sa-crop-library-grid, .sa-reference-grid, .sa-saved-reports) { gap: var(--mb-card-gap); }
+  html body .sa-crop-card h3 { margin: 6px 0 4px; font-size: 1rem; }
+  html body .sa-crop-card p { margin: 0 0 8px; font-size: .82rem; line-height: 1.45; }
+  html body .sa-reference-card { gap: 5px; }
+}
+
+/* tablets: three Plus cards and two or three crop guides across */
+@media (min-width: 600px) and (max-width: 1023px) {
+  html body section.mb-innovation-hub .mb-innovation-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  html body .sa-crop-library-grid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+}
+
+/* phones */
+@media (max-width: 599px) {
+  /* even, smaller gaps between homepage sections */
+  html body :is(.category-section, .marketplace, .feature-area) { padding-top: 34px; }
+  html body .feature-area { padding-bottom: 34px; }
+
+  html body section.mb-innovation-hub .mb-innovation-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  html body .mt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  html body .mt-grid .mt-empty { grid-column: 1 / -1; }
+
+  html body :is(.dash-grid, .sc-stats) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html body .sc-stats > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+  /* the question box was squeezed to a sliver beside the voice buttons */
+  html body .sa-chat-form { flex-wrap: wrap; align-items: center; }
+  html body .sa-chat-form #saQuestionInput { flex: 1 0 100%; width: 100%; }
+  html body .sa-chat-form #askQuestionButton { margin-left: auto; }
+}
+
+/* very narrow phones: one card per row so words are not crushed */
+@media (max-width: 339px) {
+  html body section.mb-innovation-hub .mb-innovation-grid { grid-template-columns: minmax(0, 1fr); }
+  html body .hero-stats { grid-template-columns: 1fr 1fr; }
+}
+
+/* Easy mode keeps its bigger buttons and one card per row on phones */
+@media (max-width: 599px) {
+  html.mb-easy body section.mb-innovation-hub .mb-innovation-grid { grid-template-columns: minmax(0, 1fr); }
+}
+html.mb-easy body :is(.destination-card .destination-guide-button, .mb-innovation-card button) { min-height: 48px; font-size: .9rem; }
+
+/* Dark mode: SACCO cards stayed white, so their titles could not be read */
+html[data-theme="dark"] body :is(.sc-card, .sc-stat, .sc-panel, .sc-loan, .sc-item) { background: #16231b; border-color: #2f4a37; color: #e6eee3; }
+html[data-theme="dark"] body :is(.sc-card, .sc-stat, .sc-panel, .sc-loan, .sc-item) :is(h3, h4, strong, label, b) { color: #f5f7f4; }
+html[data-theme="dark"] body :is(.sc-card, .sc-stat, .sc-panel, .sc-loan, .sc-item) :is(p, small, .sc-small, .sc-kv, .sc-muted) { color: #adbcaf; }
+html[data-theme="dark"] body .sc-amount { color: #8fd19e; }
+html[data-theme="dark"] body .sc-amount.out { color: #ff9a90; }
+html[data-theme="dark"] body .sc-tab[aria-selected="true"] { color: #f5f7f4; }
+html[data-theme="dark"] body .page-cta { background: #1c3324; color: #f5f7f4; }
+html[data-theme="dark"] body .od-card .od-review { background: #101a13; border-color: #2f4a37; color: #e6eee3; }
