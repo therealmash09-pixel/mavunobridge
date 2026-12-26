@@ -148,7 +148,7 @@ input:focus, select:focus, textarea:focus {
 @keyframes pm-pop { from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.985); } to { opacity: 1; transform: none; } }
 .toast, .toast-message, #toast { border-radius: 14px; backdrop-filter: blur(10px); }
 /* Only animate while it is actually showing (it used to stay on screen as an empty dark pill) */
-.toast.show, .toast-message.show, #toast.show { animation: pm-rise 300ms var(--pm-ease) both; }
+/* no slide animation on .toast: it would override the translate(-50%) that centres it */
 
 /* ---------- 8. Section entrance (added by premium.js only when it is safe) ---------- */
 .pm-reveal { opacity: 0; transform: translate3d(0, 22px, 0); transition: opacity 600ms var(--pm-ease), transform 600ms var(--pm-ease); }

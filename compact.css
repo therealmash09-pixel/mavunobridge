@@ -322,8 +322,6 @@ body:has(.sa-main) .topbar .main-nav a[aria-current="page"] {
   html body :is(.category-section, .marketplace, .feature-area) { padding-top: 34px; }
   html body .feature-area { padding-bottom: 34px; }
 
-  html body section.mb-innovation-hub .mb-innovation-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-
   html body .mt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   html body .mt-grid .mt-empty { grid-column: 1 / -1; }
 
@@ -336,17 +334,39 @@ body:has(.sa-main) .topbar .main-nav a[aria-current="page"] {
   html body .sa-chat-form #askQuestionButton { margin-left: auto; }
 }
 
-/* very narrow phones: one card per row so words are not crushed */
-@media (max-width: 339px) {
+/* phones: feature cards, one per row, short and easy to read */
+@media (max-width: 599px) {
+  :root { --mb-card-pad: clamp(14px, 4vw, 16px); --mb-card-r: clamp(16px, 4.4vw, 18px); --mb-card-gap: 12px; }
+
   html body section.mb-innovation-hub .mb-innovation-grid { grid-template-columns: minmax(0, 1fr); }
+
+  /* icon beside the title; the button is only as wide as it needs to be */
+  html body section.mb-innovation-hub .mb-innovation-card { display: grid; grid-template-columns: 26px minmax(0, 1fr); align-content: start; align-items: center; column-gap: 10px; row-gap: 8px; }
+  html body .mb-innovation-card .mb-innovation-icon { display: flex; line-height: 1; }
+  html body section.mb-innovation-hub .mb-innovation-card h3 { margin: 0; font-size: 1.0625rem; }
+  html body section.mb-innovation-hub .mb-innovation-card p { grid-column: 1 / -1; margin: 0; font-size: .84rem; line-height: 1.45; }
+  html body section.mb-innovation-hub .mb-innovation-card :is(button, a.outline-btn) { grid-column: 1 / -1; justify-self: start; width: auto; max-width: 100%; min-height: 42px; padding: 8px 18px; font-size: .84rem; }
+
+  html body .destination-card { flex-direction: row; flex-wrap: wrap; align-items: center; align-content: flex-start; gap: 8px 10px; }
+  html body .destination-card .destination-icon { flex: 0 0 36px; width: 36px; height: 36px; margin: 0; }
+  html body .destination-card .destination-icon svg { width: 24px; height: 24px; }
+  html body .destination-card h3 { flex: 1 1 0; min-width: 0; font-size: 1.0625rem; }
+  html body .destination-card p { flex: 1 0 100%; margin: 0; font-size: .85rem; }
+  html body .destination-card a { display: inline-flex; align-items: center; min-height: 42px; }
+  html body .destination-card .destination-guide-button { width: auto; min-height: 42px; margin: 0 0 0 auto; padding: 8px 16px; font-size: .84rem; }
+
+  /* crop guides (Your Farm) */
+  html body .sa-crop-card h3 { font-size: 1.0625rem; }
+  html body .sa-crop-card p { margin-bottom: 6px; font-size: .82rem; }
+  html body .sa-crop-card .sa-button { align-self: flex-start; width: auto; min-height: 42px; padding: 8px 18px; }
+}
+
+@media (max-width: 339px) {
   html body .hero-stats { grid-template-columns: 1fr 1fr; }
 }
 
-/* Easy mode keeps its bigger buttons and one card per row on phones */
-@media (max-width: 599px) {
-  html.mb-easy body section.mb-innovation-hub .mb-innovation-grid { grid-template-columns: minmax(0, 1fr); }
-}
-html.mb-easy body :is(.destination-card .destination-guide-button, .mb-innovation-card button) { min-height: 48px; font-size: .9rem; }
+/* Easy mode keeps its bigger buttons */
+html.mb-easy body :is(.destination-card .destination-guide-button, .mb-innovation-card button, .mb-innovation-card a.outline-btn, .sa-crop-card .sa-button) { min-height: 48px; font-size: .9rem; }
 
 /* Dark mode: SACCO cards stayed white, so their titles could not be read */
 html[data-theme="dark"] body :is(.sc-card, .sc-stat, .sc-panel, .sc-loan, .sc-item) { background: #16231b; border-color: #2f4a37; color: #e6eee3; }
@@ -357,3 +377,6 @@ html[data-theme="dark"] body .sc-amount.out { color: #ff9a90; }
 html[data-theme="dark"] body .sc-tab[aria-selected="true"] { color: #f5f7f4; }
 html[data-theme="dark"] body .page-cta { background: #1c3324; color: #f5f7f4; }
 html[data-theme="dark"] body .od-card .od-review { background: #101a13; border-color: #2f4a37; color: #e6eee3; }
+
+/* phones: the floating assistant button must not cover the last footer links */
+@media (max-width: 599px) { html body .site-footer { padding-bottom: calc(86px + env(safe-area-inset-bottom)); } }

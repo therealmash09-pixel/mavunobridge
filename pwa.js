@@ -44,10 +44,25 @@
     .mb-install button{font:inherit;font-size:13px;font-weight:700;border-radius:999px;cursor:pointer;padding:7px 14px}
     .mb-install .mb-yes{background:#21432d;color:#fff;border:0}
     .mb-install .mb-no{background:transparent;color:#4a5d4d;border:0;font-weight:600;padding:2px 8px}
-    @media (max-width:420px){.mb-install{width:calc(100% - 96px)}.mb-install img{display:none}}`;
+    @media (max-width:599px){
+      .mb-install{left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));width:auto;gap:10px;padding:8px 10px}
+      .mb-install img{width:32px;height:32px}
+      .mb-install-text span{display:none}
+      .mb-install-actions{flex-direction:row;align-items:center;gap:4px}
+      .mb-install button{min-height:40px}
+      .mb-install .mb-no{width:40px;padding:0;font-size:0}
+      .mb-install .mb-no::after{content:"\\00d7";font-size:24px;line-height:1}
+    }
+    @media (max-width:339px){.mb-install img{display:none}}
+    /* while the prompt is open: lift the assistant button and leave room at the end of the page */
+    html.mb-install-open .ma-fab{bottom:calc(var(--mb-install-h) + 20px + env(safe-area-inset-bottom))}
+    html.mb-install-open body{padding-bottom:calc(var(--mb-install-h) + 20px)}`;
   document.head.appendChild(css);
 
-  function hide() { if (bar) { bar.remove(); bar = null; } }
+  const root = document.documentElement;
+  function measure() { if (bar) root.style.setProperty("--mb-install-h", bar.offsetHeight + "px"); }
+  window.addEventListener("resize", measure);
+  function hide() { if (bar) { bar.remove(); bar = null; root.classList.remove("mb-install-open"); } }
 
   function show(text, buttonLabel, onYes, force) {
     if (bar || (!force && recentlyDismissed())) return;
@@ -66,7 +81,12 @@
     bar.querySelector(".mb-yes").textContent = buttonLabel;
     bar.querySelector(".mb-yes").addEventListener("click", onYes);
     bar.querySelector(".mb-no").addEventListener("click", () => { remember(); hide(); });
+    bar.querySelector(".mb-no").setAttribute("aria-label", "Not now");
+    // The one-line phone layout hides the sentence, so keep the iPhone steps visible.
+    if (!deferred) bar.querySelector("span").style.display = "block";
     document.body.appendChild(bar);
+    measure();
+    root.classList.add("mb-install-open");
   }
 
   // Android / Chrome / Edge: the browser tells us the app can be installed.
