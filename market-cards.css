@@ -82,13 +82,41 @@ html[data-theme="dark"] .harvest-note{background:#3a3014;color:#f0d48a}
 
 #listingGrid .product-card:not(.pc-open) .posted-ago{margin:0}
 
+/* tablets: a slightly shorter photo, same card */
+@media (min-width:600px) and (max-width:1023px){#listingGrid .product-card:not(.pc-open) .product-image-wrap{aspect-ratio:3/2}}
+
 /* three across on phones: tighter inside each card so nothing gets cut off */
 @media (max-width:599px){
-  #listingGrid .product-card:not(.pc-open) .product-body{padding:6px 5px 6px}
-  #listingGrid .product-card:not(.pc-open) .price span{display:block;margin-left:0}
+  #listingGrid .product-card:not(.pc-open) .product-image-wrap{aspect-ratio:16/10}
+  #listingGrid .product-card:not(.pc-open) .product-body{gap:1px;padding:4px 5px 5px}
+  #listingGrid .product-card:not(.pc-open) h3{line-height:1.2}
+  #listingGrid .product-card:not(.pc-open) .location,
+  #listingGrid .product-card:not(.pc-open) .quantity{line-height:1.25}
+  #listingGrid .product-card:not(.pc-open) .price{margin-top:0;line-height:1.2}
+  #listingGrid .product-card:not(.pc-open) .fair{margin-top:0;padding-block:0}
+  #listingGrid .product-card:not(.pc-open) .card-actions{padding-top:4px}
+  #listingGrid .product-card:not(.pc-open) .price span{margin-left:.15em}
   #listingGrid .product-card:not(.pc-open) .mb-heart{width:28px;height:28px;top:1px;right:1px}
   #listingGrid .product-card:not(.pc-open) .sale-badge,
   #listingGrid .product-card:not(.pc-open) .demo-badge{max-width:calc(100% - 34px)}
   #listingGrid .product-card:not(.pc-open) .mb-gal-count{display:none}
-  #listingGrid .product-card:not(.pc-open) .card-actions>button[data-add-cart]{padding:4px 2px}
+  #listingGrid .product-card:not(.pc-open) .card-actions>button[data-add-cart]{min-height:34px;padding:3px 2px}
+}
+
+/* phones, Glovo style: the card shows photo, name, price and button. Tap it for everything else. */
+@media (max-width:599px){
+  #listingGrid .product-card:not(.pc-open) .location,
+  #listingGrid .product-card:not(.pc-open) .quantity,
+  #listingGrid .product-card:not(.pc-open) .fair{display:none}
+
+  /* the opened listing is a sheet that slides up from the bottom */
+  body>.product-card.pc-open{left:0;top:auto;bottom:0;transform:none;width:100%;max-height:92vh;max-height:92dvh;border-radius:20px 20px 0 0;overscroll-behavior:contain;padding-bottom:env(safe-area-inset-bottom)}
+  body>.product-card.pc-open .product-image-wrap{aspect-ratio:16/10;max-height:38vh}
+  /* Add to cart stays at the bottom of the sheet while you scroll */
+  body>.product-card.pc-open{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+  body>.product-card.pc-open .card-actions>[data-add-cart]{position:fixed;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:5;min-height:48px;border-color:var(--green-800);background:var(--green-800);color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+}
+@media (max-width:599px) and (prefers-reduced-motion:no-preference){
+  body>.product-card.pc-open{animation:pcSheet .22s ease-out}
+  @keyframes pcSheet{from{transform:translateY(100%)}to{transform:none}}
 }
