@@ -174,12 +174,14 @@
 
   var RECENT_KEY = "mavunobridge_recent_searches_v1", MAX_RECENT = 8;
   var LANG = { en: {
-      recent: "Recent searches", clear: "Clear", popular: "Popular on MavunoBridge", browse: "Browse by category",
+      brand: "Mavuno Search", tagline: "From farm to you", foot: "Buy · Sell · Grow Together",
+      recent: "Your last harvest of searches", clear: "Clear", popular: "Hot at the market", browse: "Walk through the shamba",
       listing: "listing", listings: "listings", category: "Category", county: "County", noListings: "No listings yet",
       didYouMean: "Did you mean", none: "No listings match yet.", request: "Post a buyer request",
       remove: "Remove from recent searches", count: function (n) { return n + (n === 1 ? " suggestion" : " suggestions"); }
     }, sw: {
-      recent: "Utafutaji wa hivi karibuni", clear: "Futa", popular: "Maarufu kwenye MavunoBridge", browse: "Tazama kwa aina",
+      brand: "Tafuta Mavuno", tagline: "Kutoka shambani hadi kwako", foot: "Nunua · Uza · Kua Pamoja",
+      recent: "Ulizotafuta juzi", clear: "Futa", popular: "Moto sokoni", browse: "Tembea shambani",
       listing: "tangazo", listings: "matangazo", category: "Aina", county: "Kaunti", noListings: "Hakuna matangazo bado",
       didYouMean: "Je, ulimaanisha", none: "Hakuna tangazo linalolingana bado.", request: "Weka ombi la mnunuzi",
       remove: "Ondoa kwenye utafutaji wa hivi karibuni", count: function (n) { return "Mapendekezo " + n; }
@@ -368,6 +370,31 @@
     ".mbs-opt:focus-visible,.mbs-x:focus-visible,.mbs-head button:focus-visible{outline:3px solid #8fc07e;outline-offset:-2px}" +
     "html.mb-easy .mbs-opt{min-height:60px;font-size:1.12rem}html.mb-easy .mbs-x{width:56px}html.mb-easy .mbs-head{font-size:.9rem}";
 
+  // Mavuno theme: forest green, maize gold, cream.
+  STYLE +=
+    ".mbs-box{padding:0 8px 0;border:2px solid #2f6b3d;border-radius:20px;background:#fdfbf2;box-shadow:0 18px 44px rgba(16,50,28,.3)}" +
+    ".mbs-brand{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;margin:0 -8px 6px;padding:10px 14px;background:linear-gradient(120deg,#163d26,#2f6b3d);color:#fff;border-bottom:4px solid #e9b949}" +
+    ".mbs-brand img{width:34px;height:34px;padding:3px;border-radius:50%;background:#fff;object-fit:contain}" +
+    ".mbs-brand b{display:block;font-size:.98rem;line-height:1.2}" +
+    ".mbs-brand small{display:block;font-size:.74rem;color:#f6dc92}" +
+    ".mbs-foot{margin:8px -8px 0;padding:8px;text-align:center;font-size:.72rem;font-weight:800;letter-spacing:.06em;background:#f3edd5;color:#24502f}" +
+    ".mbs-head{color:#7a5a08}" +
+    ".mbs-row{margin-bottom:4px}" +
+    ".mbs-opt{border:1px solid #e8e2c8;background:#fff;border-radius:14px}" +
+    ".mbs-opt.on,.mbs-opt:hover{background:#eef5e4;border-color:#2f6b3d;box-shadow:inset 4px 0 0 #e9b949}" +
+    ".mbs-ico{width:38px;height:38px;display:grid;place-items:center;border-radius:50%;background:#f6eecd;color:#2f6b3d}" +
+    ".mbs-label strong{color:#1f6b35}" +
+    ".mbs-tag{padding:3px 9px;border-radius:999px;background:#eaf3e0;color:#24502f}" +
+    "html[data-theme=dark] .mbs-box{background:#101a13;border-color:#3d7a4c}" +
+    "html[data-theme=dark] .mbs-opt{background:#17251b;border-color:#2b4232}" +
+    "html[data-theme=dark] .mbs-opt.on,html[data-theme=dark] .mbs-opt:hover{background:#20372a;border-color:#8fc07e}" +
+    "html[data-theme=dark] .mbs-ico{background:#2b3a22;color:#f0d48a}" +
+    "html[data-theme=dark] .mbs-head{color:#f0d48a}" +
+    "html[data-theme=dark] .mbs-label strong{color:#9fd08d}" +
+    "html[data-theme=dark] .mbs-tag,html[data-theme=dark] .mbs-foot{background:#1f3426;color:#cfe6c4}" +
+    "@media (max-width:420px){.mbs-tag{display:none}}" +
+    "@media (prefers-reduced-motion:no-preference){.mbs-box:not([hidden]){animation:mbsSprout .18s ease-out}@keyframes mbsSprout{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}}";
+
   var st = document.createElement("style"); st.id = "mbs-style"; st.textContent = STYLE; document.head.appendChild(st);
 
   var anchor = input.closest(".search-box") || input.parentElement;
@@ -388,20 +415,17 @@
 
   var items = [], active = -1, isOpen = false;
 
+  // Drawn icons: sprout for produce, basket for a category, pin for a county, clock for a past search.
   var ICONS = {
-    recent: '<path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 7v5l3 2"/>',
-    term: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
-    popular: '<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',
-    category: '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',
+    produce: '<path d="M12 21v-9M12 12C12 8 9 6 4 6c0 4 3 6 8 6zM12 10c0-4 3-6 8-6 0 4-3 6-8 6zM7 21h10"/>',
+    category: '<path d="M4 10h16l-1.6 9H5.6zM8 10l3-6M16 10l-3-6M9.5 13.5v2M14.5 13.5v2"/>',
     county: '<path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
-    fix: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>'
+    recent: '<path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 7v5l3 2"/>'
   };
-  function icon(type) {
-    var s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("fill", "none"); s.setAttribute("stroke", "currentColor");
-    s.setAttribute("stroke-width", "2"); s.setAttribute("stroke-linecap", "round"); s.setAttribute("stroke-linejoin", "round");
-    s.setAttribute("aria-hidden", "true"); s.setAttribute("class", "mbs-ico");
-    s.innerHTML = ICONS[type] || ICONS.term;   // fixed internal markup only, never user text
+  function icon(it) {
+    var s = document.createElement("span"); s.className = "mbs-ico"; s.setAttribute("aria-hidden", "true");
+    // fixed internal markup only, never user text
+    s.innerHTML = '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + (ICONS[it.type] || ICONS.produce) + "</svg>";
     return s;
   }
 
@@ -435,13 +459,18 @@
     items = q ? suggest(typed) : startItems();
     box.textContent = "";
     active = -1;
-    var idx = 0, lastGroup = "";
+    var idx = 0;
+
+    var brand = document.createElement("div"); brand.className = "mbs-brand"; brand.setAttribute("role", "presentation");
+    var logo = document.createElement("img"); logo.src = "images/logo-mark.png"; logo.alt = "";
+    var words = document.createElement("span"), title = document.createElement("b"), sub = document.createElement("small");
+    title.textContent = t.brand; sub.textContent = t.tagline; words.append(title, sub); brand.append(logo, words); box.append(brand);
 
     function addRow(it) {
       var row = document.createElement("div"); row.className = "mbs-row"; row.setAttribute("role", "presentation");
       var o = document.createElement("div"); o.className = "mbs-opt"; o.id = "mbs-opt-" + idx; o.setAttribute("role", "option");
       o.setAttribute("aria-selected", "false"); o.dataset.i = String(idx);
-      o.append(icon(it.type === "popular" ? "popular" : it.type));
+      o.append(icon(it));
       var main = document.createElement("span"); main.className = "mbs-main";
       main.append(labelNode(it.label, it.type === "recent" || it.type === "popular" ? "" : typed));
       var note = "";
@@ -483,6 +512,7 @@
       }
     }
     var has = idx > 0 || box.querySelector(".mbs-empty");
+    var foot = document.createElement("div"); foot.className = "mbs-foot"; foot.setAttribute("role", "presentation"); foot.textContent = t.foot; box.append(foot);
     if (has) show(); else hide();
     live.textContent = has ? t.count(idx) : "";
   }
