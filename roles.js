@@ -130,7 +130,17 @@
     } catch (e) { /* keep what we have */ }
   }
 
-  window.MBRole = { get: () => role };
+  // For Mavuno and the guide: the "sorry" message if this account cannot use a page, otherwise "".
+  const FEATURES = { "sacco.html": ["SACCO Hub", "SACCO Hub"], "smart-assist.html": ["Your Farm", "Shamba Langu"], "my-listings.html": ["Selling and My Listings", "Kuuza na Orodha Yangu"] };
+  function blocked(page, asRole) {
+    const r = valid(asRole) || role, allow = MENU[page], f = FEATURES[page];
+    if (!r || !allow || !f || allow.includes(r)) return "";
+    const who = allow.map(a => NAMES[a][sw() ? 1 : 0]).join(sw() ? " au " : " or ");
+    return sw() ? "Samahani, " + f[1] + " haipatikani kwa akaunti yako ya " + NAMES[r][1] + ". Ni ya akaunti za " + who + "."
+                : "Sorry, " + f[0] + " is not available for your " + NAMES[r][0] + " account. It is for " + who + " accounts.";
+  }
+
+  window.MBRole = { get: () => role, blocked };
   apply();
   setTimeout(apply, 600); setTimeout(apply, 1800);
   window.addEventListener("storage", () => { role = read(); apply(); });

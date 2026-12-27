@@ -543,11 +543,24 @@
 
   /* -------------------- REDIRECT / NAVIGATION -------------------- */
 
+  // Says why, instead of opening a page this account cannot use.
+  function sorryFor(destination) {
+    const page = destination === "listing" ? "my-listings.html" : destinations[destination]?.page;
+    return (window.MBRole && window.MBRole.blocked(page)) || "";
+  }
+
   function navigateTo(destination) {
     const target = destinations[destination];
 
     if (!target) {
       status.textContent = "I couldn't find that destination.";
+      return;
+    }
+
+    const sorry = sorryFor(destination);
+    if (sorry) {
+      openGuide();
+      addMessage(sorry, "assistant", "Your account");
       return;
     }
 
@@ -782,6 +795,12 @@
     input.value = "";
 
     const destination = destinationForQuestion(text);
+    const sorry = destination && sorryFor(destination);
+
+    if (sorry) {
+      addMessage(sorry, "assistant", "Your account");
+      return;
+    }
 
     if (destination) {
       const target = destinations[destination];

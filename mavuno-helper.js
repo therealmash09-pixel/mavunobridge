@@ -14,6 +14,7 @@
     [/\bsettings\b/, "Open Settings", "settings.html"],
     [/\b(account|profile)\b/, "Open my account", "account.html"],
     [/\bsacco\b/, "Open SACCO Hub", "sacco.html"],
+    [/\byour farm\b|\bsmart ?assist\b|shamba langu/, "Open Your Farm", "smart-assist.html"],
     [/\bgroup buys?\b/, "Open Group Buys", "group-buys.html"],
     [/\bhelp\b/, "Open Help", "help.html"],
     [/\bmarket(place)?\b|soko/, "Open Marketplace", "index.html#marketplace"]
@@ -56,7 +57,13 @@
     const page = OPEN.test(text) && PAGES.find(([pattern]) => pattern.test(text));
     if (!listings && !account && !orders && !page) return null;
 
-    if (page && !orders && !account && !listings) return answer("Here you go.", link(page[1], page[2]));
+    if (page && !orders && !account && !listings) {
+      // Check the account before offering a page it cannot use.
+      const who = await whoAmI();
+      const sorry = who && window.MBRole?.blocked(page[2], who.role);
+      if (sorry) return answer(sorry, link("Open Marketplace", "index.html#marketplace"));
+      return answer("Here you go.", link(page[1], page[2]));
+    }
     const me = await whoAmI();
     if (!me) return answer("Please sign in first, so I can see your account.", link("Sign in", "login.html"));
     if (account) return answer(`You have a **${ROLES[me.role] || me.role}** account.`, link("Open my account", "account.html"));
@@ -90,7 +97,7 @@
       // Other questions go to the AI, with a note about who is asking.
       const me = await whoAmI();
       if (me) {
-        const note = `[Site note: this user has a ${ROLES[me.role] || me.role} account.${me.role === "buyer" ? " Buyers cannot create listings and have no My Listings page." : ""}]\n`;
+        const note = `[Site note: this user has a ${ROLES[me.role] || me.role} account.${me.role === "buyer" ? " Buyers cannot create listings and cannot use My Listings, SACCO Hub or Your Farm. If asked to open one, say sorry, it is not available for a Buyer account." : ""}]\n`;
         options = { ...options, body: { ...options.body, messages: [...messages.slice(0, -1), { ...last, text: note + last.text }] } };
       }
     } catch (error) {

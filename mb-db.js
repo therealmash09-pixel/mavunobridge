@@ -59,4 +59,4 @@
     }
   });
 })();
-document.head.append(Object.assign(document.createElement("script"), { src: "mavuno-helper.js?v=1" }));
+document.head.append(Object.assign(document.createElement("script"), { src: "mavuno-helper.js?v=2" }));
