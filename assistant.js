@@ -4,7 +4,7 @@
   window.__mavunoAssistant = true;
 
   const FN = "mavuno-assistant";
-  const HIST = "mavunobridge_assistant_history_v1";
+  const Chats = window.MBChats;
   const SAVED = "mavunobridge_assistant_saved_v1";
   const PENDING_CHAT = "mavunobridge_pending_chat_v1";
   const DRAFT = "mavunobridge_assistant_draft_v1";
@@ -29,7 +29,12 @@
 
   const cards = new Map();
   const selected = new Set();
-  let messages = load(HIST, []);
+  let messages = [];
+  let chatId = Chats.newId();
+  let gen = 0;          // goes up when a reply is stopped or the chat changes, so late answers are ignored
+  let picking = false;  // the photo chooser hides the page; that must not lock the chats
+  let ready = Promise.resolve();
+  let listening = null;
   let busy = false;
   let image = null;
   let el = {};
@@ -109,9 +114,74 @@
     .ma-fab span{display:none}.ma-fab{padding:13px}
     .ma-head{padding-top:calc(14px + env(safe-area-inset-top,0px))}
     .ma-form{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
-  }`;
+  }
+  .ma-head{gap:6px;padding-left:10px;padding-right:10px}
+  .ma-head .ma-grow{min-width:0;padding-left:4px}
+  .ma-head small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ma-ibtn{display:grid;place-items:center;flex:0 0 auto;width:36px;height:36px;padding:0}
+  .ma-panel svg.ma-i{width:18px;height:18px;flex:0 0 auto}
+  .ma-bot .ma-bubble{max-width:100%}
+  .ma-tools{display:flex;gap:2px;margin-top:-4px}
+  .ma-tool{display:grid;place-items:center;width:32px;height:30px;border:0;border-radius:8px;background:transparent;color:#6b7757;cursor:pointer}
+  .ma-tool:hover,.ma-tool.on{background:#e8eed9;color:#3f4d1f}
+  .ma-tool .ma-i{width:15px!important;height:15px!important}
+  .ma-msg:not(.ma-last) [data-act="again"]{display:none}
+  .ma-form{gap:6px}
+  .ma-form textarea{min-width:0;border-radius:20px}
+  .ma-send,.ma-attach{display:grid;place-items:center;flex:0 0 auto;border-radius:50%;padding:0}
+  .ma-mic.on{background:#a11d1d;color:#fff}
+  .ma-large .ma-bubble{font-size:1.05rem}.ma-large textarea{font-size:1rem}
+  .ma-hero{margin:auto 0;text-align:center;padding:18px 6px}
+  .ma-hero .ma-mark{width:54px;height:54px;margin:0 auto 10px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(135deg,#6b7f2f,#3f4d1f);color:#fff}
+  .ma-hero .ma-mark svg{width:30px;height:30px}
+  .ma-hero h3{margin:0 0 6px;font-size:1.15rem;color:inherit}
+  .ma-hero p{margin:0 auto;max-width:300px;font-size:.84rem;line-height:1.5;opacity:.75}
+  .ma-layer{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;background:#f7f9f1;color:#26331a}
+  .ma-layer[hidden]{display:none}
+  .ma-top{display:flex;align-items:center;gap:8px;padding:calc(12px + env(safe-area-inset-top,0px)) 12px 10px;border-bottom:1px solid #dfe5cf}
+  .ma-top h3{flex:1;margin:0;font-size:1rem;color:inherit}
+  .ma-scroll{flex:1;overflow-y:auto;padding:10px 12px calc(16px + env(safe-area-inset-bottom,0px))}
+  .ma-field{width:100%;box-sizing:border-box;min-height:42px;padding:9px 12px;border:1px solid #d5dfc0;border-radius:12px;font:inherit;font-size:1rem;background:#fff;color:inherit}
+  .ma-row{display:flex;align-items:center;gap:2px;margin-bottom:6px;border:1px solid #e1e8d2;border-radius:14px;background:#fff}
+  .ma-row.cur{border-color:#6b7f2f}
+  .ma-open{display:flex;align-items:center;gap:8px;flex:1;min-width:0;min-height:52px;padding:8px 10px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+  .ma-open b{display:block;font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ma-open small{display:block;font-size:.7rem;opacity:.65}
+  .ma-open span{min-width:0}
+  .ma-menu{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 10px}
+  .ma-set{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;border-bottom:1px solid #e1e8d2;font-size:.86rem;cursor:pointer}
+  .ma-set input{width:22px;height:22px;accent-color:#556b2f;flex:0 0 auto}
+  .ma-layer h4{margin:18px 0 6px;font-size:.76rem;text-transform:uppercase;letter-spacing:.05em;opacity:.65}
+  .ma-wide{display:block;width:100%;margin-bottom:7px;text-align:left}
+  .ma-danger{color:#a11d1d}
+  .ma-ask{margin:auto;width:min(320px,calc(100% - 32px));text-align:center}
+  .ma-ask .ma-field{margin:10px 0 4px;text-align:center}
+  .ma-ask .ma-btn{margin-top:8px;min-width:110px}
+  .ma-say{position:absolute;left:50%;bottom:90px;z-index:9;transform:translateX(-50%);max-width:86%;padding:8px 14px;border-radius:999px;background:#26331a;color:#fff;font-size:.78rem;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
+  .ma-say.show{opacity:1}
+  html[data-theme="dark"] .ma-layer{background:#0e1510;color:#e6eee3}
+  html[data-theme="dark"] .ma-top,html[data-theme="dark"] .ma-set{border-color:#2b4733}
+  html[data-theme="dark"] .ma-row,html[data-theme="dark"] .ma-field{background:#1a261e;border-color:#2b4733;color:#e6eee3}
+  html[data-theme="dark"] body .ma-layer input.ma-field{background:#1a261e!important;color:#e6eee3}
+  html[data-theme="dark"] .ma-row.cur{border-color:#6fb27c}
+  html[data-theme="dark"] .ma-tool{color:#9bb09a}
+  html[data-theme="dark"] .ma-tool:hover,html[data-theme="dark"] .ma-tool.on{background:#1f2f24;color:#bfe0b5}
+  html[data-theme="dark"] .ma-danger{color:#ff9a90}
+  html body .ma-user .ma-bubble{background:#556b2f!important;border-color:#556b2f;color:#fff}
+  html[data-theme="dark"] body .ma-user .ma-bubble{background:#3f7a4a!important;border-color:#3f7a4a}
+`;
 
   const LEAF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19C5 10 10 5 20 4c0 10-5 15-14 15"/><path d="M5 19c3-5 6-8 10-10"/></svg>';
+
+  const ICON = (() => { const s = d => `<svg class="ma-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`; return {
+    menu: s('<path d="M4 7h16M4 12h16M4 17h10"/>'), plus: s('<path d="M12 5v14M5 12h14"/>'), close: s('<path d="M6 6l12 12M18 6L6 18"/>'),
+    gear: s('<path d="M4 8h10M18 8h2M4 16h2M10 16h10"/><circle cx="16" cy="8" r="2"/><circle cx="8" cy="16" r="2"/>'),
+    send: s('<path d="M12 19V5M6 11l6-6 6 6"/>'), stop: s('<rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/>'),
+    mic: s('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'),
+    copy: s('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/>'), speak: s('<path d="M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 0 1 0 6"/>'),
+    again: s('<path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4"/>'), edit: s('<path d="M4 20l1-4L16 5l3 3L8 19z"/>'),
+    lock: s('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'), pin: s('<path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7"/>'),
+    chat: s('<path d="M5 5h14v11H10l-5 4z"/>'), more: s('<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>') }; })();
 
   /* ---------- tiny markdown ---------- */
   function md(t) {
@@ -213,7 +283,7 @@
     if (m.text) {
       const b = document.createElement("div");
       b.className = "ma-bubble";
-      b.innerHTML = m.role === "user" ? `<p>${esc(m.text)}</p>` : md(m.text) + '<button class="ma-copy" data-act="copy">Copy</button>';
+      b.innerHTML = m.role === "user" ? `<p>${esc(m.text)}</p>` : md(m.text);
       wrap.appendChild(b);
     }
     const u = m.ui || {};
@@ -227,12 +297,18 @@
     if (u.draft) html += draftHtml(u.draft);
     if (m.retry) html += '<button class="ma-btn pri" data-act="retry">Try again</button>';
     if (html) { const d = document.createElement("div"); d.style.cssText = "display:flex;flex-direction:column;gap:8px;width:100%"; d.innerHTML = html; wrap.appendChild(d); }
+    if (m.text && !m.retry) {
+      const bar = document.createElement("div");
+      bar.className = "ma-tools";
+      bar.innerHTML = m.role === "user"
+        ? tool("edit", "Edit", ICON.edit)
+        : tool("copy", "Copy", ICON.copy) + (window.speechSynthesis ? tool("speak", "Read aloud", ICON.speak) : "") + tool("again", "Try again", ICON.again);
+      wrap.appendChild(bar);
+    }
     return wrap;
   }
 
-  function persist() {
-    save(HIST, messages.filter(m => !m.kind && !m.retry).slice(-30).map(m => ({ role: m.role, text: m.text, ui: m.ui && { ...m.ui, order: undefined } })));
-  }
+  function persist() { Chats.saveChat(chatId, messages).then(showTitle); }
 
   function addMsg(m) {
     messages.push(m);
@@ -240,6 +316,7 @@
     el.msgs.appendChild(nodeFor(m));
     el.msgs.scrollTop = el.msgs.scrollHeight;
     el.chips.style.display = "none";
+    markLast();
     persist();
   }
 
@@ -270,6 +347,7 @@
 
   /* ---------- AI call ---------- */
   async function send(text) {
+    await ready;
     text = (text || "").trim();
     if ((!text && !image) || busy) return;
     const img = image;
@@ -291,9 +369,10 @@
   }
 
   async function ask(img) {
-    busy = true; el.send.disabled = true;
+    const mine = ++gen;
+    setBusy(true);
     const typing = document.createElement("div");
-    typing.className = "ma-msg ma-bot";
+    typing.className = "ma-msg ma-bot ma-wait";
     typing.innerHTML = '<div class="ma-typing"><i></i><i></i><i></i></div>';
     el.msgs.appendChild(typing); el.msgs.scrollTop = el.msgs.scrollHeight;
     const history = messages.filter(m => (m.role === "user" || m.role === "bot") && m.text && !m.retry)
@@ -304,13 +383,15 @@
       const { data, error } = await client.functions.invoke(FN, { body: { messages: history, image: img } });
       if (error) throw error;
       if (data && data.error) throw new Error(data.error);
+      if (mine !== gen) return;
       typing.remove();
       addMsg({ role: "bot", text: window.MBGuard ? window.MBGuard.incoming(data.reply || "…") : (data.reply || "…"), ui: data.ui || {} });
     } catch (e) {
       console.error("Mavuno assistant:", e);
+      if (mine !== gen) return;
       typing.remove();
       addMsg({ role: "bot", text: "I couldn't reach the assistant just now. Check your connection and try again.", retry: true });
-    } finally { busy = false; el.send.disabled = false; }
+    } finally { if (mine === gen) setBusy(false); }
   }
 
   /* ---------- actions ---------- */
@@ -421,8 +502,8 @@
   }
 
   /* ---------- UI helpers ---------- */
-  function toast(t) { const n = $("#toast"); if (n) { n.textContent = t; n.classList.add("show"); setTimeout(() => n.classList.remove("show"), 2600); } }
-  function setPanel(open) { el.panel.classList.toggle("open", open); if (open) setTimeout(() => el.input.focus(), 50); }
+  function toast(t) { if (el.panel?.classList.contains("open")) return say(t); const n = $("#toast"); if (n) { n.textContent = t; n.classList.add("show"); setTimeout(() => n.classList.remove("show"), 2600); } }
+  function setPanel(open) { el.panel.classList.toggle("open", open); if (open) setTimeout(() => el.input.focus(), 50); else { hush(); closeLayer(); if (Chats.prefs().autoLock) lockAway(); } }
   function autosize() { el.input.style.height = "auto"; el.input.style.height = Math.min(110, el.input.scrollHeight) + "px"; }
   function clearImage() { image = null; el.preview.classList.remove("show"); el.file.value = ""; }
 
@@ -443,16 +524,271 @@
     });
   }
 
-  function clearChat() {
-    messages = []; selected.clear(); updateCmpBar(); save(HIST, []);
-    el.msgs.innerHTML = ""; welcome(); el.chips.style.display = "flex";
-  }
+  /* ---------- the chat on screen ---------- */
+  const tool = (act, label, icon) => `<button type="button" class="ma-tool" data-act="${act}" title="${label}" aria-label="${label}">${icon}</button>`;
 
+  function say(t) {
+    el.say.textContent = t; el.say.classList.add("show");
+    clearTimeout(say.timer); say.timer = setTimeout(() => el.say.classList.remove("show"), 2400);
+  }
   function welcome() {
     const w = document.createElement("div");
-    w.className = "ma-msg ma-bot";
-    w.innerHTML = '<div class="ma-bubble"><p><strong>Karibu! I\'m Mavuno.</strong></p><p>Tell me what you need in your own words (English, Kiswahili or Sheng) and I\'ll search real MavunoBridge listings. I can also help you sell, check prices and answer farming questions.</p></div>';
+    w.className = "ma-hero";
+    w.innerHTML = `<div class="ma-mark">${LEAF}</div><h3>Karibu! I'm Mavuno.</h3><p>Ask me in English, Kiswahili or Sheng. I search real MavunoBridge listings, help you sell, check prices and answer farming questions.</p>`;
     el.msgs.appendChild(w);
+  }
+  function markLast() {
+    el.msgs.querySelector(".ma-hero")?.remove();
+    el.msgs.querySelectorAll(".ma-last").forEach(n => n.classList.remove("ma-last"));
+    const last = el.msgs.lastElementChild;
+    if (last && last.classList.contains("ma-bot")) last.classList.add("ma-last");
+  }
+  function showTitle() {
+    const c = Chats.list().find(x => x.id === chatId);
+    el.title.textContent = c ? (c.locked ? "Locked: " + c.title : c.title) : "New chat";
+  }
+  function render() {
+    el.msgs.innerHTML = "";
+    if (messages.length) {
+      messages.forEach(m => { if (m.ui) { register(m.ui.listings); register(m.ui.compare); } el.msgs.appendChild(nodeFor(m)); });
+      markLast();
+    } else welcome();
+    el.chips.style.display = !messages.length && Chats.prefs().suggestions ? "flex" : "none";
+    el.msgs.scrollTop = el.msgs.scrollHeight;
+    showTitle();
+  }
+  function setBusy(on) {
+    busy = on;
+    el.send.innerHTML = on ? ICON.stop : ICON.send;
+    el.send.setAttribute("aria-label", on ? "Stop" : "Send");
+  }
+  function stop() {
+    if (!busy) return;
+    gen++; setBusy(false);
+    el.msgs.querySelector(".ma-wait")?.remove();
+  }
+  function show(id, list) {
+    stop(); hush(); selected.clear(); updateCmpBar(); clearImage();
+    chatId = id; messages = list; el.input.value = ""; autosize();
+    render();
+  }
+  function newChat() { closeLayer(); show(Chats.newId(), []); }
+  // Forget the PIN key, and take a locked chat off the screen.
+  function lockAway() {
+    if (!Chats.unlocked()) return;
+    const wasLocked = Chats.isLocked(chatId);
+    Chats.lockNow();
+    closeLayer();
+    if (wasLocked) { el.modal.classList.remove("open"); show(Chats.newId(), []); }
+  }
+  async function loadOwner() {
+    const client = getDb();
+    let id = null;
+    try { id = (await client.auth.getSession()).data.session?.user.id || null; } catch { /* signed out */ }
+    const open = who => {
+      Chats.setOwner(who);
+      const latest = Chats.list().find(c => c.readable);
+      if (latest) show(latest.id, Chats.messagesOf(latest.id)); else show(Chats.newId(), []);
+    };
+    let current = id;
+    open(id);
+    // another account signs in or out on this phone: show only that account's chats
+    client?.auth.onAuthStateChange?.((_e, session) => {
+      const next = session?.user?.id || null;
+      if (next !== current) { current = next; closeLayer(); open(next); }
+    });
+  }
+  function again() {
+    if (busy) return;
+    let i = messages.length - 1;
+    while (i >= 0 && messages[i].role !== "user") i--;
+    if (i < 0) return;
+    messages = messages.slice(0, i + 1);
+    render(); ask(null);
+  }
+
+  /* ---------- voice ---------- */
+  const voiceLang = () => { try { return (localStorage.getItem("mavunobridge_language_v2") || "").includes("en") ? "en-KE" : "sw-KE"; } catch { return "en-KE"; } };
+  function hush() { window.speechSynthesis?.cancel(); el.msgs?.querySelectorAll('[data-act="speak"].on').forEach(b => b.classList.remove("on")); }
+  function speak(text, button) {
+    const stopOnly = button.classList.contains("on");
+    hush();
+    if (stopOnly) return;
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = voiceLang();
+    u.onend = u.onerror = () => button.classList.remove("on");
+    button.classList.add("on");
+    speechSynthesis.speak(u);
+  }
+  function listen() {
+    if (listening) { listening.stop(); return; }
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const rec = new SR();
+    rec.lang = voiceLang();
+    rec.onresult = e => { el.input.value = (el.input.value + " " + e.results[0][0].transcript).trim(); autosize(); };
+    rec.onerror = e => say(e.error === "not-allowed" ? "Allow the microphone to speak" : "I did not catch that");
+    rec.onend = () => { listening = null; el.mic.classList.remove("on"); };
+    try { rec.start(); listening = rec; el.mic.classList.add("on"); say("Listening..."); } catch { say("Could not use the microphone"); }
+  }
+
+  /* ---------- history, settings and PIN screens ---------- */
+  function closeLayer() {
+    if (!el.layer || el.layer.hidden) return;
+    el.layer.hidden = true; el.layer.innerHTML = "";
+    if (el.layer.cancel) { const c = el.layer.cancel; el.layer.cancel = null; c(); }
+  }
+  function layer(html) { closeLayer(); el.layer.innerHTML = html; el.layer.hidden = false; return el.layer; }
+  const top = title => `<div class="ma-top"><h3>${title}</h3><button type="button" class="ma-btn" data-x="back">Done</button></div>`;
+  const button = (x, label, extra = "") => `<button type="button" class="ma-btn ma-wide ${extra}" data-x="${x}">${label}</button>`;
+
+  // A small question screen: resolves with the typed text, "yes", or null if cancelled.
+  function question({ title, text = "", input = null, ok = "OK", danger = false }) {
+    return new Promise(done => {
+      const field = input ? `<input class="ma-field" ${input} aria-label="${esc(title)}">` : "";
+      const box = layer(`<form class="ma-ask"><h3>${esc(title)}</h3><p class="ma-note">${esc(text)}</p>${field}
+        <button type="button" class="ma-btn" data-x="no">Cancel</button> <button class="ma-btn pri">${esc(ok)}</button></form>`);
+      let finished = false;
+      const end = v => { if (finished) return; finished = true; box.cancel = null; closeLayer(); done(v); };
+      box.cancel = () => end(null);
+      box.querySelector("[data-x=no]").onclick = () => end(null);
+      box.querySelector("form").onsubmit = e => { e.preventDefault(); end(input ? box.querySelector("input").value : "yes"); };
+      (box.querySelector("input") || box.querySelector(".pri")).focus();
+    });
+  }
+  const PIN_INPUT = 'type="password" inputmode="numeric" pattern="[0-9]{4,8}" minlength="4" maxlength="8" required autocomplete="off"';
+  async function newPin() {
+    const a = await question({ title: "Choose a PIN", text: "4 to 8 numbers. Do not use your M-Pesa PIN. If you forget it, locked chats cannot be recovered.", input: PIN_INPUT, ok: "Next" });
+    if (a === null) return null;
+    const b = await question({ title: "Type the PIN again", input: PIN_INPUT, ok: "Save PIN" });
+    if (b === null) return null;
+    if (a !== b) { say("The PINs did not match"); return null; }
+    return a;
+  }
+  // Make sure the PIN has been set and typed, before anything to do with locked chats.
+  async function needPin() {
+    if (!window.crypto?.subtle) { say("This browser cannot lock chats"); return false; }
+    if (Chats.unlocked()) return true;
+    if (!Chats.hasPin()) {
+      const p = await newPin();
+      if (p === null) return false;
+      await Chats.createPin(p);
+      return true;
+    }
+    const p = await question({ title: "Enter your chat PIN", input: PIN_INPUT, ok: "Unlock" });
+    if (p === null) return false;
+    const r = await Chats.unlock(p);
+    if (!r.ok) say(r.why);
+    return r.ok;
+  }
+
+  function showHistory() {
+    hush();
+    const box = layer(top("Your chats") + `<div class="ma-scroll">
+      <input class="ma-field" type="search" placeholder="Search chats" aria-label="Search chats">
+      <div style="margin:8px 0">${button("new", "Start a new chat", "pri")}</div>
+      <div data-list></div>
+      <div class="ma-note">Chats are saved on this device only, separately for each account.</div></div>`);
+    let chosen = null;
+    const draw = () => {
+      const rows = Chats.list(box.querySelector("input").value);
+      box.querySelector("[data-list]").innerHTML = rows.map(c => `<div class="ma-row ${c.id === chatId ? "cur" : ""}">
+        <button type="button" class="ma-open" data-x="open" data-id="${c.id}">${c.locked ? ICON.lock : c.pinned ? ICON.pin : ICON.chat}<span><b>${esc(c.title)}</b><small>${ago(Math.floor((Date.now() - c.updated) / 86400000))}${c.pinned ? " · pinned" : ""}${c.locked ? " · locked" : ""}</small></span></button>
+        <button type="button" class="ma-tool" data-x="more" data-id="${c.id}" aria-label="Chat options">${ICON.more}</button></div>
+        ${chosen === c.id ? `<div class="ma-menu">
+          <button type="button" class="ma-btn" data-x="pin">${c.pinned ? "Unpin" : "Pin"}</button>
+          <button type="button" class="ma-btn" data-x="rename">Rename</button>
+          <button type="button" class="ma-btn" data-x="lock">${c.locked ? "Remove lock" : "Lock"}</button>
+          <button type="button" class="ma-btn ma-danger" data-x="delete">Delete</button></div>` : ""}`).join("")
+        || '<div class="ma-note">No chats found.</div>';
+    };
+    draw();
+    box.querySelector("input").oninput = draw;
+    box.onclick = async e => {
+      const b = e.target.closest("[data-x]"); if (!b) return;
+      const x = b.dataset.x, id = b.dataset.id || chosen;
+      if (x === "back") return closeLayer();
+      if (x === "new") return newChat();
+      if (x === "more") { chosen = chosen === id ? null : id; return draw(); }
+      if (x === "pin") { await Chats.pin(id); return draw(); }
+      const locked = Chats.isLocked(id);
+      if (locked && !(await needPin())) return showHistory();
+      if (x === "open") { closeLayer(); return show(id, Chats.messagesOf(id) || []); }
+      if (x === "rename") {
+        const t = await question({ title: "Rename chat", input: 'type="text" maxlength="60" required', ok: "Save" });
+        if (t !== null) await Chats.rename(id, t);
+      } else if (x === "lock") {
+        if (locked) { await Chats.removeLock(id); say("Lock removed"); }
+        else if (await needPin()) { await Chats.lock(id); say("Chat locked"); }
+      } else if (x === "delete") {
+        if (await question({ title: "Delete this chat?", text: "This cannot be undone.", ok: "Delete" })) {
+          await Chats.remove(id);
+          if (id === chatId) show(Chats.newId(), []);
+        }
+      }
+      showTitle(); showHistory();
+    };
+  }
+
+  function applyPrefs() { el.panel.classList.toggle("ma-large", Chats.prefs().largeText); }
+
+  function showSettings() {
+    hush();
+    const p = Chats.prefs();
+    const row = (name, label) => `<label class="ma-set"><span>${label}</span><input type="checkbox" data-pref="${name}" ${p[name] ? "checked" : ""}></label>`;
+    const box = layer(top("Settings") + `<div class="ma-scroll">
+      <h4>Chatting</h4>${row("enterSends", "Enter key sends the message")}${row("largeText", "Bigger text")}${row("suggestions", "Show suggested questions")}
+      <h4>Privacy</h4>${row("saveHistory", "Save my chat history")}${row("autoLock", "Lock chats when I close or leave")}
+      <h4>Chat lock</h4>
+      ${button("lockthis", Chats.isLocked(chatId) ? "Remove lock from this chat" : "Lock this chat")}
+      ${Chats.hasPin() ? button("pin", "Change PIN") + button("forgot", "I forgot my PIN", "ma-danger") : ""}
+      <h4>Your data</h4>${button("export", "Download this chat")}${button("clear", "Delete all chats", "ma-danger")}
+      <div class="ma-note">Locking keeps other people using your phone out of a chat. Your questions are still sent to the AI service so it can reply.</div></div>`);
+    box.onchange = e => {
+      const name = e.target.dataset.pref; if (!name) return;
+      Chats.setPref(name, e.target.checked); applyPrefs();
+      if (name === "suggestions") el.chips.style.display = !messages.length && e.target.checked ? "flex" : "none";
+      if (name === "saveHistory" && e.target.checked) persist();
+    };
+    box.onclick = async e => {
+      const b = e.target.closest("[data-x]"); if (!b) return;
+      const x = b.dataset.x;
+      if (x === "back") { box.onchange = null; return closeLayer(); }
+      if (x === "export") {
+        if (!messages.length) return say("This chat is empty");
+        const text = messages.filter(m => m.text).map(m => (m.role === "user" ? "You: " : "Mavuno: ") + m.text).join("\n\n");
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
+        a.download = "mavuno-chat.txt"; a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        return;
+      }
+      if (x === "lockthis") {
+        if (!Chats.exists(chatId)) return say("Send a message first, with chat history on");
+        const locked = Chats.isLocked(chatId);
+        if (await needPin()) {
+          if (locked) await Chats.removeLock(chatId); else await Chats.lock(chatId);
+          say(locked ? "Lock removed" : "Chat locked"); showTitle();
+        }
+      } else if (x === "pin") {
+        Chats.lockNow();
+        if (await needPin()) {
+          const n = await newPin();
+          if (n !== null) { await Chats.changePin(n); say("PIN changed"); }
+        }
+      } else if (x === "forgot") {
+        if (await question({ title: "Reset the PIN?", text: "All locked chats will be deleted. This cannot be undone.", ok: "Delete and reset" })) {
+          const gone = Chats.isLocked(chatId);
+          await Chats.forgetPin();
+          if (gone) show(Chats.newId(), []);
+          say("PIN removed");
+        }
+      } else if (x === "clear") {
+        if (await question({ title: "Delete all chats?", text: "Every chat on this account, locked ones too, and your PIN. This cannot be undone.", ok: "Delete all" })) {
+          await Chats.clearAll(); show(Chats.newId(), []); say("All chats deleted");
+        }
+      }
+      showSettings();
+    };
   }
 
   /* ---------- build ---------- */
@@ -466,9 +802,12 @@
     const panel = document.createElement("section");
     panel.className = "ma-panel"; panel.setAttribute("role", "dialog"); panel.setAttribute("aria-label", "Mavuno assistant");
     panel.innerHTML = `
-      <header class="ma-head"><div class="ma-logo">${LEAF}</div><div class="ma-grow"><h2>Mavuno</h2><small>Marketplace + farm assistant</small></div>
-        <button class="ma-ibtn" data-act="clear" title="Clear conversation" aria-label="Clear conversation"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg></button>
-        <button class="ma-ibtn" data-act="close" title="Close" aria-label="Close">✕</button></header>
+      <header class="ma-head">
+        <button type="button" class="ma-ibtn" data-act="history" title="Chat history" aria-label="Chat history">${ICON.menu}</button>
+        <div class="ma-grow"><h2>Mavuno</h2><small id="maTitle">New chat</small></div>
+        <button type="button" class="ma-ibtn" data-act="new" title="New chat" aria-label="New chat">${ICON.plus}</button>
+        <button type="button" class="ma-ibtn" data-act="settings" title="Settings" aria-label="Assistant settings">${ICON.gear}</button>
+        <button type="button" class="ma-ibtn" data-act="close" title="Close" aria-label="Close">${ICON.close}</button></header>
       <div class="ma-msgs" id="maMsgs" aria-live="polite"></div>
       <div class="ma-chips" id="maChips"></div>
       <div class="ma-cmpbar" id="maCmp"><span id="maCmpText"></span><span><button class="ma-btn pri" data-act="cmp-go">Compare</button> <button class="ma-btn" data-act="cmp-clear">Clear</button></span></div>
@@ -476,10 +815,13 @@
       <form class="ma-form" id="maForm">
         <button type="button" class="ma-attach" data-act="attach" title="Attach a crop photo" aria-label="Attach photo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.2h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg></button>
         <input type="file" accept="image/*" id="maFile" hidden>
-        <textarea id="maInput" rows="1" placeholder="Ask in English, Kiswahili or Sheng..." aria-label="Message"></textarea>
-        <button class="ma-send" id="maSend" type="submit" aria-label="Send">➤</button>
+        <textarea id="maInput" rows="1" data-mb-voice="1" placeholder="Message Mavuno..." aria-label="Message"></textarea>
+        <button type="button" class="ma-attach ma-mic" id="maMic" data-act="mic" title="Speak" aria-label="Speak your message" hidden>${ICON.mic}</button>
+        <button class="ma-send" id="maSend" type="submit" aria-label="Send">${ICON.send}</button>
       </form>
-      <div class="ma-foot">AI can make mistakes. Check listing details with the seller and confirm farm advice with an extension officer. Never share passwords, PINs, OTP codes or card numbers here.</div>`;
+      <div class="ma-foot">AI can make mistakes. Check listing details with the seller and confirm farm advice with an extension officer. Never share passwords, PINs, OTP codes or card numbers here.</div>
+      <div class="ma-layer" id="maLayer" hidden></div>
+      <div class="ma-say" id="maSay" role="status"></div>`;
 
     const modal = document.createElement("div");
     modal.className = "ma-modal"; modal.innerHTML = '<div class="ma-dlg" id="maDlg"></div>';
@@ -487,7 +829,8 @@
     document.body.append(fab, panel, modal);
     el = {
       fab, panel, modal, dlg: $("#maDlg"), msgs: $("#maMsgs"), chips: $("#maChips"), input: $("#maInput"), send: $("#maSend"),
-      form: $("#maForm"), file: $("#maFile"), preview: $("#maPreview"), cmp: $("#maCmp"), cmpText: $("#maCmpText")
+      form: $("#maForm"), file: $("#maFile"), preview: $("#maPreview"), cmp: $("#maCmp"), cmpText: $("#maCmpText"),
+      layer: $("#maLayer"), say: $("#maSay"), title: $("#maTitle"), mic: $("#maMic")
     };
 
     ["Find Hass avocados in Kiambu", "Tafuta vitunguu Nakuru", "Is the tomato price fair in Nakuru?", "Help me create a maize listing", "My tomato leaves have brown spots"]
@@ -495,15 +838,16 @@
 
     fab.addEventListener("click", () => setPanel(!el.panel.classList.contains("open")));
     el.input.addEventListener("input", autosize);
-    el.input.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(el.input.value); } });
-    el.form.addEventListener("submit", e => { e.preventDefault(); send(el.input.value); });
+    el.input.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && Chats.prefs().enterSends) { e.preventDefault(); send(el.input.value); } });
+    el.form.addEventListener("submit", e => { e.preventDefault(); if (busy) stop(); else send(el.input.value); });
     el.chips.addEventListener("click", e => { const b = e.target.closest("[data-q]"); if (b) send(b.dataset.q); });
     el.file.addEventListener("change", async () => {
+      picking = false;
       const f = el.file.files[0]; if (!f) return;
       try { image = await resizeToBase64(f); el.preview.querySelector("img").src = image.preview; el.preview.classList.add("show"); }
       catch (err) { toast(err.message); clearImage(); }
     });
-    document.addEventListener("keydown", e => { if (e.key === "Escape") { el.modal.classList.remove("open"); } });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") { el.modal.classList.remove("open"); closeLayer(); } });
     el.modal.addEventListener("click", e => { if (e.target === el.modal) el.modal.classList.remove("open"); });
 
     // One click handler for everything inside the panel and popup.
@@ -511,8 +855,7 @@
       const t = e.target.closest("[data-act]"); if (!t) return;
       const act = t.dataset.act, id = t.dataset.id;
       if (act === "close") setPanel(false);
-      else if (act === "clear") clearChat();
-      else if (act === "attach") el.file.click();
+      else if (act === "attach") { picking = true; el.file.click(); }
       else if (act === "img-remove") clearImage();
       else if (act === "view") { const c = cards.get(id); if (c) openDetail(c); }
       else if (act === "modal-close") el.modal.classList.remove("open");
@@ -530,7 +873,14 @@
       else if (act === "cmp-clear") { selected.clear(); updateCmpBar(); el.msgs.querySelectorAll('[data-act="cmp"]').forEach(b => { b.classList.remove("on"); b.textContent = "Compare"; }); }
       else if (act === "draft-open") { try { openDraft(JSON.parse(t.closest("[data-draft]").dataset.draft)); } catch { /* ignore */ } }
       else if (act === "retry") { t.closest(".ma-msg").remove(); messages = messages.filter(m => !m.retry); ask(null); }
-      else if (act === "copy") { const txt = t.closest(".ma-bubble").innerText.replace(/Copy$/, "").trim(); navigator.clipboard?.writeText(txt).then(() => { t.textContent = "Copied"; setTimeout(() => (t.textContent = "Copy"), 1200); }); }
+      else if (act === "again") again();
+      else if (act === "edit") { el.input.value = t.closest(".ma-msg").querySelector(".ma-bubble").innerText.replace(/ \(photo\)$/, ""); autosize(); el.input.focus(); }
+      else if (act === "speak") speak(t.closest(".ma-msg").querySelector(".ma-bubble").innerText, t);
+      else if (act === "mic") listen();
+      else if (act === "new") newChat();
+      else if (act === "history") showHistory();
+      else if (act === "settings") showSettings();
+      else if (act === "copy") { const txt = t.closest(".ma-msg").querySelector(".ma-bubble").innerText.trim(); navigator.clipboard?.writeText(txt).then(() => say("Copied"), () => say("Could not copy")); }
     };
     panel.addEventListener("click", onClick);
     modal.addEventListener("click", onClick);
@@ -541,9 +891,13 @@
     panel.addEventListener("input", onInput);
     modal.addEventListener("input", onInput);
 
-    // Restore history.
-    if (!messages.length) welcome();
-    else { el.chips.style.display = "none"; messages.forEach(m => { if (m.ui) { register(m.ui.listings); register(m.ui.compare); } el.msgs.appendChild(nodeFor(m)); }); el.msgs.scrollTop = el.msgs.scrollHeight; }
+    if (window.SpeechRecognition || window.webkitSpeechRecognition) el.mic.hidden = false;
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden" && !picking && Chats.prefs().autoLock) lockAway();
+    });
+    applyPrefs();
+    render();
+    ready = loadOwner();
   }
 
   /* ---------- deep links & draft hand-off ---------- */
