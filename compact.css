@@ -385,11 +385,18 @@ html[data-theme="dark"] body .od-card .od-review { background: #101a13; border-c
    5. THREE CARDS ACROSS on every screen (the rest wrap down)
    ========================================================== */
 @media (max-width: 1023px) {
-  html body :is(.category-grid, .feature-strip, section.mb-innovation-hub .mb-innovation-grid, .mt-grid, .sc-grid, .sa-crop-library-grid, .sa-reference-grid, .sacco-grid, .dash-grid, .sc-stats, .ml-list, .mbs-sk) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(5px, 1.8vw, 14px); align-items: stretch; }
-  html body :is(.category-grid, .feature-strip, .mb-innovation-grid, .mt-grid, .sc-grid, .sa-crop-library-grid, .sa-reference-grid, .sacco-grid, .dash-grid, .sc-stats, .ml-list) > * { min-width: 0; margin-inline: 0; overflow-wrap: break-word; }
+  html body :is(.feature-strip, section.mb-innovation-hub .mb-innovation-grid, .mt-grid, .sc-grid, .sa-crop-library-grid, .sa-reference-grid, .sacco-grid, .dash-grid, .sc-stats) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(5px, 1.8vw, 14px); align-items: stretch; }
+  html body :is(.feature-strip, .mb-innovation-grid, .mt-grid, .sc-grid, .sa-crop-library-grid, .sa-reference-grid, .sacco-grid, .dash-grid, .sc-stats, .ml-list) > * { min-width: 0; margin-inline: 0; overflow-wrap: break-word; }
   html body :is(.category-loading, .mt-empty, .ml-list > p, .sc-grid > p) { grid-column: 1 / -1; }
   html body .sc-stats > :last-child:nth-child(odd) { grid-column: auto; }
 }
+
+/* My Listings: tablets three across; phones fit as many 150px+ cards as there is room for (this page has wider side margins) */
+@media (min-width: 600px) and (max-width: 1023px) { html body .ml-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(5px, 1.8vw, 14px); align-items: stretch; } }
+@media (max-width: 599px) { html body .ml-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; align-items: stretch; } }
+
+/* tablets: spacing of the category pictures */
+@media (min-width: 600px) and (max-width: 1023px) { html body .fx-cats .category-grid { gap: clamp(5px, 1.8vw, 14px); } }
 
 /* phones: same cards, scaled down to fit three */
 @media (max-width: 599px) {
@@ -416,20 +423,20 @@ html[data-theme="dark"] body .od-card .od-review { background: #101a13; border-c
   html body .message-item :is(p, h3, h4) { margin-block: 2px; line-height: 1.35; }
 
   /* category, price, figure and My Listings cards */
-  html body .category-grid > * { padding-inline: 4px; font-size: clamp(.66rem, 2.8vw, .8rem); }
   html body .mt-card :is(strong, span, em), html body .dash-stat span, html body .sc-stat span { font-size: clamp(.62rem, 2.7vw, .76rem); }
   html body :is(.dash-stat b, .sc-stat strong) { font-size: clamp(.85rem, 4vw, 1.1rem); }
-  html body .ml-card { min-width: 0; }
-  html body .ml-card img, html body .ml-noimg { aspect-ratio: 16 / 10; }
-  html body .ml-body { align-content: start; gap: 2px; padding: 5px; font-size: clamp(.62rem, 2.7vw, .76rem); }
-  html body .ml-body p { font-size: inherit; line-height: 1.3; }
-  html body .ml-badge { justify-self: start; padding: 0 6px; font-size: .625rem; }
-  html body .ml-card .ml-quick { gap: 4px; padding: 0 5px 5px; }
-  html body .ml-card .ml-quick label { flex-basis: 100%; gap: 1px; min-width: 0; margin: 0; font-size: .625rem; }
-  html body .ml-card .ml-quick input { box-sizing: border-box; width: 100%; min-width: 0; min-height: 30px; margin: 0; padding: 3px 6px; font-size: .72rem; }
-  html body .ml-card .ml-actions { gap: 4px !important; padding: 0 5px 6px; }
-  html body .ml-body h3 { margin: 0; font-size: clamp(.72rem, 3.2vw, .9rem); }
-  html body .ml-card :is(.ml-body, .ml-quick, .ml-actions) :is(button, a) { width: 100%; min-width: 0; min-height: 32px; margin: 0; padding: 4px 2px; font-size: clamp(.625rem, 2.7vw, .72rem); white-space: normal; }
+  html body .ml-card { min-width: 0; border-radius: 14px; }
+  html body .ml-card img, html body .ml-noimg { height: auto; max-height: 190px; aspect-ratio: 11 / 10; }
+  html body .ml-body { align-content: start; gap: 4px; padding: 8px 9px; }
+  html body .ml-body h3 { margin: 0; font-size: .9rem; line-height: 1.25; }
+  html body .ml-body p { margin: 0; font-size: .72rem; line-height: 1.35; }
+  html body .ml-body .ml-price { font-size: 1.0625rem; font-weight: 800; }
+  html body .ml-badge { justify-self: start; padding: 2px 8px; font-size: .6875rem; }
+  html body .ml-card .ml-quick { gap: 8px; padding: 0 9px 8px; }
+  html body .ml-card .ml-quick label { flex-basis: 100%; gap: 2px; min-width: 0; margin: 0; font-size: .72rem; }
+  html body .ml-card .ml-quick input { box-sizing: border-box; width: 100%; min-width: 0; min-height: 44px; margin: 0; padding: 6px 8px; font-size: 1rem; }
+  html body .ml-card .ml-actions { gap: 8px !important; margin-top: auto; padding: 0 9px 9px; }
+  html body .ml-card :is(.ml-body, .ml-quick, .ml-actions) :is(button, a) { width: 100%; min-width: 0; min-height: 44px; margin: 0; padding: 6px; font-size: .8125rem; line-height: 1.2; white-space: normal; }
 }
 html.mb-easy body :is(.destination-card, .mb-innovation-card, .sa-crop-card) :is(button, a.outline-btn, .sa-button) { min-height: 44px; }
 /* long words break instead of running out of a narrow card */
@@ -438,8 +445,9 @@ html.mb-easy body :is(.destination-card, .mb-innovation-card, .sa-crop-card) :is
 /* laptops: the Your Farm guides were only two across */
 @media (min-width: 1024px) { html body :is(.sa-crop-library-grid, .sa-reference-grid) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
-/* phones: category pictures and the "more listings" rows, three across then down (no sideways swiping) */
-@media (max-width: 760px) {
+/* small tablets: category pictures and the "more listings" rows, three across then down.
+   Phones use the swipe rows in sections.css, so they stay large and take less height. */
+@media (min-width: 600px) and (max-width: 760px) {
   html body .fx-cats .category-grid { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 6px; overflow: visible; padding: 2px; -webkit-mask-image: none; mask-image: none; }
   html body .fx-cats .category-card { flex-direction: column; justify-content: flex-start; gap: 4px; min-width: 0; padding: 7px 3px !important; border-radius: 14px !important; text-align: center; }
   html body .fx-cats .cat-name { white-space: normal; overflow-wrap: anywhere; font-size: clamp(.64rem, 2.8vw, .82rem) !important; line-height: 1.2; }
@@ -449,6 +457,9 @@ html.mb-easy body :is(.destination-card, .mb-innovation-card, .sa-crop-card) :is
   html body .mbs-tile { min-width: 0; }
   html body .mbs-tile :is(span, b) { padding-inline: 5px; font-size: clamp(.64rem, 2.8vw, .82rem); }
 }
+/* very narrow phones: one column, so keep the My Listings photo from getting too tall */
+@media (max-width: 349px) { html body .ml-card img, html body .ml-noimg { aspect-ratio: 3 / 2; } }
+
 @media (max-width: 599px) {
   html body section.mb-innovation-hub .mb-innovation-grid .mb-innovation-card { padding: 8px 5px; }
   html body section.mb-innovation-hub .mb-innovation-grid .mb-innovation-card h3 { margin: 0; font-size: clamp(.68rem, 3vw, .9rem); }

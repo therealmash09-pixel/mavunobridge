@@ -49,3 +49,18 @@ html[data-theme="dark"] .fx-cats .category-card.selected{background:rgba(57,166,
   .fx-cats .cat-image{flex-basis:46px;width:46px;height:46px}
 }
 @media(prefers-reduced-motion:reduce){.fx-cats *{transition:none !important}}
+
+/* ---------- PHONES: "more listings" rows swipe sideways, about two cards plus a peek ---------- */
+@media(max-width:599px){
+  #mbsWrap .mbs-row{display:block;margin:0 0 18px}
+  #mbsWrap .mbs-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px;text-transform:none;letter-spacing:0}
+  #mbsWrap .mbs-head h3{font-size:1.125rem;line-height:1.3}
+  #mbsWrap .mbs-head button{font-size:.875rem}
+  #mbsWrap .mbs-track{scrollbar-width:none}
+  #mbsWrap .mbs-track::-webkit-scrollbar{display:none}
+  #mbsWrap .mbs-tile{flex-basis:clamp(140px,42vw,190px)}
+  #mbsWrap .mbs-tile img{aspect-ratio:11/10}
+  #mbsWrap .mbs-tile span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;min-height:2.5em;margin-top:8px;padding:0 9px;font-size:.875rem;line-height:1.25}
+  #mbsWrap .mbs-tile b{padding:5px 9px 10px;font-size:1rem;white-space:normal;line-height:1.25}
+}
+@media(max-width:349px){#mbsWrap .mbs-tile{flex-basis:64vw}}

@@ -1,15 +1,17 @@
 /* ==========================================================
-   MAVUNOBRIDGE - MARKETPLACE CARDS (market-cards.css v4)
-   One card design on every screen: the desktop card, made smaller
-   on phones with clamp(). Nothing is moved or reordered.
+   MAVUNOBRIDGE - MARKETPLACE CARDS (market-cards.css v5)
+   600px and up: the desktop card.
+   Under 600px: its own readable phone sizes (one block, near the end).
    ========================================================== */
 
-/* columns: 3 phones and tablets, 4 laptops, 5 wide screens */
-#listingGrid.listing-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(5px,1.8vw,10px);align-items:stretch}
+/* columns: phones fit as many 160px+ cards as there is room for (1 under 350px, 2 on most phones);
+   3 tablets, 4 laptops, 5 wide screens */
+#listingGrid.listing-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;align-items:stretch}
+#listingGrid.listing-grid>:not(.product-card){grid-column:1/-1}
 @media (min-width:600px){#listingGrid.listing-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}
 @media (min-width:1024px){#listingGrid.listing-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}}
 @media (min-width:1440px){#listingGrid.listing-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
-@media (max-width:599px){.marketplace.section-wrap{width:calc(100% - clamp(8px,2.8vw,12px) * 2)}}
+@media (max-width:599px){.marketplace.section-wrap{width:calc(100% - 10px * 2)}}
 
 #listingGrid .product-card:not(.pc-open){display:flex;flex-direction:column;min-width:0;height:100%;padding:0;border-radius:clamp(10px,3vw,14px);overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #listingGrid .product-card:not(.pc-open):focus-visible{outline:3px solid #39a66a;outline-offset:2px}
@@ -85,29 +87,39 @@ html[data-theme="dark"] .harvest-note{background:#3a3014;color:#f0d48a}
 /* tablets: a slightly shorter photo, same card */
 @media (min-width:600px) and (max-width:1023px){#listingGrid .product-card:not(.pc-open) .product-image-wrap{aspect-ratio:3/2}}
 
-/* three across on phones: tighter inside each card so nothing gets cut off */
+/* ---------- PHONES (under 600px): the only phone overrides for listing cards ---------- */
 @media (max-width:599px){
-  #listingGrid .product-card:not(.pc-open) .product-image-wrap{aspect-ratio:16/10}
-  #listingGrid .product-card:not(.pc-open) .product-body{gap:1px;padding:4px 5px 5px}
-  #listingGrid .product-card:not(.pc-open) h3{line-height:1.2}
-  #listingGrid .product-card:not(.pc-open) .location,
-  #listingGrid .product-card:not(.pc-open) .quantity{line-height:1.25}
-  #listingGrid .product-card:not(.pc-open) .price{margin-top:0;line-height:1.2}
-  #listingGrid .product-card:not(.pc-open) .fair{margin-top:0;padding-block:0}
-  #listingGrid .product-card:not(.pc-open) .card-actions{padding-top:4px}
-  #listingGrid .product-card:not(.pc-open) .price span{margin-left:.15em}
-  #listingGrid .product-card:not(.pc-open) .mb-heart{width:28px;height:28px;top:1px;right:1px}
-  #listingGrid .product-card:not(.pc-open) .sale-badge,
-  #listingGrid .product-card:not(.pc-open) .demo-badge{max-width:calc(100% - 34px)}
-  #listingGrid .product-card:not(.pc-open) .mb-gal-count{display:none}
-  #listingGrid .product-card:not(.pc-open) .card-actions>button[data-add-cart]{min-height:34px;padding:3px 2px}
-}
+  #listingGrid .product-card:not(.pc-open){border-radius:14px}
+  #listingGrid .product-card:not(.pc-open) .product-image-wrap{aspect-ratio:11/10}
 
-/* phones, Glovo style: the card shows photo, name, price and button. Tap it for everything else. */
-@media (max-width:599px){
+  /* overlays: readable badge, full-size heart, Compare kept small but easy to hit */
+  #listingGrid .product-card:not(.pc-open) .sale-badge,
+  #listingGrid .product-card:not(.pc-open) .demo-badge{top:8px;left:8px;max-width:calc(100% - 52px);padding:3px 8px;font-size:.6875rem}
+  #listingGrid .product-card:not(.pc-open) .mb-heart{width:44px;height:44px;top:0;right:0}
+  #listingGrid .product-card:not(.pc-open) .mb-heart svg{width:22px;height:22px}
+  #listingGrid .product-card:not(.pc-open) .mb-heart[aria-pressed=true] svg{width:32px;height:32px}
+  html[data-theme="dark"] #listingGrid .product-card:not(.pc-open) .mb-heart[aria-pressed=true] svg{width:22px;height:22px}
+  #listingGrid .product-card:not(.pc-open) .mb-cmp{left:8px;bottom:8px;min-height:30px;padding:0 10px;font-size:.6875rem}
+  #listingGrid .product-card:not(.pc-open) .mb-cmp::after{inset:-7px}
+  #listingGrid .product-card:not(.pc-open) .mb-gal-count{font-size:.6875rem}
+
+  /* text */
+  #listingGrid .product-card:not(.pc-open) .product-body{gap:4px;padding:8px 9px 9px}
+  #listingGrid .product-card:not(.pc-open) h3{min-height:2.5em;font-size:.9rem;line-height:1.25}
+  #listingGrid .product-card:not(.pc-open) .price{margin:0;font-size:clamp(1.0625rem,4.6vw,1.125rem);line-height:1.25}
+  #listingGrid .product-card:not(.pc-open) .price span{margin-left:.2em;font-size:.72rem}
   #listingGrid .product-card:not(.pc-open) .location,
-  #listingGrid .product-card:not(.pc-open) .quantity,
-  #listingGrid .product-card:not(.pc-open) .fair{display:none}
+  #listingGrid .product-card:not(.pc-open) .quantity{font-size:.72rem;line-height:1.35}
+  #listingGrid .product-card:not(.pc-open) .quantity:has(.verified-badge){display:flex;flex-direction:column;align-items:flex-start}
+  #listingGrid .product-card:not(.pc-open) .harvest-note{font-size:.6875rem}
+  /* price guide and "posted ..." stay in the tap-to-open details */
+  #listingGrid .product-card:not(.pc-open) .fair,
+  #listingGrid .product-card:not(.pc-open) .posted-ago{display:none}
+
+  /* main action */
+  #listingGrid .product-card:not(.pc-open) .card-actions{padding-top:8px}
+  #listingGrid .product-card:not(.pc-open) .card-actions>button[data-add-cart]{min-height:44px;padding:6px;border-radius:10px;font-size:.8125rem}
+  html.mb-easy #listingGrid .product-card:not(.pc-open) .card-actions>button[data-add-cart]{min-height:48px;font-size:.9rem}
 
   /* the opened listing is a sheet that slides up from the bottom */
   body>.product-card.pc-open{left:0;top:auto;bottom:0;transform:none;width:100%;max-height:92vh;max-height:92dvh;border-radius:20px 20px 0 0;overscroll-behavior:contain;padding-bottom:env(safe-area-inset-bottom)}
@@ -115,6 +127,11 @@ html[data-theme="dark"] .harvest-note{background:#3a3014;color:#f0d48a}
   /* Add to cart stays at the bottom of the sheet while you scroll */
   body>.product-card.pc-open{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
   body>.product-card.pc-open .card-actions>[data-add-cart]{position:fixed;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:5;min-height:48px;border-color:var(--green-800);background:var(--green-800);color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+}
+/* very narrow phones drop to one column: keep the photo large without making it too tall */
+@media (max-width:349px){
+  #listingGrid .product-card:not(.pc-open) .product-image-wrap{aspect-ratio:3/2}
+  #listingGrid .product-card:not(.pc-open) h3{min-height:0;font-size:.9375rem}
 }
 @media (max-width:599px) and (prefers-reduced-motion:no-preference){
   body>.product-card.pc-open{animation:pcSheet .22s ease-out}
