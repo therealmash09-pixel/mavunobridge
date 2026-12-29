@@ -162,7 +162,7 @@
     },
 
     mix: {
-      eyebrow: "SHAMBA YAKO, PLAN YAKO",
+      eyebrow: "SHAMBA YAKO, MPANGO WAKO",
       hero: "Grow with a plan.",
       hero2: "Harvest ukiwa confident.",
       heroDescription: "Chagua crop, county na hali ya shamba. Pata practical tips, possible symptom matches na report ya kuhifadhi.",
@@ -746,7 +746,10 @@
     }
   ];
 
-   if (window.MAVUNO_LIVESTOCK) window.MAVUNO_LIVESTOCK({ SIGNS, CROPS, LANG, P });   const CROP_BY_ID = Object.fromEntries(CROPS.map(crop => [crop.id, crop]));
+   if (window.MAVUNO_LIVESTOCK) window.MAVUNO_LIVESTOCK({ SIGNS, CROPS, LANG, P });
+   // Sheng has no English words: use the Kiswahili text, with a little Sheng flavour.
+   LANG.mix = Object.assign({}, LANG.sw, { eyebrow: "SHAMBA YAKO, MPANGO WAKO", hero: "Lima na mpango.", hero2: "Vuna bila wasiwasi." });
+   SIGNS.forEach(x => { x.mix = x.sw; });   const CROP_BY_ID = Object.fromEntries(CROPS.map(crop => [crop.id, crop]));
 
   /* ==========================================================
      3. FORM OPTIONS
@@ -1312,7 +1315,7 @@
     });
 
     const countBadge = $("#cropLibrary .sa-step-tag");
-    if (countBadge) countBadge.textContent = `${filtered.length} / ${CROPS.length} CROPS`;
+    if (countBadge) countBadge.textContent = `${filtered.length} / ${CROPS.length} ${language === "en" ? "CROPS" : "MAZAO"}`;
   }
 
   /* ==========================================================
@@ -2075,7 +2078,7 @@
       Let the crop library display the true count.
     */
     const libraryTag = $("#cropLibrary .sa-step-tag");
-    if (libraryTag) libraryTag.textContent = `${CROPS.length} CROPS`;
+    if (libraryTag) libraryTag.textContent = `${CROPS.length} ${language === "en" ? "CROPS" : "MAZAO"}`;
 
     console.info(`MavunoBridge Smart Assist ready: ${CROPS.length} crops, ${CROPS.reduce((n, c) => n + c.issues.length, 0)} crop-health entries.`);
   }

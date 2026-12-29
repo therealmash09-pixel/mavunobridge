@@ -319,6 +319,12 @@ const MAVUNO_TRANSLATIONS = {
   }
 };
 
+// Sheng has no English words: start from the Kiswahili text, then add Sheng flavour.
+Object.assign(MAVUNO_TRANSLATIONS.mix, MAVUNO_TRANSLATIONS.sw, {
+  signIn: "Ingia",
+  heroTitle: "Kutoka shambani<br>hadi kwa mnunuzi wako."
+});
+
 /* Sheng: Kiswahili wording with Sheng words where they are widely used. No English words.
    Edit these lines to adjust the Sheng. Anything not listed here follows the Kiswahili text. */
 MAVUNO_TRANSLATIONS.mix = Object.assign({}, MAVUNO_TRANSLATIONS.sw, {
