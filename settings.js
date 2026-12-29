@@ -72,11 +72,14 @@
     const showPhone = $("#stShowPhone").checked;
     const showWa = $("#stShowWa").checked;
     const hasPhone = Boolean(cleanPhone($("#stPhone").value) || phone);
+    let english = false;
+    try { english = (localStorage.getItem(LANG_KEY) || "").replace(/"/g, "") === "en"; } catch (_) { /* default */ }
+    const yn = on => on ? (english ? "yes" : "ndiyo") : (english ? "no" : "hapana");
     const lines = [
       "<strong>What other signed-in users see on your listings:</strong>",
       "Your name: yes",
-      "Contact (call) button: " + (hasPhone && showPhone ? "yes" : "no"),
-      "WhatsApp button: " + (hasPhone && showWa ? "yes" : "no"),
+      "Contact (call) button: " + yn(hasPhone && showPhone),
+      "WhatsApp button: " + yn(hasPhone && showWa),
       "Your email: never shown to other users"
     ];
     if (!hasPhone) lines.push("Add a phone number above to turn the buttons on.");

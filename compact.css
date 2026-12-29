@@ -541,3 +541,32 @@ html.mb-easy body :is(.destination-card, .mb-innovation-card, .sa-crop-card) :is
   html body:not(#mbm) header.topbar .mbm-extra .language-control { order: -2; }
   html body:not(#mbm) header.topbar .main-nav a { min-height: 40px; padding-block: 8px; }
 }
+
+/* ==========================================================
+   7. SETTINGS: a clear ring around whatever is switched on.
+   The ring takes the account's colour (--mb-role, set in roles.js).
+   ========================================================== */
+html body .ex-wrap .ex-radios label:has(input:checked),
+html body .ex-wrap #stripPick button[aria-pressed="true"],
+html body .ex-wrap .ex-switch:checked {
+  outline: 3px solid var(--mb-role, #2f6b3a) !important;
+  outline-offset: 3px;
+}
+html body .ex-wrap .ex-radios label:has(input:checked),
+html body .ex-wrap #stripPick button[aria-pressed="true"] {
+  border-color: var(--mb-role, #2f6b3a) !important;
+  background: color-mix(in srgb, var(--mb-role, #2f6b3a) 12%, transparent) !important;
+  font-weight: 800;
+}
+html[data-theme="dark"] body .ex-wrap .ex-radios label:has(input:checked),
+html[data-theme="dark"] body .ex-wrap #stripPick button[aria-pressed="true"],
+html[data-theme="dark"] body .ex-wrap .ex-switch:checked {
+  outline-color: color-mix(in srgb, var(--mb-role, #6fbf7f) 65%, #fff) !important;
+}
+/* room for the ring so neighbours never touch it */
+html body .ex-wrap .ex-radios { gap: 14px; padding: 6px; }
+html body .ex-wrap #stripPick { gap: 14px !important; padding: 6px; }
+html body .ex-wrap .ex-switch { margin-right: 6px; }
+/* a switch that is on is filled with the same colour, with a white knob */
+html body .ex-wrap .ex-switch:checked { background: var(--mb-role, #2f6b3a) !important; }
+html body .ex-wrap .ex-switch:checked::after { background: #fff !important; }
