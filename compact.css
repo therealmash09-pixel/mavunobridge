@@ -466,3 +466,78 @@ html.mb-easy body :is(.destination-card, .mb-innovation-card, .sa-crop-card) :is
   html body section.mb-innovation-hub .mb-innovation-grid .mb-innovation-card p { margin: 0; font-size: clamp(.625rem, 2.7vw, .76rem); }
   html body section.mb-innovation-hub .mb-innovation-grid .mb-innovation-card :is(button, a.outline-btn) { align-self: stretch; width: 100%; min-height: 36px; margin-top: auto; padding: 5px 2px; font-size: clamp(.6rem, 2.6vw, .74rem); }
 }
+
+/* ==========================================================
+   6. PHONE LAYOUT v2 (goes with the end of ui-fixes.js)
+   ========================================================== */
+.mbm-extra { display: none; }
+
+@media (max-width: 760px) {
+  /* ---- top bar: one row ---- */
+  html body:not(#mbm) header.topbar { display: flex; flex-wrap: nowrap !important; align-items: center; gap: 8px !important; padding: 8px 10px !important; }
+  html body:not(#mbm) header.topbar .header-actions { display: contents !important; }
+  html body:not(#mbm) header.topbar .menu-button { order: -1; flex: 0 0 auto; margin: 0 !important; width: 42px; height: 42px; min-height: 42px; }
+  html body:not(#mbm) header.topbar .brand { order: 0; flex: 0 1 auto; min-width: 0; margin: 0 auto 0 0; }
+  html body:not(#mbm) header.topbar .brand-mark { width: 74px !important; height: 34px !important; }
+  html body:not(#mbm) header.topbar .mb-bell-wrap { order: 1; flex: 0 0 auto; }
+  html body:not(#mbm) header.topbar .mb-bell { width: 42px; height: 42px; min-height: 42px; }
+  html body:not(#mbm) header.topbar #authLink { order: 2; flex: 0 0 auto; min-height: 42px; padding: 0 12px; font-size: .8rem; white-space: nowrap; }
+  html body:not(#mbm) header.topbar .user-chip:not(.hidden) { order: 2; flex: 0 0 auto; max-width: none; gap: 0; padding: 0; border: 0 !important; background: transparent !important; }
+  html body:not(#mbm) header.topbar .user-chip :is(#userGreeting, .mb-role-badge, .mb-handle) { display: none; }
+  html body:not(#mbm) header.topbar .user-chip .mb-av { width: 40px; height: 40px; margin: 0; }
+  html body:not(#mbm) header.topbar #cartButton { order: 3; flex: 0 0 auto; min-height: 42px; padding: 0 9px; gap: 5px; }
+
+  /* ---- menu: holds what left the top bar ---- */
+  html body:not(#mbm) header.topbar .main-nav { max-height: calc(100vh - 90px); max-height: calc(100dvh - 90px); overflow-y: auto; }
+  html body:not(#mbm) header.topbar .mbm-extra { display: grid; gap: 8px; margin-top: 8px; padding-top: 10px; border-top: 1px solid rgba(120,140,120,.3); }
+  html body:not(#mbm) header.topbar .mbm-extra .language-control select { width: 100%; max-width: none; min-height: 44px; font-size: .9rem; }
+  html body:not(#mbm) header.topbar .mbm-extra :is(.mb-easy-toggle, #signOutButton) { width: 100%; min-height: 44px; justify-content: center; }
+  html body:not(#mbm) header.topbar .mbm-extra #signOutButton[hidden] { display: none; }
+
+  /* ---- home: less to read before the market ---- */
+  html body .hero-stats { display: none; }
+
+  /* ---- category circles, swipe sideways ---- */
+  html body .marketplace > .fx-cats, html body .fx-cats { grid-column: 1 / -1; min-width: 0; max-width: 100%; margin: 0 0 14px; }
+  html body .fx-cats .fx-cats-title small { display: none; }
+  html body .fx-cats .category-grid { display: flex !important; flex-wrap: nowrap; gap: 10px; overflow-x: auto; overflow-y: hidden; padding: 4px 2px 6px; scroll-snap-type: x proximity; scrollbar-width: none; -webkit-mask-image: none; mask-image: none; }
+  html body .fx-cats .category-card,
+  html body .fx-cats .category-card.selected,
+  html[data-theme] body .fx-cats .category-card:hover { flex: 0 0 76px !important; flex-direction: column; justify-content: flex-start; gap: 6px; min-height: 0; padding: 0 !important; border: 0 !important; border-radius: 12px !important; background: transparent !important; box-shadow: none !important; overflow: visible; scroll-snap-align: start; text-align: center; }
+  html body .fx-cats .cat-image { display: block; flex: 0 0 68px; width: 68px; height: 68px; border: 3px solid transparent; box-sizing: border-box; box-shadow: 0 3px 10px rgba(20,60,30,.18); }
+  html body .fx-cats .category-card.selected .cat-image { border-color: #267c4a; box-shadow: 0 0 0 2px #fff inset, 0 4px 12px rgba(38,124,74,.35); }
+  html body .fx-cats .cat-name { width: 100%; white-space: normal; overflow-wrap: break-word; font-size: .72rem !important; line-height: 1.2; }
+  html body .fx-cats .category-card.selected .cat-name { font-weight: 800; color: #267c4a !important; }
+  html[data-theme="dark"] body .fx-cats .category-card.selected .cat-name { color: #8fd19e !important; }
+}
+
+/* ---- extra-feature cards: two across, medium ---- */
+@media (max-width: 599px) {
+  html body :is(.feature-strip, section.mb-innovation-hub .mb-innovation-grid) { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px; }
+  html body .feature-strip > :last-child:nth-child(odd), html body .mb-innovation-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  html body .feature-strip > .destination-card,
+  html body section.mb-innovation-hub .mb-innovation-grid > .mb-innovation-card { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 14px 12px; border-radius: 18px; }
+  html body .feature-strip .destination-icon { width: 46px; height: 46px; flex: 0 0 auto; margin: 0; }
+  html body .feature-strip .destination-icon svg { width: 28px; height: 28px; }
+  html body .mb-innovation-grid .mb-innovation-icon svg { width: 30px; height: 30px; }
+  html body .feature-strip .destination-card h3,
+  html body section.mb-innovation-hub .mb-innovation-grid .mb-innovation-card h3 { flex: 0 0 auto; margin: 0; font-size: 1rem; line-height: 1.25; }
+  html body .feature-strip .destination-card p,
+  html body section.mb-innovation-hub .mb-innovation-grid .mb-innovation-card p { flex: 1 0 auto; margin: 0; font-size: .82rem; line-height: 1.4; }
+  /* one button per card: the second "Take me there" button said the same thing */
+  html body .feature-strip .destination-card .destination-guide-button { display: none; }
+  html body .feature-strip .destination-card a,
+  html body section.mb-innovation-hub .mb-innovation-grid .mb-innovation-card :is(button, a.outline-btn) { display: flex; align-items: center; justify-content: center; align-self: stretch; width: 100%; box-sizing: border-box; min-height: 44px; margin-top: auto; padding: 8px 6px; border: 1px solid rgba(60,120,75,.4); border-radius: 12px; font-size: .8rem; font-weight: 700; text-align: center; text-decoration: none; }
+}
+
+/* ---- assistant: a window like on the computer, not a full-screen page ---- */
+@media (max-width: 640px) {
+  html body .ma-panel { inset: auto 10px calc(10px + env(safe-area-inset-bottom, 0px)) 10px; width: auto; max-width: none; height: min(640px, calc(100vh - 80px)); height: min(640px, calc(100dvh - 80px)); border: 1px solid #dfe5cf; border-radius: 20px; box-shadow: 0 0 0 100vmax rgba(15,25,12,.45), 0 20px 60px rgba(0,0,0,.35); }
+  html body .ma-panel .ma-head { padding-top: 12px; }
+  html body .ma-panel .ma-form { padding-bottom: 10px; }
+}
+/* language first in the menu, and shorter rows so it fits on one screen */
+@media (max-width: 760px) {
+  html body:not(#mbm) header.topbar .mbm-extra .language-control { order: -2; }
+  html body:not(#mbm) header.topbar .main-nav a { min-height: 40px; padding-block: 8px; }
+}

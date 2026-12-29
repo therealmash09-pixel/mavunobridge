@@ -100,3 +100,53 @@
     if (s && ["Enter", " ", "ArrowDown", "ArrowUp"].includes(e.key)) { e.preventDefault(); open(s); }
   }, true);
 })();
+
+/* PHONE LAYOUT (760px and below)
+   1. Top bar: only menu, logo, bell, account and cart. Language, easy mode and sign out move into the menu.
+   2. Category circles come out of the filter sheet and sit on the page, swiping sideways.
+   Everything goes back to its old place on a wider screen. Elements are moved, not copied, so they keep working. */
+(() => {
+  "use strict";
+  const phone = window.matchMedia("(max-width: 760px)");
+  const homes = new Map(); // element -> marker left where it came from
+  const move = (el, target, before) => {
+    if (!el || !target || homes.has(el)) return;
+    const mark = document.createComment("mbm"); el.before(mark); homes.set(el, mark);
+    target.insertBefore(el, before || null);
+  };
+  const restore = () => { homes.forEach((mark, el) => { if (mark.isConnected) mark.replaceWith(el); }); homes.clear(); };
+
+  function layout() {
+    if (!phone.matches) { restore(); return; }
+    const header = document.querySelector("header.topbar"), nav = header && header.querySelector(".main-nav");
+    if (nav) {
+      let box = nav.querySelector(".mbm-extra");
+      if (!box) { box = document.createElement("div"); box.className = "mbm-extra"; nav.appendChild(box); }
+      move(header.querySelector(".header-actions .language-control"), box);
+      move(header.querySelector(".header-actions .mb-easy-toggle"), box);
+      move(header.querySelector("#userChip #signOutButton"), box);
+      const out = box.querySelector("#signOutButton"), chip = header.querySelector("#userChip");
+      if (out && chip) out.hidden = chip.classList.contains("hidden");
+    }
+    const cats = document.querySelector(".fx-cats"), head = document.querySelector("#marketplace .section-heading");
+    if (cats && head) move(cats, head.parentNode, head.nextSibling);
+  }
+
+  // Keep the swipe row where the user left it when the tiles are redrawn.
+  function keepScroll() {
+    const grid = document.getElementById("categoryGrid"); if (!grid) return;
+    let left = 0;
+    grid.addEventListener("scroll", () => { if (grid.querySelector(".category-card")) left = grid.scrollLeft; }, { passive: true });
+    new MutationObserver(() => { if (phone.matches) grid.scrollLeft = left; }).observe(grid, { childList: true });
+  }
+
+  function start() {
+    layout(); keepScroll();
+    const header = document.querySelector("header.topbar");
+    // the easy-mode button and the signed-in chip appear a moment after the page loads
+    if (header) new MutationObserver(layout).observe(header, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"] });
+    [300, 1200, 3000].forEach(ms => setTimeout(layout, ms));
+    if (phone.addEventListener) phone.addEventListener("change", layout);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();

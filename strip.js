@@ -4,7 +4,7 @@
 (() => {
   const KEY = "mavunobridge_strip_v1";
   const STYLES = [
-    ["aurora", "Aurora", "Aurora", "Rangi zinatiririka taratibu kama mwanga wa angani."],
+    ["aurora", "Savanna Glow", "Mng'ao wa Savana", "Rangi zinatiririka taratibu kama machweo ya savana."],
     ["off", "Off", "Zima", "Mstari tulivu bila mwendo."]
   ];
   const ids = STYLES.map(s => s[0]);
@@ -17,13 +17,13 @@
   function panel() {
     const si = document.getElementById("stSignedIn"); if (!si || document.getElementById("stripPick")) return;
     const s = document.createElement("section"); s.className = "ex-card";
-    s.innerHTML = "<h2>" + (sw() ? "Mwanga wa kichwa" : "Header light") + '</h2><p class="ex-sub">' +
+    s.innerHTML = "<h2>" + (sw() ? "Mng'ao wa juu" : "Top Glow") + '</h2><p class="ex-sub">' +
       (sw() ? "Chagua jinsi mstari wa rangi juu ya ukurasa unavyoonekana. Inahifadhiwa kwenye kifaa hiki tu." : "Pick how the coloured strip under the top bar moves. Saved on this device only.") +
       '</p><div id="stripPick" style="display:flex;flex-wrap:wrap;gap:10px"></div>';
     const box = s.querySelector("#stripPick");
     STYLES.forEach(([id, en, swl, desc]) => {
       const b = document.createElement("button"); b.type = "button"; b.className = "button small"; b.dataset.v = id;
-      b.title = sw() ? desc : (id === "off" ? "A calm strip with no movement." : "Colours flow slowly like a sky glow.");
+      b.title = sw() ? desc : (id === "off" ? "A calm strip with no movement." : "Colours flow slowly, like a savanna sunset.");
       b.textContent = sw() ? swl : en; b.addEventListener("click", () => set(id)); box.appendChild(b);
     });
     si.parentNode.insertBefore(s, si); mark();

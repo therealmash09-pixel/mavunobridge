@@ -34,7 +34,7 @@
   document.head.appendChild(easyCss);
   // Click guard (stops accidental double clicks, asks before sign out / decline)
   (function () {
-    function load() { ["i18n.js?v=1", "click-guard.js?v=1", "strip.js?v=1", "easy-mode.js?v=1", "voice-input.js?v=1"].forEach(src => { const g = document.createElement("script"); g.src = src; g.defer = true; document.head.appendChild(g); }); }
+    function load() { ["i18n.js?v=1", "click-guard.js?v=1", "strip.js?v=2", "easy-mode.js?v=1", "voice-input.js?v=1"].forEach(src => { const g = document.createElement("script"); g.src = src; g.defer = true; document.head.appendChild(g); }); }
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", load); else load();
   })();
 
@@ -51,4 +51,4 @@
     }
   };
 })();
-document.addEventListener("DOMContentLoaded", () => document.head.append(Object.assign(document.createElement("script"), { src: "ui-fixes.js?v=1" })), { once: true });
+document.addEventListener("DOMContentLoaded", () => document.head.append(Object.assign(document.createElement("script"), { src: "ui-fixes.js?v=2" })), { once: true });
