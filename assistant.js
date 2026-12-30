@@ -44,8 +44,9 @@
   .ma-fab{position:fixed;right:18px;bottom:18px;z-index:8000;display:flex;align-items:center;gap:9px;padding:12px 18px 12px 14px;border:0;border-radius:999px;background:linear-gradient(135deg,#6b7f2f,#3f4d1f);color:#fff;font-family:inherit;font-weight:700;font-size:.92rem;line-height:1;cursor:pointer;box-shadow:0 8px 26px rgba(63,77,31,.45)}
   .ma-fab svg{width:24px;height:24px}
   .ma-fab:hover{transform:translateY(-1px)}
-  .ma-panel{position:fixed;right:18px;bottom:84px;z-index:8000;display:none;flex-direction:column;width:410px;max-width:calc(100vw - 24px);height:min(680px,calc(100vh - 110px));background:#fff;border:1px solid #dfe5cf;border-radius:20px;overflow:hidden;box-shadow:0 20px 70px rgba(30,40,15,.35);font-family:inherit;color:#26331a}
-  .ma-panel.open{display:flex}
+  .ma-panel{position:fixed;right:18px;bottom:84px;z-index:8000;display:none;flex-direction:column;width:380px;max-width:calc(100vw - 24px);height:min(620px,70vh);height:min(620px,70dvh);background:#fff;border:1px solid #dfe5cf;border-radius:14px;overflow:hidden;box-shadow:0 12px 40px rgba(30,40,15,.26);font-family:inherit;color:#26331a}
+  .ma-panel.open{display:flex;animation:ma-in .18s ease}
+  @keyframes ma-in{from{opacity:0;transform:translateY(10px)}}
   .ma-head{display:flex;align-items:center;gap:10px;padding:14px 14px 12px 16px;background:linear-gradient(135deg,#556b2f,#3b4a1f);color:#fff}
   .ma-head .ma-logo{width:34px;height:34px;border-radius:11px;background:rgba(255,255,255,.16);display:grid;place-items:center}
   .ma-head .ma-logo svg{width:20px;height:20px}
@@ -109,12 +110,6 @@
   .ma-modal.open{display:flex}
   .ma-dlg{width:min(520px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:18px}
   .ma-dlg .ma-img{height:220px}.ma-dlg .ma-cb{padding:16px}
-  @media(max-width:640px){
-    .ma-panel{inset:0;right:0;bottom:0;width:100vw;max-width:100vw;height:100dvh;border-radius:0;border:0}
-    .ma-fab span{display:none}.ma-fab{padding:13px}
-    .ma-head{padding-top:calc(14px + env(safe-area-inset-top,0px))}
-    .ma-form{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
-  }
   .ma-head{gap:6px;padding-left:10px;padding-right:10px}
   .ma-head .ma-grow{min-width:0;padding-left:4px}
   .ma-head small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -169,6 +164,28 @@
   html[data-theme="dark"] .ma-danger{color:#ff9a90}
   html body .ma-user .ma-bubble{background:#556b2f!important;border-color:#556b2f;color:#fff}
   html[data-theme="dark"] body .ma-user .ma-bubble{background:#3f7a4a!important;border-color:#3f7a4a}
+  .ma-head{padding-top:8px;padding-bottom:8px}
+  .ma-msgs{min-height:0;overscroll-behavior:contain;padding:10px;gap:10px}
+  .ma-hero{padding:4px 6px}
+  .ma-hero .ma-mark{width:36px;height:36px;margin-bottom:6px;border-radius:12px}
+  .ma-hero .ma-mark svg{width:20px;height:20px}
+  .ma-hero h3{font-size:.98rem;margin-bottom:3px}
+  .ma-hero p{font-size:.8rem;line-height:1.4}
+  .ma-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;flex:0 0 auto;padding:0 10px 8px}
+  .ma-chips::-webkit-scrollbar{display:none}
+  .ma-chip{flex:0 0 auto;min-height:34px}
+  .ma-form{padding:8px 10px}
+  .ma-foot{font-size:.62rem;line-height:1.35;padding:0 12px 6px}
+  .ma-img{height:96px}
+  .ma-dlg{max-height:80vh;max-height:80dvh}
+  @media(min-width:641px) and (max-width:1100px){.ma-panel{width:340px}}
+  @media(max-width:640px){
+    .ma-panel{left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));width:auto;max-width:none;height:62vh;height:62dvh;border-radius:14px}
+    .ma-fab span{display:none}.ma-fab{padding:13px}
+    .ma-foot{font-size:.6rem;line-height:1.3}
+  }
+  @media(max-height:520px){.ma-panel{height:calc(100vh - 16px);height:calc(100dvh - 16px);bottom:8px}.ma-foot{display:none}.ma-hero .ma-mark,.ma-hero p{display:none}}
+  @media(prefers-reduced-motion:reduce){.ma-panel.open{animation:none}.ma-typing i{animation:none}}
 `;
 
   const LEAF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19C5 10 10 5 20 4c0 10-5 15-14 15"/><path d="M5 19c3-5 6-8 10-10"/></svg>';
@@ -503,7 +520,15 @@
 
   /* ---------- UI helpers ---------- */
   function toast(t) { if (el.panel?.classList.contains("open")) return say(t); const n = $("#toast"); if (n) { n.textContent = t; n.classList.add("show"); setTimeout(() => n.classList.remove("show"), 2600); } }
-  function setPanel(open) { el.panel.classList.toggle("open", open); if (open) setTimeout(() => el.input.focus(), 50); else { hush(); closeLayer(); if (Chats.prefs().autoLock) lockAway(); } }
+  function setPanel(open) { el.panel.classList.toggle("open", open); el.fab.setAttribute("aria-expanded", String(open)); fitKeyboard(); if (open) setTimeout(() => el.input.focus(), 50); else { hush(); closeLayer(); if (Chats.prefs().autoLock) lockAway(); } }
+  // phones: when the keyboard covers part of the screen, lift the window above it
+  function fitKeyboard() {
+    const vv = window.visualViewport; if (!vv || !el.panel) return;
+    const covered = window.innerHeight - vv.height - vv.offsetTop;
+    const lift = el.panel.classList.contains("open") && window.innerWidth <= 640 && covered > 120;
+    el.panel.style.bottom = lift ? Math.round(covered) + 8 + "px" : "";
+    el.panel.style.height = lift ? Math.round(vv.height) - 16 + "px" : "";
+  }
   function autosize() { el.input.style.height = "auto"; el.input.style.height = Math.min(110, el.input.scrollHeight) + "px"; }
   function clearImage() { image = null; el.preview.classList.remove("show"); el.file.value = ""; }
 
@@ -796,7 +821,7 @@
     const st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
 
     const fab = document.createElement("button");
-    fab.className = "ma-fab"; fab.type = "button"; fab.setAttribute("aria-label", "Open Mavuno assistant");
+    fab.className = "ma-fab"; fab.type = "button"; fab.setAttribute("aria-label", "Open Mavuno assistant"); fab.setAttribute("aria-expanded", "false"); fab.setAttribute("aria-haspopup", "dialog");
     fab.innerHTML = LEAF + "<span>Ask Mavuno</span>";
 
     const panel = document.createElement("section");
@@ -847,7 +872,14 @@
       try { image = await resizeToBase64(f); el.preview.querySelector("img").src = image.preview; el.preview.classList.add("show"); }
       catch (err) { toast(err.message); clearImage(); }
     });
-    document.addEventListener("keydown", e => { if (e.key === "Escape") { el.modal.classList.remove("open"); closeLayer(); } });
+    // Escape closes the top thing first: listing popup, then history/settings, then the window itself
+    document.addEventListener("keydown", e => {
+      if (e.key !== "Escape") return;
+      if (el.modal.classList.contains("open")) el.modal.classList.remove("open");
+      else if (!el.layer.hidden) closeLayer();
+      else if (el.panel.classList.contains("open") && el.panel.contains(document.activeElement)) { setPanel(false); el.fab.focus(); }
+    });
+    if (window.visualViewport) window.visualViewport.addEventListener("resize", fitKeyboard);
     el.modal.addEventListener("click", e => { if (e.target === el.modal) el.modal.classList.remove("open"); });
 
     // One click handler for everything inside the panel and popup.

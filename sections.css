@@ -21,10 +21,9 @@
 html[data-theme="dark"] .mbs-tile{background:#16231b;border-color:#2f4a37;color:#e6eee3}
 html[data-theme="dark"] .mbs-head button{color:#8fd19e}
 
-/* Category pictures live inside the filter box */
+/* Category pictures above the filter bar */
 #categories{display:none !important}
-.fx-hide{display:none !important}
-.fx-cats{grid-column:1/-1;min-width:0}
+.fx-cats{min-width:0;margin:0 0 14px}
 .fx-cats-title{display:block;margin:0 0 12px}
 .fx-cats-title b{display:block;font-size:1.15rem;font-weight:800;letter-spacing:-.01em;position:relative;padding-left:12px}
 .fx-cats-title b::before{content:"";position:absolute;left:0;top:.2em;bottom:.2em;width:4px;border-radius:4px;background:#39a66a}

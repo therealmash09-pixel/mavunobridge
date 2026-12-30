@@ -11,17 +11,14 @@
   sk.innerHTML = "<i></i><i></i><i></i><i></i><i></i><i></i>";
   grid.parentNode.insertBefore(sk, grid); grid.parentNode.insertBefore(wrap, sk);
   let rendered = false;
-  // put the category pictures inside the filter box (replaces the Category dropdown look)
+  // category pictures sit above the search and filter bar (the Category dropdown stays in the bar)
   (function moveCats() {
-    const cg = document.getElementById("categoryGrid"), panel = document.querySelector(".filters");
-    if (!cg || !panel || cg.closest(".fx-cats")) return;
+    const cg = document.getElementById("categoryGrid"), top = document.querySelector(".fx-top");
+    if (!cg || !top || cg.closest(".fx-cats")) return;
     const box = document.createElement("div"); box.className = "fx-cats";
     const lab = document.createElement("span"); lab.className = "fx-cats-title"; lab.innerHTML = "<b>Explore Categories</b><small>Discover products, produce and agricultural services.</small>";
     box.append(lab, cg);
-    const first = panel.querySelector(".filter-control");
-    panel.insertBefore(box, first);
-    const sel = document.getElementById("categoryFilter");
-    if (sel) { const l = sel.closest("label"); if (l) l.classList.add("fx-hide"); }
+    top.before(box);
   })();
 
   const filtering = () => {

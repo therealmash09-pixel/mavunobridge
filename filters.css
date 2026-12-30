@@ -1,69 +1,43 @@
-/* Filter drawer (phones), extra filters, chips */
-.fx-top{display:flex;gap:10px;align-items:stretch;margin:0 0 10px}
-.fx-top .search-box{flex:1 1 auto;min-width:0;margin:0}
-.fx-open{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;min-height:54px;padding:0 16px;border-radius:16px;font-weight:700;position:relative}
-.fx-open b{min-width:20px;height:20px;border-radius:10px;background:#2f6b3c;color:#fff;font-size:.72rem;display:inline-grid;place-items:center;padding:0 5px}
+/* Marketplace filter bar: one slim row of compact controls. Dropdown lists are styled in compact.css. */
+.fx-top{display:flex;gap:8px;align-items:stretch;margin:0 0 8px}
+.fx-top .search-box{flex:1 1 auto;min-width:0;min-height:44px;margin:0;border-radius:12px}
+.fx-top .mb-saved-btn{flex:0 0 auto;min-height:44px;border-radius:12px}
+
+html body .marketplace .filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px;padding:8px;border-radius:14px}
 .fx-extra{display:contents}
+html body .filters > .filter-control{display:block;flex:0 0 auto;min-width:0;margin:0}
+html body .filters > .filter-control > span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.fx-popwrap{flex:0 0 auto}
+/* plain selects (browsers without the compact dropdown) */
+html body .filters select:not(.mbdd-native){min-height:40px;height:40px;width:auto;max-width:200px;border-radius:12px}
+
+html body .filters .fx-check{display:inline-flex;flex:0 0 auto;align-items:center;gap:7px;height:38px;margin:0;padding:0 12px;border:1px solid var(--s-line-2,#cfdccf);border-radius:12px;font-size:.85rem;font-weight:700;white-space:nowrap;cursor:pointer}
+.fx-check input{width:17px;height:17px;margin:0;accent-color:#2f6b3c}
+html body .filters .fx-check:has(input:checked){border-color:#2f6b3c;background:#e3f3e6;color:#10361f}
+html[data-theme="dark"] body .filters .fx-check:has(input:checked){border-color:#6fbf7f;background:#1d3a27;color:#eaf6e8}
+
+html body .filters #clearFiltersButton{flex:0 0 auto;width:auto;min-height:38px;height:38px;margin:0 0 0 auto;padding:0 14px;border-radius:12px;font-size:.85rem}
+
 .fx-pair{display:flex;gap:8px}.fx-pair input{min-width:0;width:100%}
-.fx-check{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600;cursor:pointer;align-self:end}
-.fx-check input{width:22px;height:22px;accent-color:#2f6b3c}
-.fx-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.fx-pair input,#minQty{min-height:40px;width:100%;box-sizing:border-box;border-radius:10px;border:1px solid #cfdccf;padding:0 10px;font:inherit;background:#fff;color:#1b2b1f}
+html[data-theme="dark"] .fx-pair input,html[data-theme="dark"] #minQty{background:#0e1510;border-color:#33503a;color:#e6eee3}
+
+.fx-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
 .fx-chips:empty{display:none}
-.fx-chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid #9cc2a3;background:#eaf4ea;color:#1e4a2a;font:inherit;font-size:.85rem;font-weight:700;cursor:pointer}
-.fx-chip span{font-size:1.1rem;line-height:1}
+.fx-chip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px;border-radius:999px;border:1px solid #9cc2a3;background:#eaf4ea;color:#1e4a2a;font:inherit;font-size:.8rem;font-weight:700;cursor:pointer}
+.fx-chip span{font-size:1.05rem;line-height:1}
 .fx-chip.fx-all{background:transparent;border-style:dashed}
 html[data-theme="dark"] .fx-chip{background:#1a2c20;border-color:#3b6244;color:#cfe5cc}
-html[data-theme="dark"] .fx-open b{background:#4f9a5d}
-.fx-sheet-head,.fx-sheet-foot,#fxBack{display:none}
-.fx-open{display:none}
 
-@media (max-width:760px){
-  .fx-open{display:inline-flex}
-  .filters{position:fixed !important;left:0;right:0;bottom:0;top:auto;z-index:99960;max-height:86vh;max-height:86dvh;overflow-y:auto;border-radius:20px 20px 0 0 !important;margin:0 !important;padding:0 16px 84px !important;transform:translateY(105%);transition:transform .25s ease;visibility:hidden;grid-template-columns:repeat(2,minmax(0,1fr)) !important;box-shadow:0 -20px 60px rgba(0,0,0,.4)}
-  .fx-open-sheet .filters{transform:none;visibility:visible}
-  .fx-open-sheet #fxBack{display:block;position:fixed;inset:0;z-index:99950;background:rgba(5,12,8,.6)}
-  .fx-open-sheet{overflow:hidden}
-  .fx-sheet-head{display:flex;grid-column:1/-1;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:2;margin:0 -16px;padding:14px 16px;background:inherit;border-bottom:1px solid rgba(120,150,125,.35)}
-  .fx-x{width:44px;height:44px;border-radius:50%;border:0;background:rgba(120,150,125,.2);color:inherit;display:grid;place-items:center}
-  .fx-sheet-foot{display:flex;gap:10px;position:fixed;left:0;right:0;bottom:0;z-index:3;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid rgba(120,150,125,.35)}
-  html[data-theme="dark"] .fx-sheet-foot{background:#101a14}
-  .fx-sheet-foot button{flex:1;min-height:48px}
-  .fx-open-sheet .filters .fx-sheet-foot{display:flex}
-  .filters .fx-sheet-foot{display:none}
-  .fx-price,.fx-check{grid-column:1/-1}
-  .filters .filter-control{grid-column:auto}
-  .filters #clearFiltersButton{display:none}
+/* phones and tablets: the same bar, swiped sideways */
+@media (max-width:1023px){
+  html body .marketplace .filters{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;scroll-padding:8px}
+  html body .filters::-webkit-scrollbar{display:none}
+  html body .filters .fx-check,html body .filters #clearFiltersButton{height:44px;min-height:44px}
+  html body .filters #clearFiltersButton{margin-left:0}
+  .fx-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .fx-chip{flex:0 0 auto}
 }
-@media (min-width:761px){.filters .fx-sheet-head,.filters .fx-sheet-foot{display:none !important}}
-.fx-pair input,#minQty{min-height:46px;box-sizing:border-box;border-radius:12px;border:1px solid #cfdccf;padding:0 12px;font:inherit;background:#fff;color:#1b2b1f}
-html[data-theme="dark"] .fx-pair input,html[data-theme="dark"] #minQty{background:#0e1510;border-color:#33503a;color:#e6eee3}
-@media (max-width:760px){
-  .filters{background:#f8faf5 !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important}
-  html[data-theme="dark"] .filters{background:#101a14 !important}
-}
-
-/* v2: tidy desktop layout and phone top bar */
-@media (min-width:761px){
-  .filters{grid-template-columns:repeat(12,minmax(0,1fr)) !important;gap:16px 14px !important;align-items:end}
-  .filters .filter-control{grid-column:span 2;min-width:0}
-  .filters .filter-control.fx-price{grid-column:span 2}
-  .filters .fx-check{grid-column:span 4;min-height:50px;align-self:end}
-  .filters .filter-control:has(#sortFilter){grid-column:span 4}
-  .filters #clearFiltersButton{grid-column:span 4;min-height:50px;align-self:end;width:100%}
-  .filters .filter-control:has(#minQty){grid-column:span 2}
-  .filters .filter-control select,.filters .fx-pair input,.filters #minQty{height:50px;min-height:50px;box-sizing:border-box}
-}
-@media (min-width:761px) and (max-width:1100px){
-  .filters{grid-template-columns:repeat(6,minmax(0,1fr)) !important}
-  .filters .filter-control,.filters .filter-control.fx-price,.filters .filter-control:has(#minQty){grid-column:span 2}
-  .filters .fx-check,.filters .filter-control:has(#sortFilter),.filters #clearFiltersButton{grid-column:span 2}
-}
-@media (max-width:760px){
-  .fx-top{flex-wrap:wrap}
-  .fx-top .search-box{flex:1 1 100%}
-  .fx-top .fx-open,.fx-top .mb-saved-btn{flex:1 1 calc(50% - 5px);justify-content:center;min-height:48px}
-}
-@media (min-width:761px){.filters #clearFiltersButton{margin:0;max-width:none}.hero-stats{padding-bottom:22px}}
-@media (min-width:1101px){
-  .filters .filter-control:has(#locationFilter),.filters .filter-control:has(#saleFilter){grid-column:span 3}
+@media (max-width:420px){
+  .fx-top .mb-saved-btn{padding:0 12px}
 }

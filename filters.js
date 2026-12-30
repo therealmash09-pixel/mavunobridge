@@ -1,5 +1,5 @@
 "use strict";
-/* Marketplace discovery: phone filter drawer, price / quantity / verified filters, filter chips,
+/* Marketplace discovery: compact filter bar, price / quantity / verified filters, filter chips,
    natural-language search ("bulk maize Trans Nzoia under 5000") and shareable filter links. */
 (() => {
   const $ = s => document.querySelector(s), $$ = s => [].slice.call(document.querySelectorAll(s));
@@ -12,37 +12,20 @@
   const sortLabel = $("#sortFilter") && $("#sortFilter").closest("label");
   const extra = document.createElement("div"); extra.className = "fx-extra";
   extra.innerHTML =
-    '<label class="filter-control fx-price"><span>Price (KSh)</span><div class="fx-pair"><input id="priceMin" type="number" inputmode="numeric" min="0" placeholder="Min" aria-label="Lowest price"><input id="priceMax" type="number" inputmode="numeric" min="0" placeholder="Max" aria-label="Highest price"></div></label>' +
-    '<label class="filter-control"><span>Minimum quantity</span><input id="minQty" type="number" inputmode="numeric" min="0" placeholder="e.g. 50" aria-label="Minimum quantity available"></label>' +
+    '<div class="fx-popwrap"><button type="button" class="mbdd-btn" data-no-guard id="fxPriceBtn" popovertarget="fxPricePop" aria-haspopup="dialog" aria-expanded="false"><span>Price</span></button>' +
+      '<div id="fxPricePop" class="mbdd-pop mbdd-form" popover role="dialog" aria-label="Price range"><span>Price (KSh)</span><div class="fx-pair"><input id="priceMin" type="number" inputmode="numeric" min="0" placeholder="Min" aria-label="Lowest price"><input id="priceMax" type="number" inputmode="numeric" min="0" placeholder="Max" aria-label="Highest price"></div></div></div>' +
+    '<div class="fx-popwrap"><button type="button" class="mbdd-btn" data-no-guard id="fxQtyBtn" popovertarget="fxQtyPop" aria-haspopup="dialog" aria-expanded="false"><span>Quantity</span></button>' +
+      '<div id="fxQtyPop" class="mbdd-pop mbdd-form" popover role="dialog" aria-label="Minimum quantity"><span>Minimum quantity</span><input id="minQty" type="number" inputmode="numeric" min="0" placeholder="e.g. 50" aria-label="Minimum quantity available"></div></div>' +
     '<label class="fx-check"><input id="verifiedFilter" type="checkbox"><span>Verified sellers only</span></label>';
   if (sortLabel) sortLabel.before(extra); else panel.append(extra);
 
-  /* ---------- 2. top bar: search + Filters button, chips ---------- */
+  /* ---------- 2. search row and active-filter chips ---------- */
   const top = document.createElement("div"); top.className = "fx-top";
   const searchBox = search.closest(".search-box");
   panel.before(top); if (searchBox) top.append(searchBox);
-  const btn = document.createElement("button"); btn.type = "button"; btn.id = "fxOpen"; btn.className = "fx-open outline-btn";
-  btn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>Filters</span><b id="fxCount" hidden>0</b>';
-  top.append(btn);
   const chips = document.createElement("div"); chips.id = "fxChips"; chips.className = "fx-chips"; chips.setAttribute("aria-label", "Active filters");
-  top.after(chips);
-  // sheet header / footer (shown on phones only)
-  const head = document.createElement("div"); head.className = "fx-sheet-head";
-  head.innerHTML = '<strong>Filters</strong><button type="button" class="fx-x" aria-label="Close filters"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
-  panel.prepend(head);
-  const foot = document.createElement("div"); foot.className = "fx-sheet-foot";
-  foot.innerHTML = '<button type="button" class="fx-clear outline-btn">Clear all</button><button type="button" class="fx-done primary-btn">Show results</button>';
-  panel.append(foot);
-  const back = document.createElement("div"); back.id = "fxBack"; document.body.append(back);
-
-  const openSheet = () => { document.body.classList.add("fx-open-sheet"); };
-  const closeSheet = () => { document.body.classList.remove("fx-open-sheet"); };
-  btn.addEventListener("click", openSheet);
-  back.addEventListener("click", closeSheet);
-  head.querySelector(".fx-x").addEventListener("click", closeSheet);
-  foot.querySelector(".fx-done").addEventListener("click", closeSheet);
-  foot.querySelector(".fx-clear").addEventListener("click", () => { app() && app().clear(); });
-  document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
+  panel.after(chips);
+  const reset = $("#clearFiltersButton"); if (reset) reset.textContent = "Reset";
 
   /* ---------- 3. chips ---------- */
   const val = id => { const e = document.getElementById(id); return e ? e.value : ""; };
@@ -73,8 +56,10 @@
       chips.append(c);
     });
     if (list.length > 1) { const all = document.createElement("button"); all.type = "button"; all.className = "fx-chip fx-all"; all.textContent = "Clear all"; all.addEventListener("click", () => app() && app().clear()); chips.append(all); }
-    const n = list.filter(a => a.label[0] !== "“").length;
-    const badge = $("#fxCount"); badge.textContent = String(n); badge.hidden = n === 0;
+    const pill = (id, on, text) => { const b = document.getElementById(id); if (!b) return; b.classList.toggle("active", on); b.firstElementChild.textContent = text; };
+    const lo = val("priceMin"), hi = val("priceMax"), qty = val("minQty");
+    pill("fxPriceBtn", Boolean(lo || hi), lo || hi ? "KSh " + (lo || "0") + (hi ? "–" + hi : "+") : "Price");
+    pill("fxQtyBtn", Boolean(qty), qty ? qty + "+ in stock" : "Quantity");
     syncUrl();
   }
 

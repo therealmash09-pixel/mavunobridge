@@ -1584,6 +1584,8 @@
 "Hakuna data ya bei",
 "Hakuna data ya bei"
 ],
+["Price", "Bei", "Bei"],
+["Quantity", "Kiasi", "Kiasi"],
 [
 "Price (KSh)",
 "Bei (KSh)",

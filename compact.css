@@ -530,12 +530,6 @@ html.mb-easy body :is(.destination-card, .mb-innovation-card, .sa-crop-card) :is
   html body section.mb-innovation-hub .mb-innovation-grid .mb-innovation-card :is(button, a.outline-btn) { display: flex; align-items: center; justify-content: center; align-self: stretch; width: 100%; box-sizing: border-box; min-height: 44px; margin-top: auto; padding: 8px 6px; border: 1px solid rgba(60,120,75,.4); border-radius: 12px; font-size: .8rem; font-weight: 700; text-align: center; text-decoration: none; }
 }
 
-/* ---- assistant: a window like on the computer, not a full-screen page ---- */
-@media (max-width: 640px) {
-  html body .ma-panel { inset: auto 10px calc(10px + env(safe-area-inset-bottom, 0px)) 10px; width: auto; max-width: none; height: min(640px, calc(100vh - 80px)); height: min(640px, calc(100dvh - 80px)); border: 1px solid #dfe5cf; border-radius: 20px; box-shadow: 0 0 0 100vmax rgba(15,25,12,.45), 0 20px 60px rgba(0,0,0,.35); }
-  html body .ma-panel .ma-head { padding-top: 12px; }
-  html body .ma-panel .ma-form { padding-bottom: 10px; }
-}
 /* language first in the menu, and shorter rows so it fits on one screen */
 @media (max-width: 760px) {
   html body:not(#mbm) header.topbar .mbm-extra .language-control { order: -2; }
@@ -570,3 +564,44 @@ html body .ex-wrap .ex-switch { margin-right: 6px; }
 /* a switch that is on is filled with the same colour, with a white knob */
 html body .ex-wrap .ex-switch:checked { background: var(--mb-role, #2f6b3a) !important; }
 html body .ex-wrap .ex-switch:checked::after { background: #fff !important; }
+
+/* ==========================================================
+   8. COMPACT DROPDOWNS (dropdown.js)
+   ========================================================== */
+:root { --dashboard-radius: 12px; --dashboard-control-height: 38px; --dashboard-transition: 180ms ease; --mbdd-max-w: 240px; --dropdown-max-height: 300px; }
+
+html body .mbdd-btn { display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; box-sizing: border-box; height: var(--dashboard-control-height); min-height: var(--dashboard-control-height); max-width: 220px; margin: 0; padding: 0 12px; border: 1px solid var(--s-line-2, #cfdccf); border-radius: var(--dashboard-radius); background: var(--s-1, #fff); color: inherit; font: inherit; font-size: .85rem; font-weight: 700; line-height: 1.2; letter-spacing: 0; white-space: nowrap; cursor: pointer; transition: border-color var(--dashboard-transition), background-color var(--dashboard-transition), transform var(--dashboard-transition); }
+html body .mbdd-btn > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+html body .mbdd-btn::after { content: ""; flex: 0 0 auto; width: 6px; height: 6px; margin-top: -3px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); opacity: .65; }
+html body .mbdd-btn:hover { border-color: #4d8a58; }
+html body .mbdd-btn:active { transform: scale(.97); }
+html body .mbdd-btn:focus-visible, html body .mbdd-opt:focus-visible { outline: 3px solid #39a66a; outline-offset: 1px; }
+html body .mbdd-btn.active, html body .mbdd-btn[aria-expanded="true"] { border-color: #2f6b3c; background: #e3f3e6; color: #10361f; }
+html[data-theme="dark"] body .mbdd-btn { background: #18251d; border-color: #33503a; color: #e6eee3; }
+html[data-theme="dark"] body .mbdd-btn.active, html[data-theme="dark"] body .mbdd-btn[aria-expanded="true"] { background: #1d3a27; border-color: #6fbf7f; color: #eaf6e8; }
+html body .mbdd-btn.mbdd-field { width: 100%; max-width: none; height: 44px; min-height: 44px; margin-top: 6px; font-weight: 600; }
+html body .mbdd-native { position: absolute !important; width: 1px !important; height: 1px !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; opacity: 0; pointer-events: none; }
+
+html body .mbdd-pop { position: fixed; inset: auto; box-sizing: border-box; width: max-content; min-width: 180px; max-width: var(--mbdd-max-w); max-height: var(--dropdown-max-height); margin: 0; padding: 6px; overflow-y: auto; overscroll-behavior: contain; border: 1px solid #cfdccf; border-radius: var(--dashboard-radius); background: #fbfdf9; color: #1b2b1f; box-shadow: 0 10px 28px rgba(16,40,24,.2); opacity: 0; transform: translateY(-4px); transition: opacity var(--dashboard-transition), transform var(--dashboard-transition); }
+html body .mbdd-pop.up { transform: translateY(4px); }
+html body .mbdd-pop.on { opacity: 1; transform: none; }
+html body .mbdd-pop::backdrop { background: transparent; }
+html[data-theme="dark"] body .mbdd-pop { background: #16231b; border-color: #33503a; color: #e6eee3; box-shadow: 0 10px 28px rgba(0,0,0,.55); }
+html body .mbdd-opt { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 36px; margin: 0; padding: 6px 10px; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; font-size: .86rem; font-weight: 500; line-height: 1.25; text-align: left; cursor: pointer; box-shadow: none; }
+html body .mbdd-opt:hover { background: rgba(60,130,80,.12); }
+html body .mbdd-opt[aria-selected="true"] { background: #e3f3e6; color: #10361f; font-weight: 800; }
+html body .mbdd-opt[aria-selected="true"]::after { content: "\2713"; flex: 0 0 auto; }
+html[data-theme="dark"] body .mbdd-opt[aria-selected="true"] { background: #244a31; color: #fff; }
+html body .mbdd-pop.mbdd-form { width: 220px; padding: 10px; font-size: .82rem; font-weight: 700; }
+html body .mbdd-pop.mbdd-form > span { display: block; margin-bottom: 6px; }
+
+@media (max-width: 1023px) {
+  :root { --mbdd-max-w: 220px; --dropdown-max-height: 280px; --dashboard-control-height: 44px; }
+  html body .mbdd-pop { min-width: 170px; }
+}
+@media (max-width: 600px) {
+  :root { --mbdd-max-w: min(210px, calc(100vw - 16px)); --dropdown-max-height: min(270px, 45dvh); }
+  html body .mbdd-pop { min-width: 150px; }
+  html body .mbdd-opt { min-height: 40px; }
+}
+@media (prefers-reduced-motion: reduce) { html body .mbdd-btn, html body .mbdd-pop { transition: none; } }

@@ -103,7 +103,7 @@
 
 /* PHONE LAYOUT (760px and below)
    1. Top bar: only menu, logo, bell, account and cart. Language, easy mode and sign out move into the menu.
-   2. Category circles come out of the filter sheet and sit on the page, swiping sideways.
+   2. The category circles keep their swipe position when they are redrawn.
    Everything goes back to its old place on a wider screen. Elements are moved, not copied, so they keep working. */
 (() => {
   "use strict";
@@ -128,8 +128,6 @@
       const out = box.querySelector("#signOutButton"), chip = header.querySelector("#userChip");
       if (out && chip) out.hidden = chip.classList.contains("hidden");
     }
-    const cats = document.querySelector(".fx-cats"), head = document.querySelector("#marketplace .section-heading");
-    if (cats && head) move(cats, head.parentNode, head.nextSibling);
   }
 
   // Keep the swipe row where the user left it when the tiles are redrawn.
