@@ -605,3 +605,9 @@ html body .mbdd-pop.mbdd-form > span { display: block; margin-bottom: 6px; }
   html body .mbdd-opt { min-height: 40px; }
 }
 @media (prefers-reduced-motion: reduce) { html body .mbdd-btn, html body .mbdd-pop { transition: none; } }
+
+/* type-to-find box inside long dropdown lists */
+.mbdd-pop .mbdd-search{position:sticky;top:0;z-index:1;display:block;box-sizing:border-box;width:100%;min-height:36px;margin:0 0 4px;padding:6px 10px;border:1px solid #9db498;border-radius:8px;background:#fff;color:#16281c;font:inherit;font-size:16px}
+.mbdd-pop .mbdd-opt[hidden]{display:none}
+.mbdd-none{padding:8px 10px;font-size:.85rem;opacity:.75}
+html[data-theme="dark"] .mbdd-pop .mbdd-search{background:#0e1510;color:#e6eee3;border-color:#3b6244}
