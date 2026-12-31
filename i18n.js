@@ -564,9 +564,9 @@
 "Kwa usalama wako, thibitisha muuzaji na ukague bidhaa kabla ya kulipa. MavunoBridge haishughulikii malipo."
 ],
 [
-"© 2026 MavunoBridge. All rights reserved. · Made for Kenyan agriculture.",
-"© 2026 MavunoBridge. Haki zote zimehifadhiwa. · Imetengenezwa kwa kilimo cha Kenya.",
-"© 2026 MavunoBridge. Haki zote zimehifadhiwa. · Imetengenezwa kwa kilimo cha Kenya."
+"© 2027 MavunoBridge. All rights reserved. · Made for Kenyan agriculture.",
+"© 2027 MavunoBridge. Haki zote zimehifadhiwa. · Imetengenezwa kwa kilimo cha Kenya.",
+"© 2027 MavunoBridge. Haki zote zimehifadhiwa. · Imetengenezwa kwa kilimo cha Kenya."
 ],
 [
 "Terms and Conditions",
@@ -1287,6 +1287,11 @@
 "Orders",
 "Oda",
 "Oda"
+],
+[
+"Friends",
+"Marafiki",
+"Marafiki"
 ],
 [
 "Get the app",

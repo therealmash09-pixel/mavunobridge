@@ -17,6 +17,7 @@
     ["sacco.html", "SACCO Hub", "Kituo cha SACCO", "sacco"],
     ["buyer-requests.html", "Buyer Requests", "Maombi ya Wanunuzi", "buyer-requests"],
     ["messages.html", "Messages", "Ujumbe", "messages"],
+    ["friends.html", "Friends", "Marafiki", "friends"],
     ["group-buys.html", "Group buys", "Ununuzi wa kikundi", "group-buys"],
     ["account.html", "My Account", "Akaunti Yangu", "account"],
     ["settings.html", "Settings", "Mipangilio", "settings"],
