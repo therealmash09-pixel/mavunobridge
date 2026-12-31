@@ -1,0 +1,20 @@
+.dl-hero{background:linear-gradient(160deg,#0b3d14,#2c6a24);color:#fff;text-align:center;padding:40px 16px 34px}
+.dl-hero img{background:#fff;border-radius:24px}
+.dl-hero h1{color:#fff;margin:14px 0 4px;font-size:clamp(28px,7vw,44px)}
+.dl-hero p{color:#e4f2df;margin:0 0 16px}
+.dl-main{font:inherit;font-size:17px;font-weight:800;border:0;border-radius:999px;background:#fff;color:#0b3d14;min-height:52px;padding:12px 30px;cursor:pointer}
+.dl-main:disabled{opacity:.75;cursor:default}
+.dl-hero .dl-note{margin:12px 0 0;min-height:1.4em}
+.dl-body{max-width:820px;margin:0 auto;padding:26px 16px 50px}
+.dl-tabs{display:flex;flex-wrap:wrap;gap:8px}
+.dl-tabs button{font:inherit;font-weight:700;border:1px solid #c5d8c0;background:#fff;color:#173421;border-radius:999px;min-height:44px;padding:8px 16px;cursor:pointer}
+.dl-tabs button[aria-pressed="true"]{background:#174b28;border-color:#174b28;color:#fff}
+.dl-steps{background:#fff;color:#173421;border:1px solid #d9e6d5;border-radius:16px;padding:16px 16px 16px 38px;line-height:1.7}
+.dl-steps[hidden]{display:none}
+.dl-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:24px}
+.dl-cards article{background:#fff;color:#173421;border:1px solid #d9e6d5;border-radius:16px;padding:14px}
+.dl-cards h3{margin:0 0 4px;font-size:17px}
+.dl-cards p{margin:0}
+/* the page has its own install button, so the floating prompt is not needed here */
+.mb-install{display:none!important}
+html.mb-install-open body{padding-bottom:0!important}

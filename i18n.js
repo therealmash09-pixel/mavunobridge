@@ -1289,6 +1289,11 @@
 "Oda"
 ],
 [
+"Get the app",
+"Pata programu",
+"Pata programu"
+],
+[
 "Top Sellers",
 "Wauzaji Bora",
 "Wauzaji Bora"

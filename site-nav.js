@@ -19,7 +19,8 @@
     ["messages.html", "Messages", "Ujumbe", "messages"],
     ["group-buys.html", "Group buys", "Ununuzi wa kikundi", "group-buys"],
     ["account.html", "My Account", "Akaunti Yangu", "account"],
-    ["settings.html", "Settings", "Mipangilio", "settings"]
+    ["settings.html", "Settings", "Mipangilio", "settings"],
+    ["download.html", "Get the app", "Pata programu", "download"]
   ];
   var WORDS = { signin: ["Sign in", "Ingia"], signout: ["Sign out", "Toka"], cart: ["Cart", "Kikapu"], lang: ["Language", "Lugha"] };
 
