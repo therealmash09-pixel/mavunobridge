@@ -114,3 +114,26 @@
   .sc-btn { min-height: 44px; }
   .sc-btn.small { min-height: 38px; }
 }
+
+/* Community tab */
+.sc-community{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;max-width:760px}
+.sc-post{background:#fff;border:1px solid #d9e6d5;border-radius:16px;padding:14px;display:grid;gap:8px;justify-items:start;color:#173421}
+.sc-who{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.sc-face{width:32px;height:32px;border-radius:50%;background:#e3f0de;display:grid;place-items:center;font-weight:800;color:#174b28}
+.sc-rank{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;background:#eef2ec;color:#46604c}
+.sc-rank.chair{background:#174b28;color:#fff}
+.sc-rank.treasurer{background:#fff1cc;color:#6b4b00}
+.sc-rank.secretary{background:#dcecff;color:#123e73}
+.sc-rank.admin{background:#fde0e0;color:#8a1f1f}
+.sc-text{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.sc-thread{justify-self:stretch;display:grid;gap:10px;border-top:1px solid #e3ede0;padding-top:10px}
+.sc-comment{background:#f4f8f2;border-radius:12px;padding:10px;display:grid;gap:6px;justify-items:start}
+.sc-compose{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end}
+.sc-compose textarea{flex:1 0 100%;box-sizing:border-box;min-width:0;border:1px solid #c5d8c0;border-radius:12px;padding:10px 12px;font:inherit;resize:vertical;background:#fff;color:#173421}
+.sc-compose button{min-height:44px}
+.sc-perms summary{cursor:pointer;font-weight:800;min-height:32px}
+.sc-perm{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:10px 0;border-top:1px solid #e3ede0}
+.sc-perm .sc-rank{margin-left:8px}
+.sc-checks{display:flex;flex-wrap:wrap;gap:14px}
+.sc-checks label{display:flex;align-items:center;gap:6px;min-height:32px}
+.sc-checks input{width:20px;height:20px;accent-color:#174b28}

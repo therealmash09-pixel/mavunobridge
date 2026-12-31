@@ -13,7 +13,7 @@
   const statusEl = document.getElementById("scStatus");
 
   const COUNTIES = ["Baringo","Bomet","Bungoma","Busia","Elgeyo-Marakwet","Embu","Garissa","Homa Bay","Isiolo","Kajiado","Kakamega","Kericho","Kiambu","Kilifi","Kirinyaga","Kisii","Kisumu","Kitui","Kwale","Laikipia","Lamu","Machakos","Makueni","Mandera","Marsabit","Meru","Migori","Mombasa","Murang'a","Nairobi","Nakuru","Nandi","Narok","Nyamira","Nyandarua","Nyeri","Samburu","Siaya","Taita-Taveta","Tana River","Tharaka-Nithi","Trans Nzoia","Turkana","Uasin Gishu","Vihiga","Wajir","West Pokot"];
-  const ROLE_LABEL = { chair: "Chair", treasurer: "Treasurer", secretary: "Secretary", member: "Member" };
+  const ROLE_LABEL = { chair: "Chairperson", treasurer: "Treasurer", secretary: "Secretary", member: "Member" };
   const TYPE_LABEL = { sacco: "SACCO (savings & loans)", farmer_group: "Farmer group" };
   const GROUP_COLUMNS = "id,name,description,group_type,county,visibility,monthly_contribution,loan_interest_pct,max_loan_multiple,created_by,created_at";
 
@@ -465,7 +465,7 @@
     });
     root.append(stats);
 
-    const tabs = [["overview", "Notices"], ["members", "Members"], ["savings", "Savings"], ["loans", "Loans"]];
+    const tabs = [["overview", "Notices"], ["community", "Community"], ["members", "Members"], ["savings", "Savings"], ["loans", "Loans"]];
     if (isChair()) tabs.push(["settings", "Settings"]); else tabs.push(["settings", "About"]);
     const tabBar = el("div", "sc-tabs");
     tabBar.setAttribute("role", "tablist");
@@ -480,9 +480,17 @@
     root.append(tabBar);
 
     const body = el("div");
-    ({ overview: tabNotices, members: tabMembers, savings: tabSavings, loans: tabLoans, settings: tabSettings }[state.tab] || tabNotices)(body);
+    ({ overview: tabNotices, community: tabCommunity, members: tabMembers, savings: tabSavings, loans: tabLoans, settings: tabSettings }[state.tab] || tabNotices)(body);
     root.append(body);
     app.replaceChildren(root);
+  }
+
+  /* ---------- community (sacco-community.js) ---------- */
+
+  function tabCommunity(body) {
+    window.SaccoCommunity.render(body, {
+      db, run, nameOf, gid: state.gid, userId: state.userId, role: myRole(), members: state.d.members
+    });
   }
 
   /* ---------- notices ---------- */
