@@ -59,6 +59,42 @@
       Date.parse(b.last?.created_at || Date.now()) - Date.parse(a.last?.created_at || Date.now()));
   }
 
+  // The typing box grows with the text, up to its CSS max-height.
+  function growInput() {
+    const input = $("#messageInput");
+    input.style.height = "auto";
+    const full = input.scrollHeight + input.offsetHeight - input.clientHeight;
+    input.style.height = full + "px";
+    input.style.overflowY = full > parseFloat(getComputedStyle(input).maxHeight) ? "auto" : "hidden";
+  }
+
+  function scrollToLatest() {
+    const list = $("#messageList");
+    list.scrollTop = list.scrollHeight;
+  }
+
+  // Follow the visible height (the Android and iPhone keyboards change it).
+  function fitToScreen() {
+    const height = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    document.documentElement.style.setProperty("--mb-vh", Math.round(height) + "px");
+    if (document.activeElement !== $("#messageInput")) return;
+    if (window.matchMedia("(max-width: 760px)").matches) $(".conversation-panel").scrollIntoView({ block: "end" });
+    scrollToLatest();
+  }
+
+  function watchTyping() {
+    const input = $("#messageInput");
+    input.addEventListener("input", () => {
+      const list = $("#messageList");
+      const wasAtEnd = list.scrollHeight - list.scrollTop - list.clientHeight < 60;
+      growInput();
+      if (wasAtEnd) scrollToLatest();
+    });
+    input.addEventListener("focus", () => setTimeout(fitToScreen, 300));
+    (window.visualViewport || window).addEventListener("resize", fitToScreen);
+    fitToScreen();
+  }
+
   function renderList() {
     const list = $("#conversationList");
     list.replaceChildren();
@@ -154,6 +190,7 @@
       $("#messageInput").value = pendingText;
       pendingText = "";
     }
+    growInput();
     $("#messageInput").focus();
   }
 
@@ -190,6 +227,7 @@
       return;
     }
     input.value = "";
+    growInput();
     messages.push(data);
     drafts.delete(activeKey);
     renderList();
@@ -251,6 +289,7 @@
   async function init() {
     $("#messageForm")?.addEventListener("submit", sendMessage);
     $("#typingIndicator")?.classList.add("hidden");
+    watchTyping();
 
     if (!db) { notice("Could not connect to the database. Please refresh the page."); return; }
 

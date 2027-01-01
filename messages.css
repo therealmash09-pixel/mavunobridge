@@ -1,0 +1,35 @@
+/* messages.css — composer, bubbles and phone layout for messages.html.
+   The Speak button is added next to the textarea by voice-input.js, so the composer is a grid:
+   the textarea always gets a full row of its own and can never be squeezed by the buttons. */
+.messenger .message-compose{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"text text" "voice send";
+  gap:8px 10px;align-items:start;margin:0;padding:10px 12px;flex:0 0 auto}
+.messenger .message-compose textarea{grid-area:text;box-sizing:border-box;display:block;width:100%;min-width:0;min-height:46px;max-height:140px;
+  margin:0;padding:11px 16px;border-radius:22px;font-size:16px;line-height:1.45;resize:none;overflow-y:hidden;
+  white-space:pre-wrap;overflow-wrap:break-word;word-break:normal}
+.messenger .message-compose .mbv-row{grid-area:voice;min-width:0;margin:0;gap:8px}
+.messenger .message-compose .mbv-msg:empty{display:none}
+.messenger .message-compose #sendMessageButton{grid-area:send;width:auto;min-width:92px;min-height:44px;margin:0;border-radius:999px}
+.messenger .message-compose .mbv-btn{padding:0 14px}
+
+.messenger .message-list{overscroll-behavior:contain}
+.messenger .message-list .message-bubble{min-width:0;max-width:min(82%,520px);padding:9px 13px 7px;border-radius:16px 16px 16px 5px;
+  font-size:14.5px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.messenger .message-row.mine .message-bubble{border-radius:16px 16px 5px 16px}
+.messenger .message-bubble small{margin-top:3px;font-size:11px;line-height:1.3;white-space:normal;opacity:.7}
+.messenger .message-row.mine .message-bubble small{text-align:right}
+
+@media (max-width:760px){
+  .message-page{padding-left:10px;padding-right:10px;padding-bottom:28px}
+  .messenger .conversation-header{padding:10px 14px}
+  .messenger #conversationList{max-height:150px}
+  /* --mb-vh is the visible height, so the panel shrinks when the keyboard opens */
+  .messenger .conversation-panel{height:calc(var(--mb-vh,100vh) - 12px);min-height:300px;max-height:680px;scroll-margin:6px}
+  .messenger .message-list{padding:12px 10px}
+  .messenger .message-list .message-bubble{max-width:86%}
+}
+
+/* the floating assistant button must not sit on top of Send while a chat is open */
+@media (max-width:1300px){ body:has(#messageInput:not(:disabled)) .ma-fab{display:none!important} }
+@media (max-width:760px){
+  .messenger .conversation-panel{height:calc(var(--mb-vh,100vh) - 76px);scroll-margin-top:68px}
+}
