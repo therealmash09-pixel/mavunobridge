@@ -46,7 +46,7 @@
   <main class="ex-wrap">
     <span class="eyebrow">MAVUNO POOL</span>
     <h1>Group buys</h1>
-    <p class="ex-lead">Pool an order with other buyers. Invite people by @username and chat privately in the group. No money is handled here: agree prices and delivery with the seller yourselves.</p>
+    <p class="ex-lead">Pool an order with other buyers. Invite people by QR code, link or @username and chat privately in the group. No money is handled here: agree prices and delivery with the seller yourselves.</p>
 
     <section class="ex-card" id="gbOut" hidden>
       <h2>Please sign in</h2>
@@ -54,6 +54,12 @@
     </section>
 
     <div id="gbIn" hidden>
+      <section class="ex-card" id="gbJoin" hidden>
+        <h2>You are invited</h2>
+        <div id="gbJoinBody"></div>
+        <p class="ex-msg" id="gbJoinMsg" role="status" aria-live="polite"></p>
+      </section>
+
       <section class="ex-card" id="gbInvites" hidden>
         <h2>Invitations</h2>
         <div id="gbInviteList"></div>
@@ -66,6 +72,7 @@
           <label>Approximate quantity <input id="gbQty" maxlength="60" placeholder="e.g. 20 bags"></label>
           <label>County or delivery area <input id="gbArea" maxlength="80" placeholder="e.g. Nakuru"></label>
           <label>Target date (optional) <input id="gbDate" type="date"></label>
+          <label class="gb-check"><input type="checkbox" id="gbPublic"> Public: anyone signed in can see and join</label>
           <div class="ex-actions"><button class="primary-btn" type="submit">Create group</button></div>
           <p class="ex-msg" id="gbNewMsg" role="status" aria-live="polite"></p>
         </form>
@@ -74,6 +81,12 @@
       <section class="ex-card">
         <h2>Your groups</h2>
         <div id="gbList"><p class="ex-sub">Loading...</p></div>
+      </section>
+
+      <section class="ex-card" id="gbOpen" hidden>
+        <h2>Public group buys</h2>
+        <p class="ex-msg" id="gbOpenMsg" role="status" aria-live="polite"></p>
+        <div id="gbOpenList"></div>
       </section>
 
       <section class="ex-card" id="gbRoom" hidden>
@@ -85,6 +98,20 @@
           <div class="ex-actions"><button class="outline-btn" type="submit">Send invitation</button></div>
           <p class="ex-msg" id="gbInviteMsg" role="status" aria-live="polite"></p>
         </form>
+        <div id="gbShare" class="gb-share" hidden>
+          <label class="gb-check"><input type="checkbox" id="gbShareOn"> Public: anyone signed in can see and join</label>
+          <div class="ex-actions"><button class="outline-btn" id="gbShowQr" type="button">Invite with QR code or link</button></div>
+          <div id="gbQrBox" hidden>
+            <div class="gb-qr" id="gbQr"></div>
+            <p class="gb-link" id="gbLink"></p>
+            <div class="ex-actions">
+              <button class="primary-btn" id="gbShareLink" type="button">Share link</button>
+              <a class="outline-btn" id="gbWhats" target="_blank" rel="noopener">Send on WhatsApp</a>
+              <button class="outline-btn" id="gbReset" type="button">Make a new link</button>
+            </div>
+          </div>
+          <p class="ex-msg" id="gbShareMsg" role="status" aria-live="polite"></p>
+        </div>
         <div class="gb-chat" id="gbChat" aria-live="polite"></div>
         <form class="gb-send" id="gbSend">
           <input id="gbText" maxlength="1000" autocomplete="off" placeholder="Write a message" aria-label="Message">
@@ -104,6 +131,7 @@
   <script src="roles.js?v=3" defer></script>
   <script src="avatar.js?v=1" defer></script>
   <script src="ai-guard.js?v=1" defer></script>
-  <script src="group-buys.js?v=1" defer></script>
+  <script src="qrcode.js"></script>
+  <script src="group-buys.js?v=2" defer></script>
 </body>
 </html>

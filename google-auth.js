@@ -47,7 +47,9 @@
   }
 
   function goHome() {
-    window.location.replace("index.html");
+    let invited = false;
+    try { const p = JSON.parse(localStorage.getItem("mb_pending_join")); invited = !!p && Date.now() - p.at < 864e5; } catch (e) {}
+    window.location.replace(invited ? "group-buys.html" : "index.html");
   }
 
   /* ---------- GOOGLE SIGN-IN ---------- */

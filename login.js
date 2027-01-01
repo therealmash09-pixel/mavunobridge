@@ -150,7 +150,9 @@ function saveAuthenticatedUser(authUser) {
 }
 
 function redirectToMarketplace() {
-  window.location.href = "index.html";
+  let invited = false;
+  try { const p = JSON.parse(localStorage.getItem("mb_pending_join")); invited = !!p && Date.now() - p.at < 864e5; } catch (e) {}
+  window.location.href = invited ? "group-buys.html" : "index.html";
 }
 
 function getFriendlyError(error) {
