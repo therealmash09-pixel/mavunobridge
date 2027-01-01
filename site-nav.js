@@ -19,6 +19,7 @@
     ["messages.html", "Messages", "Ujumbe", "messages"],
     ["friends.html", "Friends", "Marafiki", "friends"],
     ["group-buys.html", "Group buys", "Ununuzi wa kikundi", "group-buys"],
+    ["public-group-buys.html", "Public group buys", "Ununuzi wa kikundi wa wazi", "public-group-buys"],
     ["account.html", "My Account", "Akaunti Yangu", "account"],
     ["settings.html", "Settings", "Mipangilio", "settings"],
     ["download.html", "Get the app", "Pata programu", "download"]
